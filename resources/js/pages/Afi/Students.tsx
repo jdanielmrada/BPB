@@ -31,7 +31,7 @@ export default function AfiStudents({ students, levels }: Props) {
             </Head>
 
             {/* Hero */}
-            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-16 text-white md:pt-40">
+            <section data-nav-theme="light" className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-16 text-white md:pt-40">
                 <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-bpb-yellow/15 blur-3xl" />
                 <div className="container relative mx-auto px-4 lg:px-8">
                     <motion.div
@@ -64,7 +64,7 @@ export default function AfiStudents({ students, levels }: Props) {
             </section>
 
             {/* Filter */}
-            <section className="py-12">
+            <section data-nav-theme="light" className="py-12">
                 <div className="container mx-auto px-4 lg:px-8">
                     <motion.div
                         initial={{ opacity: 0, y: 10 }}

@@ -57,10 +57,10 @@ export function Stats() {
     const { t } = useTranslation('home');
 
     return (
-        <section className="relative overflow-hidden bg-background dark:bg-bpb-gradient-dark py-20 lg:py-24 transition-colors duration-300">
+        <section data-nav-theme="dark" className="relative overflow-hidden bg-gradient-to-br from-background via-foreground/5 to-background dark:bg-bpb-gradient-dark py-20 lg:py-24">
             <div className="pointer-events-none absolute inset-0">
-                <div className="absolute -left-32 top-0 h-72 w-72 rounded-full blur-3xl" style={{ backgroundColor: 'var(--orb-green)' }} />
-                <div className="absolute -right-32 bottom-0 h-72 w-72 rounded-full blur-3xl" style={{ backgroundColor: 'var(--orb-yellow)' }} />
+                <div className="absolute -left-32 top-0 h-72 w-72 rounded-full bg-bpb-green/15 blur-3xl" />
+                <div className="absolute -right-32 bottom-0 h-72 w-72 rounded-full bg-bpb-yellow/15 blur-3xl" />
             </div>
             <div className="container relative mx-auto px-4 lg:px-8">
                 <motion.div

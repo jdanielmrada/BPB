@@ -36,7 +36,7 @@ export default function Contact() {
             </Head>
 
             {/* Hero */}
-            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-16 text-foreground dark:text-white md:pt-40 transition-colors duration-300">
+            <section data-nav-theme="light" className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-16 text-foreground dark:text-white md:pt-40 transition-colors duration-300">
                 <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-bpb-yellow/15 blur-3xl" />
                 <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-bpb-green/15 blur-3xl" />
                 <div className="container relative mx-auto px-4 lg:px-8">
@@ -70,7 +70,7 @@ export default function Contact() {
             </section>
 
             {/* Form & Info */}
-            <section className="py-20 lg:py-24">
+            <section data-nav-theme="light" className="py-20 lg:py-24">
                 <div className="container mx-auto px-4 lg:px-8">
                     <div className="grid gap-10 lg:grid-cols-5">
                         {/* Info */}

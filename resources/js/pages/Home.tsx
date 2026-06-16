@@ -91,7 +91,7 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
             </Head>
 
             {/* ===== HERO ===== */}
-            <section className="relative isolate overflow-hidden bg-black pt-32 pb-24 text-white md:pt-40 md:pb-36">
+            <section data-nav-theme="dark" className="relative isolate overflow-hidden bg-black pt-32 pb-24 text-white md:pt-40 md:pb-36">
                 {/* Background Carousel Image Layer (placed behind overlays and orbs) */}
                 <div className="absolute inset-0 z-0 overflow-hidden">
                     <motion.img
@@ -222,7 +222,7 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
             <Stats />
 
             {/* ===== ABOUT PREVIEW ===== */}
-            <section className="py-20 lg:py-28">
+            <section data-nav-theme="light" className="py-20 lg:py-28">
                 <div className="container mx-auto px-4 lg:px-8">
                     <div className="grid items-center gap-12 lg:grid-cols-2">
                         <motion.div
@@ -292,7 +292,7 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
             </section>
 
             {/* ===== AFI PREVIEW ===== */}
-            <section className="relative isolate overflow-hidden bg-bpb-cream py-20 lg:py-28">
+            <section data-nav-theme="light" className="relative isolate overflow-hidden bg-bpb-cream py-20 lg:py-28">
                 {/* Floating Bible Verses in the Background */}
                 <div className="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden">
                     {floatingVerses.map((verse, i) => (
@@ -349,7 +349,7 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
 
             {/* ===== EVENTS PREVIEW ===== */}
             {featuredEvents.length > 0 && (
-                <section className="py-20 lg:py-28">
+                <section data-nav-theme="light" className="py-20 lg:py-28">
                     <div className="container mx-auto px-4 lg:px-8">
                         <SectionTitle
                             eyebrow={t('eventsPreview.eyebrow')}
@@ -380,7 +380,7 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
             )}
 
             {/* ===== VISION & MISSION ===== */}
-            <section className="bg-background text-foreground dark:bg-bpb-gradient-dark dark:text-white py-20 lg:py-28 transition-colors duration-300">
+            <section data-nav-theme="light" className="bg-background text-foreground dark:bg-bpb-gradient-dark dark:text-white py-20 lg:py-28 transition-colors duration-300">
                 <div className="container mx-auto px-4 lg:px-8">
                     <motion.div
                         initial="hidden"

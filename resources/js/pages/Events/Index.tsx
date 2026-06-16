@@ -41,7 +41,7 @@ export default function EventsIndex({ events, filters }: Props) {
             </Head>
 
             {/* Hero */}
-            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-16 text-[var(--hero-text)] md:pt-40 transition-colors duration-300">
+            <section data-nav-theme="light" className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-16 text-[var(--hero-text)] md:pt-40 transition-colors duration-300">
                 <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-bpb-green/15 blur-3xl" />
                 <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-bpb-yellow/15 blur-3xl" />
                 <div className="container relative mx-auto px-4 lg:px-8">
@@ -75,7 +75,7 @@ export default function EventsIndex({ events, filters }: Props) {
             </section>
 
             {/* Filters */}
-            <section className="sticky top-20 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+            <section data-nav-theme="light" className="sticky top-20 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl">
                 <div className="container mx-auto px-4 py-4 lg:px-8">
                     <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                         {/* Search */}
@@ -143,7 +143,7 @@ export default function EventsIndex({ events, filters }: Props) {
             </section>
 
             {/* Events grid */}
-            <section className="py-12 lg:py-16">
+            <section data-nav-theme="light" className="py-12 lg:py-16">
                 <div className="container mx-auto px-4 lg:px-8">
                     {events.length > 0 ? (
                         <motion.div

@@ -32,7 +32,7 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
             </Head>
 
             {/* Hero */}
-            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-20 text-[var(--hero-text)] md:pt-40 transition-colors duration-300">
+            <section data-nav-theme="light" className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-20 text-[var(--hero-text)] md:pt-40 transition-colors duration-300">
                 <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-bpb-green/20 blur-3xl" />
                 <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-bpb-yellow/15 blur-3xl" />
                 <div className="container relative mx-auto px-4 lg:px-8">
@@ -83,7 +83,7 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
             </section>
 
             {/* Requirements strip */}
-            <section className="border-y border-bpb-yellow/20 bg-bpb-yellow/5 py-6">
+            <section data-nav-theme="light" className="border-y border-bpb-yellow/20 bg-bpb-yellow/5 py-6">
                 <div className="container mx-auto flex items-center gap-3 px-4 text-sm md:px-8">
                     <Sparkles className="h-5 w-5 shrink-0 text-bpb-yellow-dark" />
                     <p className="text-foreground/80">{t('hero.requirements')}</p>
@@ -91,7 +91,7 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
             </section>
 
             {/* Timeline */}
-            <section className="py-20 lg:py-28">
+            <section data-nav-theme="light" className="py-20 lg:py-28">
                 <div className="container mx-auto px-4 lg:px-8">
                     <SectionTitle
                         eyebrow={t('timeline.eyebrow')}
@@ -103,7 +103,7 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
             </section>
 
             {/* Featured Courses */}
-            <section className="bg-bpb-cream py-20 lg:py-28">
+            <section data-nav-theme="light" className="bg-bpb-cream py-20 lg:py-28">
                 <div className="container mx-auto px-4 lg:px-8">
                     <SectionTitle
                         eyebrow={t('courses.title')}
@@ -116,7 +116,7 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
 
             {/* Featured Students */}
             {featuredStudents.length > 0 && (
-                <section className="py-20 lg:py-28">
+                <section data-nav-theme="light" className="py-20 lg:py-28">
                     <div className="container mx-auto px-4 lg:px-8">
                         <SectionTitle
                             eyebrow={t('students.title')}

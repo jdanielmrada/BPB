@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { LanguageSwitcher } from '@/components/public/LanguageSwitcher';
 import { ThemeToggle } from '@/components/public/ThemeToggle';
+import { useNavTheme, type NavTheme } from '@/hooks/use-nav-theme';
 import { cn } from '@/lib/utils';
 
 const navKeys: Array<{ key: 'home' | 'about' | 'afi' | 'events' | 'contact'; routeName: string }> = [
@@ -18,12 +19,43 @@ const navKeys: Array<{ key: 'home' | 'about' | 'afi' | 'events' | 'contact'; rou
     { key: 'contact', routeName: 'contact' },
 ];
 
+/** Map a "section under navbar" theme to text/background classes for the navbar. */
+function navStyle(theme: NavTheme) {
+    if (theme === 'light') {
+        return {
+            // On a light section -> dark text, subtle light bg with subtle border
+            text: 'text-[var(--navbar-text-active)]',
+            textMuted: 'text-[var(--navbar-text-muted)] hover:text-[var(--navbar-text-active)]',
+            active: 'bg-[var(--navbar-active-bg)] ring-[var(--navbar-border)] text-[var(--navbar-text-active)]',
+            // The scrolled bar should look like the rest of the brand: cream/translucent
+            bar: 'border-b border-[var(--navbar-border)] bg-[var(--navbar-bg)] backdrop-blur-xl',
+            logoBg: 'bg-[var(--navbar-logo-bg)]',
+            logoFilter: 'var(--logo-filter)',
+            menuTrigger: 'text-[var(--navbar-text)] hover:bg-[var(--navbar-active-bg)]',
+            border: 'border-[var(--navbar-border)]',
+        };
+    }
+    // theme === 'dark' (section is dark)
+    return {
+        text: 'text-white',
+        textMuted: 'text-white/75 hover:text-white',
+        active: 'bg-white/12 ring-1 ring-white/15 text-white',
+        bar: 'border-b border-white/10 bg-black/60 backdrop-blur-xl',
+        logoBg: 'bg-bpb-gradient-dark',
+        logoFilter: 'none',
+        menuTrigger: 'text-white hover:bg-white/10',
+        border: 'border-white/10',
+    };
+}
+
 export function Navbar() {
-    const { t, i18n } = useTranslation('nav');
+    const { t } = useTranslation('nav');
     const { url, props } = usePage();
     const [scrolled, setScrolled] = useState(false);
     const [open, setOpen] = useState(false);
     const locale = (props.locale ?? 'es') as 'es' | 'en';
+    const sectionTheme = useNavTheme(80);
+    const s = navStyle(sectionTheme);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 16);
@@ -32,7 +64,6 @@ export function Navbar() {
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
-    // Close mobile menu on route change
     useEffect(() => {
         setOpen(false);
     }, [url]);
@@ -50,28 +81,30 @@ export function Navbar() {
             transition={{ duration: 0.5, ease: 'easeOut' }}
             className={cn(
                 'fixed inset-x-0 top-0 z-50 transition-all duration-300',
-                scrolled
-                    ? 'border-b border-[var(--navbar-border)] bg-[var(--navbar-bg)] backdrop-blur-xl'
-                    : 'bg-transparent',
+                scrolled ? s.bar : 'bg-transparent',
             )}
         >
             <nav className="container mx-auto flex h-20 items-center justify-between px-4 lg:px-8">
                 {/* Logo */}
                 <Link href={route('home')} className="group flex items-center gap-3">
-                    <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-[var(--navbar-logo-bg)] ring-1 ring-[var(--navbar-border)] transition group-hover:ring-bpb-yellow/50">
+                    <div className={cn(
+                        'relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl ring-1 transition group-hover:ring-bpb-yellow/60',
+                        s.logoBg,
+                        s.border,
+                    )}>
                         <img
                             src="/images/logo-bpb-white.png"
                             alt="BPB"
                             className="h-8 w-8 object-contain"
-                            style={{ filter: scrolled ? 'var(--logo-filter)' : 'none' }}
+                            style={{ filter: s.logoFilter }}
                             loading="eager"
                         />
                     </div>
                     <div className="hidden flex-col leading-tight sm:flex">
-                        <span className={cn("font-display text-xl font-bold tracking-tight", scrolled ? "text-[var(--navbar-text-active)]" : "text-white")}>
+                        <span className={cn('font-display text-xl font-bold tracking-tight transition-colors duration-300', s.text)}>
                             BPB
                         </span>
-                        <span className={cn("text-[10px] uppercase tracking-[0.18em]", scrolled ? "text-[var(--navbar-text-muted)]" : "text-white/75")}>
+                        <span className={cn('text-[10px] uppercase tracking-[0.18em] transition-colors duration-300', s.textMuted)}>
                             {t('home') === 'Home' ? 'Blessed to Bless' : 'Bendecidos para Bendecir'}
                         </span>
                     </div>
@@ -84,21 +117,15 @@ export function Navbar() {
                             <Link
                                 href={route(item.routeName)}
                                 className={cn(
-                                    'group relative inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors',
-                                    isActive(item.routeName)
-                                        ? scrolled
-                                            ? 'text-[var(--navbar-text-active)]'
-                                            : 'text-white'
-                                        : scrolled
-                                            ? 'text-[var(--navbar-text-muted)] hover:text-[var(--navbar-text-active)]'
-                                            : 'text-white/80 hover:text-white',
+                                    'group relative inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors duration-300',
+                                    isActive(item.routeName) ? s.text : s.textMuted,
                                 )}
                             >
                                 {t(item.key)}
                                 {isActive(item.routeName) && (
                                     <motion.span
                                         layoutId="nav-active"
-                                        className="absolute inset-0 -z-10 rounded-full bg-[var(--navbar-active-bg)] ring-1 ring-[var(--navbar-border)]"
+                                        className={cn('absolute inset-0 -z-10 rounded-full ring-1 transition-colors duration-300', s.active)}
                                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                                     />
                                 )}
@@ -110,13 +137,13 @@ export function Navbar() {
                 {/* Right side */}
                 <div className="flex items-center gap-2">
                     <div className="hidden items-center gap-2 md:flex">
-                        <ThemeToggle />
-                        <LanguageSwitcher />
+                        <ThemeToggle theme={sectionTheme} scrolled={scrolled} />
+                        <LanguageSwitcher theme={sectionTheme} scrolled={scrolled} />
                     </div>
                     <Button
                         asChild
                         size="sm"
-                        className="hidden rounded-full bg-bpb-yellow font-semibold text-black shadow-lg shadow-bpb-yellow/20 hover:bg-bpb-yellow-dark lg:inline-flex"
+                        className="hidden rounded-full bg-bpb-yellow px-5 font-semibold text-black shadow-lg shadow-bpb-yellow/25 hover:bg-bpb-yellow-dark lg:inline-flex"
                     >
                         <Link href={route('contact')}>
                             {t('contact')}
@@ -129,7 +156,7 @@ export function Navbar() {
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                className={cn("hover:bg-[var(--navbar-active-bg)] lg:hidden", scrolled ? "text-[var(--navbar-text)]" : "text-white")}
+                                className={cn('lg:hidden', s.menuTrigger)}
                                 aria-label={t('openMenu')}
                             >
                                 {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -171,8 +198,8 @@ export function Navbar() {
                             </div>
                             <div className="absolute inset-x-0 bottom-0 border-t border-[var(--navbar-border)] p-4 bg-[var(--mobile-menu-bg)]">
                                 <div className="mb-3 flex items-center justify-center gap-3 lg:hidden">
-                                    <ThemeToggle />
-                                    <LanguageSwitcher />
+                                    <ThemeToggle theme={sectionTheme} scrolled={scrolled} />
+                                    <LanguageSwitcher theme={sectionTheme} scrolled={scrolled} />
                                 </div>
                                 <Button
                                     asChild

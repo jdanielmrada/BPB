@@ -38,7 +38,7 @@ export default function EventShow({ event, related }: Props) {
             </Head>
 
             {/* Hero */}
-            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-28 pb-16 text-[var(--hero-text)] md:pt-36 transition-colors duration-300">
+            <section data-nav-theme="light" className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-28 pb-16 text-[var(--hero-text)] md:pt-36 transition-colors duration-300">
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(247,223,144,0.25),transparent_50%)]" />
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(165,200,156,0.2),transparent_50%)]" />
 
@@ -113,7 +113,7 @@ export default function EventShow({ event, related }: Props) {
             </section>
 
             {/* Content */}
-            <section className="py-16 lg:py-20">
+            <section data-nav-theme="light" className="py-16 lg:py-20">
                 <div className="container mx-auto px-4 lg:px-8">
                     <div className="grid gap-10 lg:grid-cols-3">
                         <div className="lg:col-span-2">
@@ -201,7 +201,7 @@ export default function EventShow({ event, related }: Props) {
 
             {/* Related */}
             {related.length > 0 && (
-                <section className="bg-bpb-cream py-20">
+                <section data-nav-theme="light" className="bg-bpb-cream py-20">
                     <div className="container mx-auto px-4 lg:px-8">
                         <h2 className="mb-8 font-display text-2xl font-bold md:text-3xl">
                             {t('common:actions.seeAllEvents')}

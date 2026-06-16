@@ -53,7 +53,7 @@ export default function AfiLevel({ level, otherLevels }: Props) {
             </Head>
 
             {/* Header */}
-            <section className={cn('relative isolate overflow-hidden bg-gradient-to-br py-20 pt-32 md:pt-40', colors.gradient)}>
+            <section data-nav-theme="light" className={cn('relative isolate overflow-hidden bg-gradient-to-br py-20 pt-32 md:pt-40', colors.gradient)}>
                 <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-bpb-yellow/10 blur-3xl" />
                 <div className="container relative mx-auto px-4 lg:px-8">
                     {/* Breadcrumb */}
@@ -114,7 +114,7 @@ export default function AfiLevel({ level, otherLevels }: Props) {
 
             {/* Objectives */}
             {(locale === 'en' ? level.objectives_en : level.objectives_es) && (
-                <section className="py-20 lg:py-24">
+                <section data-nav-theme="light" className="py-20 lg:py-24">
                     <div className="container mx-auto px-4 lg:px-8">
                         <div className="grid items-center gap-12 lg:grid-cols-12">
                             <div className="lg:col-span-4">
@@ -151,7 +151,7 @@ export default function AfiLevel({ level, otherLevels }: Props) {
 
             {/* Courses */}
             {level.courses && level.courses.length > 0 && (
-                <section className="bg-bpb-cream py-20 lg:py-28">
+                <section data-nav-theme="light" className="bg-bpb-cream py-20 lg:py-28">
                     <div className="container mx-auto px-4 lg:px-8">
                         <SectionTitle
                             eyebrow={<span className="inline-flex items-center gap-2"><BookOpen className="h-3.5 w-3.5" /> {t('level.coursesTitle')}</span>}
@@ -165,7 +165,7 @@ export default function AfiLevel({ level, otherLevels }: Props) {
 
             {/* Other levels */}
             {otherLevels.length > 0 && (
-                <section className="py-20 lg:py-24">
+                <section data-nav-theme="light" className="py-20 lg:py-24">
                     <div className="container mx-auto px-4 lg:px-8">
                         <SectionTitle title={t('timeline.eyebrow') === 'Niveles de formación' ? 'Sigue caminando' : 'Keep walking'} />
                         <div className="grid gap-4 md:grid-cols-2">

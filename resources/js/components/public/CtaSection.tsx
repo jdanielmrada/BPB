@@ -27,12 +27,13 @@ export function CtaSection({ title, body, primary, secondary, className, variant
                     whileInView="show"
                     viewport={{ once: true, margin: '-80px' }}
                     variants={container}
-                    className={cn(
-                        'relative overflow-hidden rounded-3xl px-8 py-16 text-center md:px-16 md:py-20',
-                        variant === 'dark'
-                            ? 'bg-card text-foreground border border-foreground/10 dark:bg-bpb-gradient-dark dark:text-white dark:border-0'
-                            : 'border bg-card text-card-foreground shadow-lg',
-                    )}
+                className={cn(
+                    'relative overflow-hidden rounded-3xl px-8 py-16 text-center md:px-16 md:py-20',
+                    variant === 'dark'
+                        ? 'bg-bpb-gradient-dark text-white'
+                        : 'border bg-card text-card-foreground shadow-lg',
+                )}
+                data-nav-theme={variant === 'dark' ? 'dark' : 'light'}
                 >
                     {variant === 'dark' && (
                         <>

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { SharedData } from '@/types';
+import type { NavTheme } from '@/hooks/use-nav-theme';
 import { cn } from '@/lib/utils';
 
 const labels: Record<'es' | 'en', { label: string; flag: string }> = {
@@ -12,7 +13,7 @@ const labels: Record<'es' | 'en', { label: string; flag: string }> = {
     en: { label: 'EN', flag: '🇺🇸' },
 };
 
-export function LanguageSwitcher({ scrolled = true }: { scrolled?: boolean }) {
+export function LanguageSwitcher({ scrolled = true, theme }: { scrolled?: boolean; theme?: NavTheme }) {
     const { t } = useTranslation('nav');
     const { props } = usePage<SharedData>();
     const current = (props.locale ?? 'es') as 'es' | 'en';
@@ -22,6 +23,9 @@ export function LanguageSwitcher({ scrolled = true }: { scrolled?: boolean }) {
         router.get(`/lang/${locale}`, {}, { preserveScroll: true });
     };
 
+    // The navbar passes the section's theme. When undefined, default to "light" scrolled style.
+    const effectiveTheme: NavTheme = theme ?? 'light';
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -29,10 +33,10 @@ export function LanguageSwitcher({ scrolled = true }: { scrolled?: boolean }) {
                     variant="ghost"
                     size="sm"
                     className={cn(
-                        "gap-2 rounded-full border px-3 transition-colors",
-                        scrolled
-                            ? "border-[var(--navbar-border)] bg-[var(--navbar-active-bg)] text-[var(--navbar-text)] hover:bg-[var(--navbar-active-bg)]/80 hover:text-[var(--navbar-text-active)]"
-                            : "border-white/10 bg-white/5 text-white hover:bg-white/10 hover:text-white"
+                        "gap-2 rounded-full border px-3 transition-colors duration-300",
+                        effectiveTheme === 'dark'
+                            ? "border-white/15 bg-white/10 text-white hover:bg-white/20 hover:text-white data-[state=open]:bg-white/20"
+                            : "border-[var(--navbar-border)] bg-[var(--navbar-active-bg)] text-[var(--navbar-text)] hover:bg-[var(--navbar-active-bg)]/80 hover:text-[var(--navbar-text-active)] data-[state=open]:bg-[var(--navbar-active-bg)]"
                     )}
                     aria-label={t('language')}
                 >
