@@ -1,0 +1,29 @@
+{
+    "appName": "BPB",
+    "tagline": "Blessed to Bless",
+    "actions": {
+        "learnMore": "Learn more",
+        "viewMore": "View more",
+        "viewAll": "View all",
+        "viewDetails": "View details",
+        "readMore": "Read more",
+        "getStarted": "Get started",
+        "contact": "Contact",
+        "send": "Send",
+        "submit": "Send message",
+        "back": "Back",
+        "backToAfi": "Back to AFI",
+        "backToEvents": "Back to events",
+        "register": "Sign up",
+        "seeAllEvents": "See all events",
+        "explore": "Explore"
+    },
+    "loading": "Loading...",
+    "coming": "Upcoming",
+    "inProgress": "Ongoing",
+    "finished": "Finished",
+    "date": "Date",
+    "duration": "Duration",
+    "location": "Location",
+    "free": "Free"
+}

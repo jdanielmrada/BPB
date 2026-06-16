@@ -1,0 +1,29 @@
+{
+    "appName": "BPB",
+    "tagline": "Bendecidos para Bendecir",
+    "actions": {
+        "learnMore": "Conocer más",
+        "viewMore": "Ver más",
+        "viewAll": "Ver todo",
+        "viewDetails": "Ver detalles",
+        "readMore": "Leer más",
+        "getStarted": "Comenzar",
+        "contact": "Contactar",
+        "send": "Enviar",
+        "submit": "Enviar mensaje",
+        "back": "Volver",
+        "backToAfi": "Volver a AFI",
+        "backToEvents": "Volver a eventos",
+        "register": "Inscribirme",
+        "seeAllEvents": "Ver todos los eventos",
+        "explore": "Explorar"
+    },
+    "loading": "Cargando...",
+    "coming": "Próximamente",
+    "inProgress": "En curso",
+    "finished": "Finalizado",
+    "date": "Fecha",
+    "duration": "Duración",
+    "location": "Ubicación",
+    "free": "Gratuito"
+}

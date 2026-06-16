@@ -1,0 +1,18 @@
+{
+    "rights": "All rights reserved",
+    "description": "A family with an eternal purpose. Christian church in Maracay, Venezuela.",
+    "sections": {
+        "navigation": "Navigation",
+        "contact": "Contact",
+        "follow": "Follow us"
+    },
+    "address": "Maracay, Aragua, Venezuela",
+    "phone": "+1 (809) 000-0000",
+    "email": "contacto@bpb.do",
+    "schedule": {
+        "title": "Service times",
+        "sunday": "Sunday · 9:00 AM & 11:00 AM",
+        "wednesday": "Wednesday · 7:30 PM",
+        "friday": "Friday · 7:30 PM (youth)"
+    }
+}

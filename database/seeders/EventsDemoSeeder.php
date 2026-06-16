@@ -1,0 +1,147 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Event;
+use Carbon\Carbon;
+use Illuminate\Database\Seeder;
+
+class EventsDemoSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $events = [
+            [
+                'slug' => 'conferencia-familiar-2026',
+                'name_es' => 'Conferencia Familiar 2026',
+                'name_en' => 'Family Conference 2026',
+                'category' => 'family',
+                'starts_at' => Carbon::now()->addDays(14)->setTime(19, 0),
+                'ends_at' => Carbon::now()->addDays(16)->setTime(21, 30),
+                'location' => 'Templo principal BPB',
+                'excerpt_es' => 'Tres noches de renovación para matrimonios y familias. Predicadores invitados especiales.',
+                'excerpt_en' => 'Three nights of renewal for marriages and families. Special guest speakers.',
+                'description_es' => "Una conferencia diseñada para fortalecer el núcleo familiar a través de la Palabra de Dios. Tendremos dinámicas para matrimonios, talleres para padres, actividades para niños y jóvenes, y momentos poderosos de adoración.\n\nLos temas incluyen: comunicación efectiva, roles en el matrimonio, restauración familiar, crianza con propósito y oración en familia.",
+                'description_en' => "A conference designed to strengthen the family nucleus through the Word of God. We will have dynamics for marriages, workshops for parents, activities for children and youth, and powerful moments of worship.\n\nTopics include: effective communication, roles in marriage, family restoration, purposeful parenting and family prayer.",
+                'agenda_es' => "Viernes 19:00 - Apertura y adoración\nViernes 20:30 - Sesión 1: El diseño de Dios para la familia\n\nSábado 10:00 - Talleres simultáneos (matrimonios, padres, jóvenes)\nSábado 16:00 - Sesión 2: Restauración del altar familiar\nSábado 19:00 - Adoración y ministración\n\nDomingo 10:00 - Sesión final y envío",
+                'agenda_en' => "Friday 7:00 PM - Opening and worship\nFriday 8:30 PM - Session 1: God's design for the family\n\nSaturday 10:00 AM - Simultaneous workshops (marriages, parents, youth)\nSaturday 4:00 PM - Session 2: Restoring the family altar\nSaturday 7:00 PM - Worship and ministry\n\nSunday 10:00 AM - Final session and sending",
+                'speakers_es' => 'Pr. Daniel Hernández\nPr. Carlos Méndez\nLic. Ana Rodríguez',
+                'speakers_en' => 'Ps. Daniel Hernández\nPs. Carlos Méndez\nLic. Ana Rodríguez',
+                'is_featured' => true,
+            ],
+            [
+                'slug' => 'retiro-jovenes-fire-fall',
+                'name_es' => 'Retiro de Jóvenes: Fire Fall',
+                'name_en' => 'Youth Retreat: Fire Fall',
+                'category' => 'youth',
+                'starts_at' => Carbon::now()->addDays(30)->setTime(15, 0),
+                'ends_at' => Carbon::now()->addDays(32)->setTime(13, 0),
+                'location' => 'Centro de Retiros Monte Horeb',
+                'excerpt_es' => 'Fin de semana de avivamiento, diversión y encuentro con Dios para jóvenes de 15 a 25 años.',
+                'excerpt_en' => 'Weekend of revival, fun and encounter with God for youth ages 15 to 25.',
+                'description_es' => "Un retiro diseñado para que los jóvenes experimenten un encuentro real con Dios. Combinamos enseñanza, dinámicas, deportes, fogatas, worship nights y tiempos de comunión profunda.\n\nCupo limitado. Incluye hospedaje, alimentación y materiales.",
+                'description_en' => "A retreat designed for young people to experience a real encounter with God. We combine teaching, dynamics, sports, bonfires, worship nights and deep fellowship times.\n\nLimited spots. Includes lodging, food and materials.",
+                'agenda_es' => "Sábado\n15:00 - Llegada y check-in\n17:00 - Dinámicas de integración\n19:00 - Cena\n20:30 - Worship Night\n\nDomingo\n08:00 - Devocional\n09:00 - Sesión 1\n12:00 - Deportes y recreación\n15:00 - Sesión 2\n19:00 - Fogata y testimonios\n\nLunes\n08:00 - Sesión final\n10:00 - Compromiso y envío",
+                'agenda_en' => "Saturday\n3:00 PM - Arrival and check-in\n5:00 PM - Integration dynamics\n7:00 PM - Dinner\n8:30 PM - Worship Night\n\nSunday\n8:00 AM - Devotional\n9:00 AM - Session 1\n12:00 PM - Sports and recreation\n3:00 PM - Session 2\n7:00 PM - Bonfire and testimonies\n\nMonday\n8:00 AM - Final session\n10:00 AM - Commitment and sending",
+                'speakers_es' => 'Equipo de jóvenes BPB\nWorship band Anawim',
+                'speakers_en' => 'BPB Youth Team\nWorship band Anawim',
+                'is_featured' => true,
+            ],
+            [
+                'slug' => 'noche-adoracion-tabernaculo',
+                'name_es' => 'Noche de Adoración: Tabernáculo',
+                'name_en' => 'Worship Night: Tabernacle',
+                'category' => 'worship',
+                'starts_at' => Carbon::now()->addDays(7)->setTime(19, 30),
+                'ends_at' => Carbon::now()->addDays(7)->setTime(22, 0),
+                'location' => 'Templo principal BPB',
+                'excerpt_es' => 'Una noche de adoración libre bajo la presencia del Espíritu Santo. Restauración del tabernáculo de David.',
+                'excerpt_en' => 'A night of free worship under the presence of the Holy Spirit. Restoration of David\'s tabernacle.',
+                'description_es' => "Nos reunimos como familia para buscar la presencia de Dios a través de la adoración. Una atmósfera de libertad, intimidad y refresco espiritual. Todos son bienvenidos.",
+                'description_en' => "We gather as a family to seek God's presence through worship. An atmosphere of freedom, intimacy and spiritual refreshment. Everyone is welcome.",
+                'agenda_es' => "19:30 - Apertura\n19:45 - Adoración congregacional\n20:30 - Ministración\n22:00 - Cierre",
+                'agenda_en' => "7:30 PM - Opening\n7:45 PM - Congregational worship\n8:30 PM - Ministry\n10:00 PM - Closing",
+                'speakers_es' => 'Worship team BPB',
+                'speakers_en' => 'BPB Worship team',
+                'is_featured' => true,
+            ],
+            [
+                'slug' => 'conferencia-mujeres-2026',
+                'name_es' => 'Conferencia de Mujeres 2026',
+                'name_en' => "Women's Conference 2026",
+                'category' => 'conference',
+                'starts_at' => Carbon::now()->addDays(45)->setTime(18, 0),
+                'ends_at' => Carbon::now()->addDays(46)->setTime(21, 0),
+                'location' => 'Templo principal BPB',
+                'excerpt_es' => 'Un encuentro diseñado para mujeres que buscan crecer en su identidad, llamado y propósito.',
+                'excerpt_en' => 'A gathering designed for women who seek to grow in their identity, calling and purpose.',
+                'description_es' => "Dos noches de conferencia, adoración y ministración para mujeres de todas las edades. Temas relevantes, predicadoras experimentadas y atmósfera de intimidad con Dios.",
+                'description_en' => "Two nights of conference, worship and ministry for women of all ages. Relevant topics, experienced speakers and an atmosphere of intimacy with God.",
+                'agenda_es' => "Viernes 18:00 - Registro\n19:00 - Adoración\n20:00 - Sesión 1\n\nSábado 16:00 - Talleres\n18:00 - Sesión 2\n20:30 - Ministración",
+                'agenda_en' => "Friday 6:00 PM - Registration\n7:00 PM - Worship\n8:00 PM - Session 1\n\nSaturday 4:00 PM - Workshops\n6:00 PM - Session 2\n8:30 PM - Ministry",
+                'speakers_es' => 'Invitadas especiales nacionales e internacionales',
+                'speakers_en' => 'Special national and international guests',
+                'is_featured' => false,
+            ],
+            [
+                'slug' => 'jornada-alcance-comunitaria',
+                'name_es' => 'Jornada de Alcance Comunitario',
+                'name_en' => 'Community Outreach Day',
+                'category' => 'outreach',
+                'starts_at' => Carbon::now()->addDays(21)->setTime(8, 0),
+                'ends_at' => Carbon::now()->addDays(21)->setTime(15, 0),
+                'location' => 'Sectores de Cienfuegos y Hato Mayor',
+                'excerpt_es' => 'Salimos a servir a nuestra comunidad con alimentos, oración, cortes de cabello y el amor de Cristo.',
+                'excerpt_en' => 'We go out to serve our community with food, prayer, haircuts and the love of Christ.',
+                'description_es' => "Una mañana completa de servicio práctico. Llevamos mercados de alimentos, ofrecemos oración, cortes de cabello, juegos para niños y compartimos el evangelio con las familias del sector.\n\nTodos podemos participar. Habrá transporte desde el templo.",
+                'description_en' => "A full morning of practical service. We bring food markets, offer prayer, haircuts, games for children and share the gospel with families in the sector.\n\nEveryone can participate. Transportation will be available from the temple.",
+                'agenda_es' => "08:00 - Punto de encuentro en el templo\n08:30 - Salida a sectores\n09:30 - Inicio del alcance\n13:00 - Compartir comunitario\n14:00 - Regreso\n15:00 - Cierre y oración",
+                'agenda_en' => "8:00 AM - Meeting point at the temple\n8:30 AM - Departure to sectors\n9:30 AM - Start of outreach\n1:00 PM - Community sharing\n2:00 PM - Return\n3:00 PM - Closing and prayer",
+                'speakers_es' => 'Equipos de alcance BPB',
+                'speakers_en' => 'BPB Outreach teams',
+                'is_featured' => false,
+            ],
+            [
+                'slug' => 'retiro-casas-de-bendicion',
+                'name_es' => 'Retiro de Casas de Bendición',
+                'name_en' => 'Houses of Blessing Retreat',
+                'category' => 'retreat',
+                'starts_at' => Carbon::now()->addDays(60)->setTime(16, 0),
+                'ends_at' => Carbon::now()->addDays(61)->setTime(17, 0),
+                'location' => 'Casa de Retiros El Renacer',
+                'excerpt_es' => 'Capacitación y planificación para líderes de Casas de Bendición. Un espacio de conexión y crecimiento.',
+                'excerpt_en' => 'Training and planning for Houses of Blessing leaders. A space for connection and growth.',
+                'description_es' => "Encuentro estratégico para quienes lideran Casas de Bendición. Talleres de planificación, compartir de experiencias, oración y descanso.\n\nSolo para líderes activos y en proceso.",
+                'description_en' => "Strategic meeting for those who lead Houses of Blessing. Planning workshops, experience sharing, prayer and rest.\n\nOnly for active leaders and in process.",
+                'agenda_es' => "Sábado\n16:00 - Llegada\n17:00 - Devocional\n19:00 - Cena y compartir\n20:30 - Sesión 1\n\nDomingo\n08:00 - Desayuno\n09:00 - Sesión 2\n11:00 - Taller de planificación\n13:00 - Almuerzo\n15:00 - Ministración y envío",
+                'agenda_en' => "Saturday\n4:00 PM - Arrival\n5:00 PM - Devotional\n7:00 PM - Dinner and sharing\n8:30 PM - Session 1\n\nSunday\n8:00 AM - Breakfast\n9:00 AM - Session 2\n11:00 AM - Planning workshop\n1:00 PM - Lunch\n3:00 PM - Ministry and sending",
+                'speakers_es' => 'Coordinación general AFI',
+                'speakers_en' => 'AFI General coordination',
+                'is_featured' => true,
+            ],
+            // Past event
+            [
+                'slug' => 'conferencia-reavivamiento-2025',
+                'name_es' => 'Conferencia de Reavivamiento 2025',
+                'name_en' => 'Revival Conference 2025',
+                'category' => 'conference',
+                'starts_at' => Carbon::now()->subDays(60)->setTime(19, 0),
+                'ends_at' => Carbon::now()->subDays(58)->setTime(22, 0),
+                'location' => 'Templo principal BPB',
+                'excerpt_es' => 'Tres noches donde el Espíritu Santo se movió poderosamente. Más de 800 asistentes.',
+                'excerpt_en' => 'Three nights where the Holy Spirit moved powerfully. Over 800 attendees.',
+                'description_es' => "Una conferencia histórica donde cientos de personas entregaron su vida a Cristo y muchas fueron restauradas.",
+                'description_en' => "A historic conference where hundreds of people surrendered their lives to Christ and many were restored.",
+                'agenda_es' => "Reavivamiento congregacional",
+                'agenda_en' => "Congregational revival",
+                'speakers_es' => 'Pr. Invitado especial',
+                'speakers_en' => 'Special guest Ps.',
+                'is_featured' => false,
+            ],
+        ];
+
+        foreach ($events as $e) {
+            Event::updateOrCreate(['slug' => $e['slug']], $e);
+        }
+    }
+}

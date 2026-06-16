@@ -1,0 +1,36 @@
+{
+    "meta": {
+        "title": "Contact | BPB",
+        "description": "Get in touch with BPB church. We are here to serve you."
+    },
+    "hero": {
+        "eyebrow": "Let's talk",
+        "title": "Contact us",
+        "subtitle": "We are here to listen. Write to us and we will reply as soon as possible."
+    },
+    "info": {
+        "address": "Address",
+        "addressValue": "Maracay, Aragua State, Venezuela",
+        "phone": "Phone",
+        "phoneValue": "+1 (809) 000-0000",
+        "email": "Email",
+        "emailValue": "contacto@bpb.do",
+        "schedule": "Service times"
+    },
+    "form": {
+        "name": "Full name",
+        "email": "Email",
+        "phone": "Phone (optional)",
+        "subject": "Subject",
+        "message": "Message",
+        "submit": "Send message",
+        "success": "Thank you! Your message has been sent. We will contact you soon.",
+        "sending": "Sending..."
+    },
+    "social": {
+        "title": "Follow us",
+        "instagram": "Instagram",
+        "facebook": "Facebook",
+        "youtube": "YouTube"
+    }
+}

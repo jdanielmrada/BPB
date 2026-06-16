@@ -1,0 +1,36 @@
+{
+    "meta": {
+        "title": "Contacto | BPB",
+        "description": "Ponte en contacto con la iglesia BPB. Estamos para servirte."
+    },
+    "hero": {
+        "eyebrow": "Hablemos",
+        "title": "Contáctanos",
+        "subtitle": "Estamos para escucharte. Escríbenos y te responderemos lo antes posible."
+    },
+    "info": {
+        "address": "Dirección",
+        "addressValue": "Maracay, Estado Aragua, Venezuela",
+        "phone": "Teléfono",
+        "phoneValue": "+1 (809) 000-0000",
+        "email": "Correo",
+        "emailValue": "contacto@bpb.do",
+        "schedule": "Horarios"
+    },
+    "form": {
+        "name": "Nombre completo",
+        "email": "Correo electrónico",
+        "phone": "Teléfono (opcional)",
+        "subject": "Asunto",
+        "message": "Mensaje",
+        "submit": "Enviar mensaje",
+        "success": "¡Gracias! Tu mensaje ha sido enviado. Te contactaremos pronto.",
+        "sending": "Enviando..."
+    },
+    "social": {
+        "title": "Síguenos",
+        "instagram": "Instagram",
+        "facebook": "Facebook",
+        "youtube": "YouTube"
+    }
+}

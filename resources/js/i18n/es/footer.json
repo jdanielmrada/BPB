@@ -1,0 +1,18 @@
+{
+    "rights": "Todos los derechos reservados",
+    "description": "Una familia con propósito eterno. Iglesia cristiana en Maracay, Venezuela.",
+    "sections": {
+        "navigation": "Navegación",
+        "contact": "Contacto",
+        "follow": "Síguenos"
+    },
+    "address": "Maracay, Aragua, Venezuela",
+    "phone": "+1 (809) 000-0000",
+    "email": "contacto@bpb.do",
+    "schedule": {
+        "title": "Horarios",
+        "sunday": "Domingo · 9:00 AM y 11:00 AM",
+        "wednesday": "Miércoles · 7:30 PM",
+        "friday": "Viernes · 7:30 PM (jóvenes)"
+    }
+}

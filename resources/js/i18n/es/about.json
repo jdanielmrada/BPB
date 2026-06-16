@@ -1,0 +1,59 @@
+{
+    "meta": {
+        "title": "Sobre nosotros | BPB",
+        "description": "Conoce la visión, misión y valores de la iglesia BPB - Bendecidos para Bendecir."
+    },
+    "hero": {
+        "eyebrow": "Sobre nosotros",
+        "title": "Una familia con propósito eterno"
+    },
+    "intro": {
+        "body": "Somos una iglesia cristiana apasionada por Dios y comprometida con el ser humano. Nuestra identidad está edificada sobre el fundamento bíblico de los cinco ministerios (Efesios 4:11), bajo la convicción de que somos instrumentos en las manos de Dios para transformar la tierra."
+    },
+    "verse": {
+        "text": "“Serás bendición… y serán benditas en ti todas las familias de la tierra.”",
+        "ref": "Génesis 12:2-3"
+    },
+    "vision": {
+        "eyebrow": "Nuestra Visión",
+        "title": "Transformar vidas a través de la Verdad",
+        "body": "Nuestra visión es mostrar la verdad de Jesús a las familias de la tierra, formando adoradores apasionados por la presencia del Espíritu Santo y perfeccionándolos para la edificación del Cuerpo de Cristo.",
+        "body2": "Creemos firmemente en la restauración del “tabernáculo caído de David”, donde la unidad y la adoración libre bajo el Espíritu Santo son nuestras columnas fundamentales."
+    },
+    "mission": {
+        "eyebrow": "Nuestra Misión",
+        "title": "Conectar, Formar y Enviar",
+        "body": "Recorremos el camino de la Gran Comisión a través de pasos claros mediante nuestra escuela AFI (Afírmate, Fórmate e Intégrate):",
+        "steps": {
+            "evangelism": "Evangelismo",
+            "evangelismDesc": "Mostramos la verdad de Jesús al mundo.",
+            "affirmation": "Afirmación",
+            "affirmationDesc": "Sostenemos al nuevo creyente en la Palabra.",
+            "formation": "Formación",
+            "formationDesc": "Moldeamos el carácter cristiano.",
+            "integration": "Integración",
+            "integrationDesc": "Preparamos a cada persona para el ministerio."
+        }
+    },
+    "values": {
+        "title": "Lo que nos define",
+        "items": {
+            "bible": {
+                "title": "Fundamento Bíblico",
+                "body": "La Palabra de Dios es el centro de nuestra enseñanza y práctica ministerial."
+            },
+            "worship": {
+                "title": "Adoración Libre",
+                "body": "Buscamos la presencia del Espíritu Santo en cada encuentro."
+            },
+            "family": {
+                "title": "Familia",
+                "body": "Creemos en la restauración del núcleo familiar como base de la sociedad."
+            },
+            "unity": {
+                "title": "Unidad",
+                "body": "Caminamos juntos en amor, servicio y propósito."
+            }
+        }
+    }
+}

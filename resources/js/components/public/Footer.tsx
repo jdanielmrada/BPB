@@ -1,0 +1,113 @@
+import { Link, usePage } from '@inertiajs/react';
+import { Facebook, Instagram, Mail, MapPin, Phone, Youtube } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+
+import { LanguageSwitcher } from '@/components/public/LanguageSwitcher';
+
+export function Footer() {
+    const { t } = useTranslation(['footer', 'nav', 'common']);
+    const { props } = usePage();
+    const locale = (props.locale ?? 'es') as 'es' | 'en';
+
+    return (
+        <footer className="relative overflow-hidden bg-bpb-gradient-dark text-white">
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-bpb-yellow to-transparent" />
+            <div className="container mx-auto px-4 py-16 lg:px-8 lg:py-20">
+                <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
+                    {/* Brand */}
+                    <div className="lg:col-span-1">
+                        <Link href={route('home')} className="mb-4 inline-flex items-center gap-3">
+                            <img src="/images/logo-bpb-white.png" alt="BPB" className="h-10 w-10 object-contain" />
+                            <span className="font-display text-2xl font-bold">BPB</span>
+                        </Link>
+                        <p className="mb-6 max-w-xs text-sm leading-relaxed text-white/70">{t('description')}</p>
+                        <div className="flex items-center gap-3">
+                            <a
+                                href="https://instagram.com"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 ring-1 ring-white/10 transition hover:bg-bpb-yellow/10 hover:ring-bpb-yellow/50"
+                                aria-label="Instagram"
+                            >
+                                <Instagram className="h-4 w-4" />
+                            </a>
+                            <a
+                                href="https://facebook.com"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 ring-1 ring-white/10 transition hover:bg-bpb-yellow/10 hover:ring-bpb-yellow/50"
+                                aria-label="Facebook"
+                            >
+                                <Facebook className="h-4 w-4" />
+                            </a>
+                            <a
+                                href="https://youtube.com"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 ring-1 ring-white/10 transition hover:bg-bpb-yellow/10 hover:ring-bpb-yellow/50"
+                                aria-label="YouTube"
+                            >
+                                <Youtube className="h-4 w-4" />
+                            </a>
+                        </div>
+                    </div>
+
+                    {/* Navigation */}
+                    <div>
+                        <h3 className="mb-4 font-display text-sm font-bold uppercase tracking-[0.18em] text-bpb-yellow">
+                            {t('sections.navigation')}
+                        </h3>
+                        <ul className="space-y-3 text-sm text-white/70">
+                            <li><Link href={route('home')} className="transition hover:text-white">{t('nav:home')}</Link></li>
+                            <li><Link href={route('about')} className="transition hover:text-white">{t('nav:about')}</Link></li>
+                            <li><Link href={route('afi.index')} className="transition hover:text-white">{t('nav:afi')}</Link></li>
+                            <li><Link href={route('events.index')} className="transition hover:text-white">{t('nav:events')}</Link></li>
+                            <li><Link href={route('contact')} className="transition hover:text-white">{t('nav:contact')}</Link></li>
+                        </ul>
+                    </div>
+
+                    {/* Contact */}
+                    <div>
+                        <h3 className="mb-4 font-display text-sm font-bold uppercase tracking-[0.18em] text-bpb-yellow">
+                            {t('sections.contact')}
+                        </h3>
+                        <ul className="space-y-3 text-sm text-white/70">
+                            <li className="flex items-start gap-2">
+                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-bpb-yellow" />
+                                <span>{t('address')}</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <Phone className="h-4 w-4 shrink-0 text-bpb-yellow" />
+                                <a href="tel:+18090000000" className="transition hover:text-white">{t('phone')}</a>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <Mail className="h-4 w-4 shrink-0 text-bpb-yellow" />
+                                <a href="mailto:contacto@bpb.do" className="transition hover:text-white">{t('email')}</a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {/* Schedule */}
+                    <div>
+                        <h3 className="mb-4 font-display text-sm font-bold uppercase tracking-[0.18em] text-bpb-yellow">
+                            {t('schedule.title')}
+                        </h3>
+                        <ul className="space-y-3 text-sm text-white/70">
+                            <li>{t('schedule.sunday')}</li>
+                            <li>{t('schedule.wednesday')}</li>
+                            <li>{t('schedule.friday')}</li>
+                        </ul>
+                        <div className="mt-6 md:hidden">
+                            <LanguageSwitcher />
+                        </div>
+                    </div>
+                </div>
+
+                <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row">
+                    <p>© {new Date().getFullYear()} BPB · {t('rights')}.</p>
+                    <p className="font-display italic">“{t('home') === 'Home' ? 'You will be a blessing' : 'Serás bendición'}”</p>
+                </div>
+            </div>
+        </footer>
+    );
+}

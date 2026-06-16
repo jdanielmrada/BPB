@@ -1,0 +1,61 @@
+{
+    "meta": {
+        "title": "AFI School | BPB",
+        "description": "AFI - Integral Christian Teaching School. Affirm, Form, Integrate."
+    },
+    "hero": {
+        "eyebrow": "Teaching School",
+        "title": "AFI",
+        "subtitle": "Affirm, Form, Integrate",
+        "body": "AFI is the Integral Christian Teaching School of our congregation. Its fundamental purpose is to guide the Christian toward spiritual maturity through the application of biblical principles and inner healing.",
+        "requirements": "To take AFI you only need a heart willing to be healed, a character open to transformation, a Bible, a notebook and a pen."
+    },
+    "timeline": {
+        "eyebrow": "Training levels",
+        "title": "A path in three stages",
+        "subtitle": "Each level is designed to build upon the previous one, strengthening every area of the believer's life."
+    },
+    "levels": {
+        "affirm": {
+            "tagline": "Solid foundations",
+            "summary": "Affirms the believer's steps by establishing solid foundations through deep knowledge of God's principles."
+        },
+        "form": {
+            "tagline": "Character and gifts",
+            "summary": "Training in vital areas: inner healing, family life, leadership and houses of blessing."
+        },
+        "integrate": {
+            "tagline": "Work of ministry",
+            "summary": "The believer is perfected for the work of ministry, understanding that we are God's workmanship created for good works."
+        }
+    },
+    "courses": {
+        "title": "Featured courses",
+        "subtitle": "A sample of the courses we offer at each level",
+        "viewCourse": "View course"
+    },
+    "students": {
+        "title": "Featured students",
+        "subtitle": "Testimonies of those walking through AFI",
+        "viewProfile": "View profile"
+    },
+    "level": {
+        "objectives": "Level objectives",
+        "duration": "Duration",
+        "weeks": "weeks",
+        "coursesTitle": "Level courses",
+        "courseCount_one": "{{count}} course",
+        "courseCount_other": "{{count}} courses",
+        "explore": "Explore level"
+    },
+    "verse": {
+        "text": "“That you may abound in knowledge and good judgment, being pure and blameless for the day of Christ, filled with the fruit of righteousness.”",
+        "ref": "Philippians 1:9-11"
+    },
+    "cta": {
+        "title": "Begin your AFI journey",
+        "body": "Enrollment is open year-round. We walk with you step by step.",
+        "primaryCta": "Sign up",
+        "secondaryCta": "Talk to a leader"
+    }
+}

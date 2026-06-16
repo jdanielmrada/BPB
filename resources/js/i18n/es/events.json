@@ -1,0 +1,53 @@
+{
+    "meta": {
+        "title": "Eventos | BPB",
+        "description": "Conferencias, retiros, devocionales y más. Conoce la agenda de la iglesia BPB."
+    },
+    "hero": {
+        "eyebrow": "Agenda",
+        "title": "Nuestros eventos",
+        "subtitle": "Encuentros diseñados para conectar, fortalecer y enviar. Encuentra tu próximo paso.",
+        "searchPlaceholder": "Buscar evento..."
+    },
+    "filters": {
+        "all": "Todos",
+        "upcoming": "Próximos",
+        "ongoing": "En curso",
+        "past": "Pasados",
+        "category": "Categoría",
+        "categories": {
+            "all": "Todas",
+            "conference": "Conferencias",
+            "retreat": "Retiros",
+            "youth": "Jóvenes",
+            "family": "Familia",
+            "outreach": "Alcance",
+            "worship": "Adoración"
+        }
+    },
+    "empty": {
+        "title": "No hay eventos en esta categoría",
+        "body": "Vuelve pronto, siempre estamos preparando algo nuevo."
+    },
+    "card": {
+        "date": "Fecha",
+        "category": "Categoría",
+        "viewDetails": "Ver detalles"
+    },
+    "detail": {
+        "back": "Volver a eventos",
+        "date": "Fecha",
+        "time": "Hora",
+        "location": "Ubicación",
+        "category": "Categoría",
+        "about": "Sobre el evento",
+        "agenda": "Agenda",
+        "speakers": "Predicadores / Líderes",
+        "register": "Inscribirme",
+        "share": "Compartir"
+    },
+    "cta": {
+        "title": "¿Quieres estar al tanto?",
+        "body": "Síguenos en redes sociales o escríbenos para más información."
+    }
+}

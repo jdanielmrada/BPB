@@ -1,0 +1,90 @@
+{
+    "meta": {
+        "title": "Inicio | BPB",
+        "description": "Bendecidos para Bendecir - Una familia con propósito eterno. Conoce nuestra escuela AFI, eventos y servicios."
+    },
+    "hero": {
+        "eyebrow": "Iglesia Cristiana · Maracay, Venezuela",
+        "slides": [
+            {
+                "title": "Bendecidos",
+                "titleAccent": "para Bendecir",
+                "subtitle": "Somos una iglesia apasionada por Dios y comprometida con el ser humano. Un lugar donde cada familia encuentra propósito, verdad y comunidad.",
+                "verse": "“Serás bendición… y serán benditas en ti todas las familias de la tierra.”",
+                "verseRef": "Génesis 12:2-3",
+                "primaryCta": "Conocer AFI",
+                "secondaryCta": "Ver eventos"
+            },
+            {
+                "title": "Formando",
+                "titleAccent": "con Propósito",
+                "subtitle": "Descubre nuestra escuela de enseñanza AFI: Afírmate, Fórmate e Intégrate. Diseñada para llevarte a la madurez espiritual a través de la verdad.",
+                "verse": "“Procura con diligencia presentarte ante Dios aprobado, como obrero que no tiene de qué avergonzarse…”",
+                "verseRef": "2 Timoteo 2:15",
+                "primaryCta": "Escuela AFI",
+                "secondaryCta": "Sobre nosotros"
+            },
+            {
+                "title": "Creciendo",
+                "titleAccent": "en Comunidad",
+                "subtitle": "Participa de nuestras conferencias, retiros, actividades familiares y reuniones semanales diseñadas para fortalecer tu vida y fe.",
+                "verse": "“¡Mirad cuán bueno y cuán delicioso es habitar los hermanos juntos en armonía!”",
+                "verseRef": "Salmo 133:1",
+                "primaryCta": "Próximos eventos",
+                "secondaryCta": "Contacto"
+            }
+        ]
+    },
+    "stats": {
+        "students": "Estudiantes formados",
+        "levels": "Niveles de formación",
+        "events": "Eventos al año",
+        "families": "Familias impactadas"
+    },
+    "aboutPreview": {
+        "eyebrow": "Quiénes somos",
+        "title": "Una familia con propósito eterno",
+        "body": "Nuestra identidad está edificada sobre el fundamento bíblico de los cinco ministerios (Efesios 4:11), bajo la convicción de que somos instrumentos en las manos de Dios para transformar la tierra.",
+        "link": "Conoce más sobre nosotros"
+    },
+    "afiPreview": {
+        "eyebrow": "Escuela de Enseñanza",
+        "title": "AFI — Afírmate, Fórmate e Intégrate",
+        "body": "Un camino de tres etapas diseñado para llevar al creyente a la madurez espiritual a través de principios bíblicos y la sanidad interior.",
+        "link": "Explorar la escuela"
+    },
+    "eventsPreview": {
+        "eyebrow": "Agenda",
+        "title": "Nuestros próximos eventos",
+        "body": "Encuentros diseñados para conectar, fortalecer y enviar. Conferencias, retiros, devocionales y mucho más."
+    },
+    "visionMission": {
+        "eyebrow": "Visión & Misión",
+        "vision": {
+            "label": "Nuestra Visión",
+            "title": "Transformar vidas a través de la Verdad",
+            "body": "Mostrar la verdad de Jesús a las familias de la tierra, formando adoradores apasionados por la presencia del Espíritu Santo."
+        },
+        "mission": {
+            "label": "Nuestra Misión",
+            "title": "Conectar, Formar y Enviar",
+            "body": "Recorrer el camino de la Gran Comisión a través de pasos claros."
+        }
+    },
+    "missionSteps": {
+        "evangelism": "Evangelismo",
+        "evangelismDesc": "Mostramos la verdad de Jesús al mundo.",
+        "affirmation": "Afirmación",
+        "affirmationDesc": "Sostenemos al nuevo creyente en la Palabra.",
+        "formation": "Formación",
+        "formationDesc": "Moldeamos el carácter cristiano.",
+        "integration": "Integración",
+        "integrationDesc": "Preparamos a cada persona para el ministerio."
+    },
+    "cta": {
+        "title": "Acompáñanos en este camino",
+        "body": "Te esperamos cada semana para crecer juntos en la verdad.",
+        "primaryCta": "Ver horarios",
+        "secondaryCta": "Hablar con nosotros"
+    }
+}

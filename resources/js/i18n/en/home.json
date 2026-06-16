@@ -1,0 +1,90 @@
+{
+    "meta": {
+        "title": "Home | BPB",
+        "description": "Blessed to Bless - A family with an eternal purpose. Discover our AFI school, events and services."
+    },
+    "hero": {
+        "eyebrow": "Christian Church · Maracay, Venezuela",
+        "slides": [
+            {
+                "title": "Blessed",
+                "titleAccent": "to Bless",
+                "subtitle": "We are a church passionate about God and committed to people. A place where every family finds purpose, truth and community.",
+                "verse": "“You will be a blessing… and all the families of the earth will be blessed through you.”",
+                "verseRef": "Genesis 12:2-3",
+                "primaryCta": "Discover AFI",
+                "secondaryCta": "See events"
+            },
+            {
+                "title": "Forming",
+                "titleAccent": "with Purpose",
+                "subtitle": "Discover our AFI teaching school: Affirm, Form, and Integrate. Designed to lead you to spiritual maturity and leadership.",
+                "verse": "“Do your best to present yourself to God as one approved, a worker who does not need to be ashamed…”",
+                "verseRef": "2 Timothy 2:15",
+                "primaryCta": "AFI School",
+                "secondaryCta": "About Us"
+            },
+            {
+                "title": "Growing",
+                "titleAccent": "in Community",
+                "subtitle": "Participate in our conferences, retreats, family activities and weekly meetings designed to strengthen your life and faith.",
+                "verse": "“How good and pleasant it is when God’s people live together in unity!”",
+                "verseRef": "Psalm 133:1",
+                "primaryCta": "Upcoming Events",
+                "secondaryCta": "Contact"
+            }
+        ]
+    },
+    "stats": {
+        "students": "Students trained",
+        "levels": "Training levels",
+        "events": "Events per year",
+        "families": "Families impacted"
+    },
+    "aboutPreview": {
+        "eyebrow": "Who we are",
+        "title": "A family with an eternal purpose",
+        "body": "Our identity is built on the biblical foundation of the five ministries (Ephesians 4:11), convinced that we are instruments in God's hands to transform the earth.",
+        "link": "Learn more about us"
+    },
+    "afiPreview": {
+        "eyebrow": "Teaching School",
+        "title": "AFI — Affirm, Form, Integrate",
+        "body": "A three-stage path designed to lead believers to spiritual maturity through biblical principles and inner healing.",
+        "link": "Explore the school"
+    },
+    "eventsPreview": {
+        "eyebrow": "Calendar",
+        "title": "Our upcoming events",
+        "body": "Gatherings designed to connect, strengthen and send. Conferences, retreats, devotionals and much more."
+    },
+    "visionMission": {
+        "eyebrow": "Vision & Mission",
+        "vision": {
+            "label": "Our Vision",
+            "title": "Transform lives through Truth",
+            "body": "Show the truth of Jesus to the families of the earth, forming worshipers passionate about the presence of the Holy Spirit."
+        },
+        "mission": {
+            "label": "Our Mission",
+            "title": "Connect, Form and Send",
+            "body": "Walk the path of the Great Commission through clear steps."
+        }
+    },
+    "missionSteps": {
+        "evangelism": "Evangelism",
+        "evangelismDesc": "We show the truth of Jesus to the world.",
+        "affirmation": "Affirmation",
+        "affirmationDesc": "We support the new believer in the Word.",
+        "formation": "Formation",
+        "formationDesc": "We shape the Christian character.",
+        "integration": "Integration",
+        "integrationDesc": "We prepare each person for ministry."
+    },
+    "cta": {
+        "title": "Join us on this journey",
+        "body": "We look forward to seeing you every week to grow together in the truth.",
+        "primaryCta": "See service times",
+        "secondaryCta": "Talk to us"
+    }
+}

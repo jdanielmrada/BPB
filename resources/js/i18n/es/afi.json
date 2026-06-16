@@ -1,0 +1,61 @@
+{
+    "meta": {
+        "title": "Escuela AFI | BPB",
+        "description": "AFI - Escuela de Enseñanza Integral Cristiana. Afírmate, Fórmate e Intégrate."
+    },
+    "hero": {
+        "eyebrow": "Escuela de Enseñanza",
+        "title": "AFI",
+        "subtitle": "Afírmate, Fórmate e Intégrate",
+        "body": "AFI es la Escuela de Enseñanza Integral Cristiana de nuestra congregación. Su propósito fundamental es guiar al cristiano hacia la madurez espiritual a través de la aplicación de principios bíblicos y la sanidad interior.",
+        "requirements": "Para cursar AFI solo se requiere un corazón dispuesto a ser sanado, un carácter abierto a la transformación, una Biblia, un cuaderno y un lápiz."
+    },
+    "timeline": {
+        "eyebrow": "Niveles de formación",
+        "title": "Un camino en tres etapas",
+        "subtitle": "Cada nivel está diseñado para construir sobre el anterior, fortaleciendo cada área de la vida del creyente."
+    },
+    "levels": {
+        "affirm": {
+            "tagline": "Bases sólidas",
+            "summary": "Afirma los pasos del creyente estableciendo bases sólidas mediante el conocimiento profundo de los principios de Dios."
+        },
+        "form": {
+            "tagline": "Carácter y dones",
+            "summary": "Capacitación en áreas vitales: sanidad interior, vida familiar, liderazgo y casas de bendición."
+        },
+        "integrate": {
+            "tagline": "Obra del ministerio",
+            "summary": "El creyente es perfeccionado para la obra del ministerio, entendiendo que somos hechura de Dios creados para buenas obras."
+        }
+    },
+    "courses": {
+        "title": "Cursos destacados",
+        "subtitle": "Una muestra de los cursos que ofrecemos en cada nivel",
+        "viewCourse": "Ver curso"
+    },
+    "students": {
+        "title": "Estudiantes destacados",
+        "subtitle": "Testimonios de quienes están caminando por AFI",
+        "viewProfile": "Ver perfil"
+    },
+    "level": {
+        "objectives": "Objetivos del nivel",
+        "duration": "Duración",
+        "weeks": "semanas",
+        "coursesTitle": "Cursos del nivel",
+        "courseCount_one": "{{count}} curso",
+        "courseCount_other": "{{count}} cursos",
+        "explore": "Explorar nivel"
+    },
+    "verse": {
+        "text": "“Que abundeis en conocimiento y buen juicio, siendo puros e irreprochables para el día de Cristo, llenos de frutos de justicia.”",
+        "ref": "Filipenses 1:9-11"
+    },
+    "cta": {
+        "title": "Comienza tu camino en AFI",
+        "body": "Las inscripciones están abiertas durante todo el año. Te acompañamos paso a paso.",
+        "primaryCta": "Inscribirme",
+        "secondaryCta": "Hablar con un líder"
+    }
+}

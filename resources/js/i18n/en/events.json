@@ -1,0 +1,52 @@
+{
+    "meta": {
+        "title": "Events | BPB",
+        "description": "Conferences, retreats, devotionals and more. Discover BPB church's calendar."
+    },
+    "hero": {
+        "eyebrow": "Calendar",
+        "title": "Our events",
+        "subtitle": "Gatherings designed to connect, strengthen and send. Find your next step.",
+        "searchPlaceholder": "Search event..."
+    },
+    "filters": {
+        "all": "All",
+        "upcoming": "Upcoming",
+        "ongoing": "Ongoing",
+        "past": "Past",
+        "category": "Category",
+        "categories": {
+            "all": "All",
+            "conference": "Conferences",
+            "retreat": "Retreats",
+            "youth": "Youth",
+            "family": "Family",
+            "outreach": "Outreach",
+            "worship": "Worship"
+        }
+    },
+    "empty": {
+        "title": "No events in this category",
+        "body": "Come back soon, we're always preparing something new."
+    },
+    "card": {
+        "date": "Date",
+        "category": "Category",
+        "viewDetails": "View details"
+    },
+    "detail": {
+        "back": "Back to events",
+        "date": "Date",
+        "time": "Time",
+        "category": "Category",
+        "about": "About the event",
+        "agenda": "Agenda",
+        "speakers": "Speakers / Leaders",
+        "register": "Sign up",
+        "share": "Share"
+    },
+    "cta": {
+        "title": "Want to stay tuned?",
+        "body": "Follow us on social media or write to us for more information."
+    }
+}

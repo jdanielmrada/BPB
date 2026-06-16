@@ -1,0 +1,59 @@
+{
+    "meta": {
+        "title": "About us | BPB",
+        "description": "Learn about the vision, mission and values of BPB church - Blessed to Bless."
+    },
+    "hero": {
+        "eyebrow": "About us",
+        "title": "A family with an eternal purpose"
+    },
+    "intro": {
+        "body": "We are a Christian church passionate about God and committed to people. Our identity is built on the biblical foundation of the five ministries (Ephesians 4:11), convinced that we are instruments in God's hands to transform the earth."
+    },
+    "verse": {
+        "text": "“You will be a blessing… and all the families of the earth will be blessed through you.”",
+        "ref": "Genesis 12:2-3"
+    },
+    "vision": {
+        "eyebrow": "Our Vision",
+        "title": "Transform lives through Truth",
+        "body": "Our vision is to show the truth of Jesus to the families of the earth, forming worshipers passionate about the presence of the Holy Spirit and perfecting them for the edification of the Body of Christ.",
+        "body2": "We firmly believe in the restoration of the “tabernacle of David that has fallen”, where unity and free worship under the Holy Spirit are our foundational pillars."
+    },
+    "mission": {
+        "eyebrow": "Our Mission",
+        "title": "Connect, Form and Send",
+        "body": "We walk the path of the Great Commission through clear steps in our AFI school (Affirm, Form, Integrate):",
+        "steps": {
+            "evangelism": "Evangelism",
+            "evangelismDesc": "We show the truth of Jesus to the world.",
+            "affirmation": "Affirmation",
+            "affirmationDesc": "We support the new believer in the Word.",
+            "formation": "Formation",
+            "formationDesc": "We shape the Christian character.",
+            "integration": "Integration",
+            "integrationDesc": "We prepare each person for ministry."
+        }
+    },
+    "values": {
+        "title": "What defines us",
+        "items": {
+            "bible": {
+                "title": "Biblical Foundation",
+                "body": "The Word of God is the center of our teaching and ministry practice."
+            },
+            "worship": {
+                "title": "Free Worship",
+                "body": "We seek the presence of the Holy Spirit in every gathering."
+            },
+            "family": {
+                "title": "Family",
+                "body": "We believe in restoring the family nucleus as the foundation of society."
+            },
+            "unity": {
+                "title": "Unity",
+                "body": "We walk together in love, service and purpose."
+            }
+        }
+    }
+}
