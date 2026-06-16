@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { LanguageSwitcher } from '@/components/public/LanguageSwitcher';
+import { ThemeToggle } from '@/components/public/ThemeToggle';
 import { cn } from '@/lib/utils';
 
 const navKeys: Array<{ key: 'home' | 'about' | 'afi' | 'events' | 'contact'; routeName: string }> = [
@@ -50,26 +51,27 @@ export function Navbar() {
             className={cn(
                 'fixed inset-x-0 top-0 z-50 transition-all duration-300',
                 scrolled
-                    ? 'border-b border-white/10 bg-black/80 backdrop-blur-xl supports-[backdrop-filter]:bg-black/60'
+                    ? 'border-b border-[var(--navbar-border)] bg-[var(--navbar-bg)] backdrop-blur-xl'
                     : 'bg-transparent',
             )}
         >
             <nav className="container mx-auto flex h-20 items-center justify-between px-4 lg:px-8">
                 {/* Logo */}
                 <Link href={route('home')} className="group flex items-center gap-3">
-                    <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-bpb-gradient-dark ring-1 ring-white/10 transition group-hover:ring-bpb-yellow/50">
+                    <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-[var(--navbar-logo-bg)] ring-1 ring-[var(--navbar-border)] transition group-hover:ring-bpb-yellow/50">
                         <img
                             src="/images/logo-bpb-white.png"
                             alt="BPB"
                             className="h-8 w-8 object-contain"
+                            style={{ filter: scrolled ? 'var(--logo-filter)' : 'none' }}
                             loading="eager"
                         />
                     </div>
                     <div className="hidden flex-col leading-tight sm:flex">
-                        <span className="font-display text-xl font-bold tracking-tight text-white">
+                        <span className={cn("font-display text-xl font-bold tracking-tight", scrolled ? "text-[var(--navbar-text-active)]" : "text-white")}>
                             BPB
                         </span>
-                        <span className="text-[10px] uppercase tracking-[0.18em] text-bpb-yellow/90">
+                        <span className={cn("text-[10px] uppercase tracking-[0.18em]", scrolled ? "text-[var(--navbar-text-muted)]" : "text-white/75")}>
                             {t('home') === 'Home' ? 'Blessed to Bless' : 'Bendecidos para Bendecir'}
                         </span>
                     </div>
@@ -84,15 +86,19 @@ export function Navbar() {
                                 className={cn(
                                     'group relative inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors',
                                     isActive(item.routeName)
-                                        ? 'text-white'
-                                        : 'text-white/70 hover:text-white',
+                                        ? scrolled
+                                            ? 'text-[var(--navbar-text-active)]'
+                                            : 'text-white'
+                                        : scrolled
+                                            ? 'text-[var(--navbar-text-muted)] hover:text-[var(--navbar-text-active)]'
+                                            : 'text-white/80 hover:text-white',
                                 )}
                             >
                                 {t(item.key)}
                                 {isActive(item.routeName) && (
                                     <motion.span
                                         layoutId="nav-active"
-                                        className="absolute inset-0 -z-10 rounded-full bg-white/10 ring-1 ring-white/15"
+                                        className="absolute inset-0 -z-10 rounded-full bg-[var(--navbar-active-bg)] ring-1 ring-[var(--navbar-border)]"
                                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                                     />
                                 )}
@@ -103,7 +109,8 @@ export function Navbar() {
 
                 {/* Right side */}
                 <div className="flex items-center gap-2">
-                    <div className="hidden md:block">
+                    <div className="hidden items-center gap-2 md:flex">
+                        <ThemeToggle />
                         <LanguageSwitcher />
                     </div>
                     <Button
@@ -122,19 +129,20 @@ export function Navbar() {
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                className="text-white hover:bg-white/10 lg:hidden"
+                                className={cn("hover:bg-[var(--navbar-active-bg)] lg:hidden", scrolled ? "text-[var(--navbar-text)]" : "text-white")}
                                 aria-label={t('openMenu')}
                             >
                                 {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                             </Button>
                         </SheetTrigger>
-                        <SheetContent side="right" className="w-full max-w-sm border-l-white/10 bg-black/95 p-0 text-white backdrop-blur-xl">
-                            <SheetHeader className="border-b border-white/10 p-6">
-                                <SheetTitle className="flex items-center gap-3 text-white">
+                        <SheetContent side="right" className="w-full max-w-sm border-l-[var(--navbar-border)] bg-[var(--mobile-menu-bg)] p-0 text-[var(--foreground)] backdrop-blur-xl">
+                            <SheetHeader className="border-b border-[var(--navbar-border)] p-6">
+                                <SheetTitle className="flex items-center gap-3 text-[var(--foreground)]">
                                     <img
                                         src="/images/logo-bpb-white.png"
                                         alt="BPB"
                                         className="h-8 w-8 object-contain"
+                                        style={{ filter: 'var(--logo-filter)' }}
                                     />
                                     <span className="font-display text-2xl font-bold">BPB</span>
                                 </SheetTitle>
@@ -152,8 +160,8 @@ export function Navbar() {
                                             className={cn(
                                                 'flex items-center rounded-xl px-4 py-3 text-base font-medium transition',
                                                 isActive(item.routeName)
-                                                    ? 'bg-bpb-yellow/10 text-bpb-yellow'
-                                                    : 'text-white/80 hover:bg-white/5 hover:text-white',
+                                                    ? 'bg-bpb-yellow/10 text-bpb-yellow-dark font-semibold'
+                                                    : 'text-foreground/80 hover:bg-foreground/5 hover:text-foreground',
                                             )}
                                         >
                                             {t(item.key)}
@@ -161,8 +169,9 @@ export function Navbar() {
                                     </motion.div>
                                 ))}
                             </div>
-                            <div className="absolute inset-x-0 bottom-0 border-t border-white/10 p-4">
-                                <div className="mb-3 flex justify-center md:hidden">
+                            <div className="absolute inset-x-0 bottom-0 border-t border-[var(--navbar-border)] p-4 bg-[var(--mobile-menu-bg)]">
+                                <div className="mb-3 flex items-center justify-center gap-3 lg:hidden">
+                                    <ThemeToggle />
                                     <LanguageSwitcher />
                                 </div>
                                 <Button

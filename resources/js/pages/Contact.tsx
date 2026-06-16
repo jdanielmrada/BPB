@@ -36,7 +36,7 @@ export default function Contact() {
             </Head>
 
             {/* Hero */}
-            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-16 text-white md:pt-40">
+            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-16 text-foreground dark:text-white md:pt-40 transition-colors duration-300">
                 <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-bpb-yellow/15 blur-3xl" />
                 <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-bpb-green/15 blur-3xl" />
                 <div className="container relative mx-auto px-4 lg:px-8">
@@ -48,25 +48,25 @@ export default function Contact() {
                     >
                         <motion.span
                             variants={fadeInUp}
-                            className="mb-4 inline-block rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow backdrop-blur-sm"
+                            className="mb-4 inline-block rounded-full border border-foreground/10 bg-foreground/5 dark:border-white/10 dark:bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow-dark dark:text-bpb-yellow backdrop-blur-sm"
                         >
                             {t('hero.eyebrow')}
                         </motion.span>
                         <motion.h1
                             variants={fadeInUp}
-                            className="font-display text-5xl font-bold leading-[0.95] tracking-tight md:text-6xl lg:text-7xl"
+                            className="font-display text-5xl font-bold leading-[0.95] tracking-tight md:text-6xl lg:text-7xl text-foreground dark:text-white"
                         >
                             {t('hero.title')}
                         </motion.h1>
                         <motion.p
                             variants={fadeInUp}
-                            className="mt-6 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg"
+                            className="mt-6 max-w-2xl text-base leading-relaxed text-foreground/80 dark:text-white/80 md:text-lg"
                         >
                             {t('hero.subtitle')}
                         </motion.p>
                     </motion.div>
                 </div>
-                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-black/50" />
+                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-background dark:to-black/50 pointer-events-none" />
             </section>
 
             {/* Form & Info */}
@@ -81,20 +81,20 @@ export default function Contact() {
                             variants={staggerContainer}
                             className="space-y-6 lg:col-span-2"
                         >
-                            <Card className="overflow-hidden border-0 bg-bpb-gradient-dark text-white shadow-xl">
+                            <Card className="overflow-hidden bg-card text-foreground border border-foreground/10 dark:border-0 dark:bg-bpb-gradient-dark dark:text-white shadow-xl">
                                 <CardContent className="p-6">
                                     <h3 className="mb-4 font-display text-lg font-bold">{t('info.schedule')}</h3>
-                                    <ul className="space-y-3 text-sm text-white/80">
+                                    <ul className="space-y-3 text-sm text-foreground/80 dark:text-white/80">
                                         <li className="flex items-center gap-3">
-                                            <Clock className="h-4 w-4 text-bpb-yellow" />
+                                            <Clock className="h-4 w-4 text-bpb-yellow-dark dark:text-bpb-yellow" />
                                             <span>{(t('info.address') === 'Dirección') ? 'Domingo · 9:00 AM y 11:00 AM' : 'Sunday · 9:00 AM & 11:00 AM'}</span>
                                         </li>
                                         <li className="flex items-center gap-3">
-                                            <Clock className="h-4 w-4 text-bpb-yellow" />
+                                            <Clock className="h-4 w-4 text-bpb-yellow-dark dark:text-bpb-yellow" />
                                             <span>{(t('info.address') === 'Dirección') ? 'Miércoles · 7:30 PM' : 'Wednesday · 7:30 PM'}</span>
                                         </li>
                                         <li className="flex items-center gap-3">
-                                            <Clock className="h-4 w-4 text-bpb-yellow" />
+                                            <Clock className="h-4 w-4 text-bpb-yellow-dark dark:text-bpb-yellow" />
                                             <span>{(t('info.address') === 'Dirección') ? 'Viernes · 7:30 PM (jóvenes)' : 'Friday · 7:30 PM (youth)'}</span>
                                         </li>
                                     </ul>

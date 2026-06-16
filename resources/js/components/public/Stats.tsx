@@ -21,7 +21,7 @@ function AnimatedNumber({ to, prefix, suffix }: { to: number; prefix?: string; s
             initial={{ opacity: 0 }}
             animate={inView ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: 0.6 }}
-            className="font-display text-4xl font-bold tracking-tight text-white md:text-5xl lg:text-6xl"
+            className="font-display text-4xl font-bold tracking-tight text-foreground dark:text-white md:text-5xl lg:text-6xl"
         >
             {prefix}
             {inView ? (
@@ -57,10 +57,10 @@ export function Stats() {
     const { t } = useTranslation('home');
 
     return (
-        <section className="relative overflow-hidden bg-bpb-gradient-dark py-20 lg:py-24">
+        <section className="relative overflow-hidden bg-background dark:bg-bpb-gradient-dark py-20 lg:py-24 transition-colors duration-300">
             <div className="pointer-events-none absolute inset-0">
-                <div className="absolute -left-32 top-0 h-72 w-72 rounded-full bg-bpb-green/15 blur-3xl" />
-                <div className="absolute -right-32 bottom-0 h-72 w-72 rounded-full bg-bpb-yellow/15 blur-3xl" />
+                <div className="absolute -left-32 top-0 h-72 w-72 rounded-full blur-3xl" style={{ backgroundColor: 'var(--orb-green)' }} />
+                <div className="absolute -right-32 bottom-0 h-72 w-72 rounded-full blur-3xl" style={{ backgroundColor: 'var(--orb-yellow)' }} />
             </div>
             <div className="container relative mx-auto px-4 lg:px-8">
                 <motion.div
@@ -74,11 +74,11 @@ export function Stats() {
                         <motion.div
                             key={stat.key}
                             variants={fadeInUp}
-                            className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-6 text-center backdrop-blur-sm transition hover:border-bpb-yellow/30 hover:bg-white/10"
+                            className="group relative overflow-hidden rounded-2xl border border-border bg-card dark:border-white/10 dark:bg-white/5 p-6 text-center backdrop-blur-sm shadow-sm hover:shadow-md transition hover:border-bpb-yellow-dark/30 dark:hover:border-bpb-yellow/30 hover:bg-card/85 dark:hover:bg-white/10"
                         >
                             <div className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-bpb-yellow/10 opacity-0 transition group-hover:opacity-100" />
                             <AnimatedNumber to={stat.value} prefix={stat.prefix} suffix={stat.suffix} />
-                            <p className="mt-2 text-xs font-medium uppercase tracking-[0.18em] text-bpb-yellow/90 md:text-sm">
+                            <p className="mt-2 text-xs font-medium uppercase tracking-[0.18em] text-bpb-yellow-dark dark:text-bpb-yellow/90 md:text-sm">
                                 {t(`stats.${stat.key}`)}
                             </p>
                         </motion.div>

@@ -23,7 +23,7 @@ export default function About() {
             </Head>
 
             {/* Hero */}
-            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-20 text-white md:pt-40">
+            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-20 text-foreground dark:text-white md:pt-40 transition-colors duration-300">
                 <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-bpb-yellow/10 blur-3xl" />
                 <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-bpb-green/15 blur-3xl" />
                 <div className="container relative mx-auto px-4 lg:px-8">
@@ -35,36 +35,36 @@ export default function About() {
                     >
                         <motion.span
                             variants={fadeInUp}
-                            className="mb-4 inline-block rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow backdrop-blur-sm"
+                            className="mb-4 inline-block rounded-full border border-foreground/10 bg-foreground/5 dark:border-white/10 dark:bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow-dark dark:text-bpb-yellow backdrop-blur-sm"
                         >
                             {t('hero.eyebrow')}
                         </motion.span>
                         <motion.h1
                             variants={fadeInUp}
-                            className="font-display text-5xl font-bold leading-[0.95] tracking-tight md:text-6xl lg:text-7xl"
+                            className="font-display text-5xl font-bold leading-[0.95] tracking-tight md:text-6xl lg:text-7xl text-foreground dark:text-white"
                         >
                             {t('hero.title')}
                         </motion.h1>
                         <motion.p
                             variants={fadeInUp}
-                            className="mt-6 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg"
+                            className="mt-6 max-w-2xl text-base leading-relaxed text-foreground/80 dark:text-white/80 md:text-lg"
                         >
                             {t('intro.body')}
                         </motion.p>
                         <motion.figure
                             variants={fadeInUp}
-                            className="mt-10 max-w-xl border-l-2 border-bpb-yellow/60 pl-4"
+                            className="mt-10 max-w-xl border-l-2 border-bpb-yellow-dark/60 dark:border-bpb-yellow/60 pl-4"
                         >
-                            <blockquote className="font-display text-base italic leading-relaxed text-white/90 md:text-lg">
+                            <blockquote className="font-display text-base italic leading-relaxed text-foreground/90 dark:text-white/90 md:text-lg">
                                 "{t('verse.text')}"
                             </blockquote>
-                            <figcaption className="mt-2 text-xs font-bold uppercase tracking-[0.18em] text-bpb-yellow">
+                            <figcaption className="mt-2 text-xs font-bold uppercase tracking-[0.18em] text-bpb-yellow-dark dark:text-bpb-yellow">
                                 — {t('verse.ref')}
                             </figcaption>
                         </motion.figure>
                     </motion.div>
                 </div>
-                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-black/50" />
+                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-background dark:to-black/50 pointer-events-none" />
             </section>
 
             {/* Vision */}

@@ -41,7 +41,7 @@ export default function EventsIndex({ events, filters }: Props) {
             </Head>
 
             {/* Hero */}
-            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-16 text-white md:pt-40">
+            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-16 text-[var(--hero-text)] md:pt-40 transition-colors duration-300">
                 <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-bpb-green/15 blur-3xl" />
                 <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-bpb-yellow/15 blur-3xl" />
                 <div className="container relative mx-auto px-4 lg:px-8">
@@ -53,7 +53,7 @@ export default function EventsIndex({ events, filters }: Props) {
                     >
                         <motion.span
                             variants={fadeInUp}
-                            className="mb-4 inline-block rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow backdrop-blur-sm"
+                            className="mb-4 inline-block rounded-full border border-[var(--navbar-border)] bg-[var(--navbar-active-bg)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow-dark backdrop-blur-sm"
                         >
                             {t('events:hero.eyebrow')}
                         </motion.span>
@@ -65,13 +65,13 @@ export default function EventsIndex({ events, filters }: Props) {
                         </motion.h1>
                         <motion.p
                             variants={fadeInUp}
-                            className="mt-6 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg"
+                            className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--hero-text)]/80 md:text-lg"
                         >
                             {t('events:hero.subtitle')}
                         </motion.p>
                     </motion.div>
                 </div>
-                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-black/50" />
+                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[var(--background)] pointer-events-none" />
             </section>
 
             {/* Filters */}

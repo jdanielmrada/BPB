@@ -12,10 +12,10 @@ import { useTranslation } from 'react-i18next';
 const categoryColors: Record<string, string> = {
     conference: 'bg-bpb-yellow/20 text-bpb-yellow-dark border-bpb-yellow/40',
     retreat: 'bg-bpb-green/15 text-bpb-green-dark border-bpb-green/40',
-    youth: 'bg-purple-500/15 text-purple-700 border-purple-500/30',
-    family: 'bg-blue-500/15 text-blue-700 border-blue-500/30',
-    outreach: 'bg-rose-500/15 text-rose-700 border-rose-500/30',
-    worship: 'bg-amber-500/15 text-amber-700 border-amber-500/30',
+    youth: 'bg-bpb-lavender/25 text-bpb-lavender-dark border-bpb-lavender/40',
+    family: 'bg-bpb-sky/25 text-bpb-sky-dark border-bpb-sky/40',
+    outreach: 'bg-bpb-coral/25 text-bpb-coral-dark border-bpb-coral/40',
+    worship: 'bg-bpb-blush/25 text-bpb-blush-dark border-bpb-blush/40',
 };
 
 function statusOf(e: EventModel): 'upcoming' | 'ongoing' | 'past' {
@@ -64,8 +64,8 @@ export function EventCard({ event, index = 0, featured = false }: { event: Event
 
                     {/* Visual header */}
                     <div className="relative h-44 overflow-hidden bg-gradient-to-br from-bpb-gradient-dark via-bpb-green/20 to-bpb-yellow/20">
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(246,202,72,0.4),transparent_50%)]" />
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(145,188,75,0.3),transparent_50%)]" />
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(247,223,144,0.4),transparent_50%)]" />
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(165,200,156,0.3),transparent_50%)]" />
                         <div className="absolute inset-0 flex items-center justify-center">
                             <Calendar className="h-20 w-20 text-white/10 transition group-hover:scale-110 group-hover:text-white/20" />
                         </div>

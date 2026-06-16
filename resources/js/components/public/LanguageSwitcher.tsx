@@ -5,13 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { SharedData } from '@/types';
+import { cn } from '@/lib/utils';
 
 const labels: Record<'es' | 'en', { label: string; flag: string }> = {
     es: { label: 'ES', flag: '🇪🇸' },
     en: { label: 'EN', flag: '🇺🇸' },
 };
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ scrolled = true }: { scrolled?: boolean }) {
     const { t } = useTranslation('nav');
     const { props } = usePage<SharedData>();
     const current = (props.locale ?? 'es') as 'es' | 'en';
@@ -27,7 +28,12 @@ export function LanguageSwitcher() {
                 <Button
                     variant="ghost"
                     size="sm"
-                    className="gap-2 rounded-full border border-white/10 bg-white/5 px-3 text-white hover:bg-white/10 hover:text-white"
+                    className={cn(
+                        "gap-2 rounded-full border px-3 transition-colors",
+                        scrolled
+                            ? "border-[var(--navbar-border)] bg-[var(--navbar-active-bg)] text-[var(--navbar-text)] hover:bg-[var(--navbar-active-bg)]/80 hover:text-[var(--navbar-text-active)]"
+                            : "border-white/10 bg-white/5 text-white hover:bg-white/10 hover:text-white"
+                    )}
                     aria-label={t('language')}
                 >
                     <Languages className="h-4 w-4" />

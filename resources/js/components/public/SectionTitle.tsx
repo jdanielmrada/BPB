@@ -34,7 +34,7 @@ export function SectionTitle({ eyebrow, title, subtitle, align = 'center', class
             {eyebrow && (
                 <motion.span
                     variants={itemVariants}
-                    className="mb-3 inline-block rounded-full border border-bpb-yellow/30 bg-bpb-yellow/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow-dark"
+                    className="mb-3 inline-block rounded-full border border-bpb-yellow-dark/20 bg-bpb-yellow/10 dark:border-bpb-yellow/30 dark:bg-bpb-yellow/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow-dark dark:text-bpb-yellow"
                 >
                     {eyebrow}
                 </motion.span>

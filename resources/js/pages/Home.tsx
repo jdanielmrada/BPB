@@ -98,21 +98,29 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
                         key={`bg-${activeSlide}`}
                         src={slidesData[activeSlide].image}
                         alt="BPB Background"
-                        initial={{ opacity: 0, scale: 1.08 }}
-                        animate={{ opacity: 0.55, scale: 1.02 }}
+                        initial={{ scale: 1.08 }}
+                        animate={{ scale: 1.02 }}
                         transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1] }}
                         className="h-full w-full object-cover select-none pointer-events-none"
+                        style={{ opacity: 0.55 }}
                     />
                 </div>
 
                 {/* Dark overlays and color-blending gradients */}
+                <div className="absolute inset-0 bg-black/45 z-10 pointer-events-none" />
+
+                {/* Glowing gradients on top of image to colorize it */}
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(145,188,75,0.35),transparent_50%)] z-10 pointer-events-none" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,rgba(246,202,72,0.25),transparent_50%)] z-10 pointer-events-none" />
+
+                {/* Left and Bottom shadow overlays for text and grid alignment */}
                 <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/55 to-black/90 z-10 pointer-events-none" />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent z-10 pointer-events-none" />
 
                 {/* Decorative orbs */}
-                <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-bpb-green/15 blur-3xl z-10" />
-                <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-bpb-yellow/10 blur-3xl z-10" />
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.03)_1px,transparent_1px)] [background-size:32px_32px] z-10" />
+                <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full blur-3xl z-10" style={{ backgroundColor: 'var(--orb-green)' }} />
+                <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full blur-3xl z-10" style={{ backgroundColor: 'var(--orb-yellow)' }} />
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(var(--navbar-border)_1px,transparent_1px)] [background-size:32px_32px] z-10" />
 
                 <div className="container relative mx-auto grid items-center gap-12 px-4 lg:grid-cols-2 lg:px-8 z-20">
                     <div className="relative">
@@ -207,7 +215,7 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
                 </div>
 
                 {/* Bottom fade */}
-                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-black/50 z-10 pointer-events-none" />
+                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-black/60 z-10 pointer-events-none" />
             </section>
 
             {/* ===== STATS ===== */}
@@ -372,7 +380,7 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
             )}
 
             {/* ===== VISION & MISSION ===== */}
-            <section className="bg-bpb-gradient-dark py-20 text-white lg:py-28">
+            <section className="bg-background text-foreground dark:bg-bpb-gradient-dark dark:text-white py-20 lg:py-28 transition-colors duration-300">
                 <div className="container mx-auto px-4 lg:px-8">
                     <motion.div
                         initial="hidden"
@@ -383,7 +391,7 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
                     >
                         <motion.span
                             variants={fadeInUp}
-                            className="mb-3 inline-block rounded-full border border-bpb-yellow/30 bg-bpb-yellow/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow"
+                            className="mb-3 inline-block rounded-full border border-bpb-yellow-dark/20 bg-bpb-yellow/10 dark:border-bpb-yellow/30 dark:bg-bpb-yellow/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow-dark dark:text-bpb-yellow"
                         >
                             {t('visionMission.eyebrow')}
                         </motion.span>
@@ -399,15 +407,15 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={viewportOnce}
                             transition={{ duration: 0.5 }}
-                            className="group relative overflow-hidden rounded-3xl border border-bpb-yellow/20 bg-white/5 p-8 backdrop-blur-sm"
+                            className="group relative overflow-hidden rounded-3xl border border-foreground/10 bg-foreground/5 dark:border-bpb-yellow/20 dark:bg-white/5 p-8 backdrop-blur-sm"
                         >
                             <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-bpb-yellow/20 blur-2xl" />
                             <div className="relative">
-                                <span className="text-xs font-bold uppercase tracking-[0.18em] text-bpb-yellow">
+                                <span className="text-xs font-bold uppercase tracking-[0.18em] text-bpb-yellow-dark dark:text-bpb-yellow">
                                     {t('visionMission.vision.label')}
                                 </span>
                                 <h3 className="mt-2 font-display text-2xl font-bold">{t('visionMission.vision.title')}</h3>
-                                <p className="mt-3 text-sm leading-relaxed text-white/80 md:text-base">
+                                <p className="mt-3 text-sm leading-relaxed text-foreground/80 dark:text-white/80 md:text-base">
                                     {t('visionMission.vision.body')}
                                 </p>
                             </div>
@@ -419,15 +427,15 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={viewportOnce}
                             transition={{ duration: 0.5, delay: 0.1 }}
-                            className="group relative overflow-hidden rounded-3xl border border-bpb-green/20 bg-white/5 p-8 backdrop-blur-sm"
+                            className="group relative overflow-hidden rounded-3xl border border-foreground/10 bg-foreground/5 dark:border-bpb-green/20 dark:bg-white/5 p-8 backdrop-blur-sm"
                         >
                             <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-bpb-green/20 blur-2xl" />
                             <div className="relative">
-                                <span className="text-xs font-bold uppercase tracking-[0.18em] text-bpb-green">
+                                <span className="text-xs font-bold uppercase tracking-[0.18em] text-bpb-green-dark dark:text-bpb-green">
                                     {t('visionMission.mission.label')}
                                 </span>
                                 <h3 className="mt-2 font-display text-2xl font-bold">{t('visionMission.mission.title')}</h3>
-                                <p className="mt-3 text-sm leading-relaxed text-white/80 md:text-base">
+                                <p className="mt-3 text-sm leading-relaxed text-foreground/80 dark:text-white/80 md:text-base">
                                     {t('visionMission.mission.body')}
                                 </p>
                                 <ol className="mt-6 space-y-3">
@@ -442,14 +450,14 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
                                                 transition={{ delay: 0.2 + i * 0.1 }}
                                                 className="flex items-start gap-3"
                                             >
-                                                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-bpb-green/20 text-bpb-green">
+                                                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-bpb-green/20 text-bpb-green-dark dark:text-bpb-green">
                                                     <Icon className="h-4 w-4" />
                                                 </span>
                                                 <div>
                                                     <p className="text-sm font-bold">
                                                         {i + 1}. {t(`missionSteps.${step}`)}
                                                     </p>
-                                                    <p className="text-xs text-white/70">{t(`missionSteps.${step}Desc`)}</p>
+                                                    <p className="text-xs text-foreground/70 dark:text-white/70">{t(`missionSteps.${step}Desc`)}</p>
                                                 </div>
                                             </motion.li>
                                         );

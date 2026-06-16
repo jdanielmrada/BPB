@@ -32,7 +32,7 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
             </Head>
 
             {/* Hero */}
-            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-20 text-white md:pt-40">
+            <section className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-32 pb-20 text-[var(--hero-text)] md:pt-40 transition-colors duration-300">
                 <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-bpb-green/20 blur-3xl" />
                 <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-bpb-yellow/15 blur-3xl" />
                 <div className="container relative mx-auto px-4 lg:px-8">
@@ -44,7 +44,7 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
                     >
                         <motion.span
                             variants={fadeInUp}
-                            className="mb-4 inline-block rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow backdrop-blur-sm"
+                            className="mb-4 inline-block rounded-full border border-[var(--navbar-border)] bg-[var(--navbar-active-bg)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow-dark backdrop-blur-sm"
                         >
                             {t('hero.eyebrow')}
                         </motion.span>
@@ -56,13 +56,13 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
                         </motion.h1>
                         <motion.p
                             variants={fadeInUp}
-                            className="mt-4 font-display text-xl italic text-bpb-yellow md:text-2xl"
+                            className="mt-4 font-display text-xl italic text-bpb-yellow-dark md:text-2xl"
                         >
                             {t('hero.subtitle')}
                         </motion.p>
                         <motion.p
                             variants={fadeInUp}
-                            className="mt-6 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg"
+                            className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--hero-text)]/80 md:text-lg"
                         >
                             {t('hero.body')}
                         </motion.p>
@@ -70,7 +70,7 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
                             variants={fadeInUp}
                             className="mt-8 max-w-2xl rounded-2xl border border-bpb-yellow/20 bg-bpb-yellow/5 p-5"
                         >
-                            <blockquote className="font-display text-sm italic leading-relaxed text-white/90">
+                            <blockquote className="font-display text-sm italic leading-relaxed text-[var(--hero-text)]/90">
                                 "{t('verse.text')}"
                             </blockquote>
                             <figcaption className="mt-2 text-xs font-bold uppercase tracking-[0.18em] text-bpb-yellow">
@@ -79,7 +79,7 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
                         </motion.figure>
                     </motion.div>
                 </div>
-                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-black/50" />
+                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[var(--background)] pointer-events-none" />
             </section>
 
             {/* Requirements strip */}
