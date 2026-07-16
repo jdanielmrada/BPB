@@ -29,3 +29,70 @@ Route::get('/contacto', [ContactController::class, 'index'])->name('contact');
 Route::get('/lang/{locale}', [LocaleController::class, 'switch'])
     ->where('locale', 'es|en')
     ->name('lang.switch');
+
+// Private Gestor Auth Routes
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Gestor\PersonaController;
+use App\Http\Controllers\Gestor\UsuarioGestorController;
+use App\Http\Controllers\Auth\PasswordForceChangeController;
+
+use App\Http\Controllers\Gestor\RoleController;
+
+Route::get('/gestor/login', [LoginController::class, 'showLoginForm'])->name('login');
+Route::post('/gestor/login', [LoginController::class, 'login']);
+
+Route::prefix('gestor')->name('gestor.')->group(function () {
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    Route::middleware('auth')->group(function () {
+        // Dashboard — requires ver_dashboard (Super Admin bypasses via Gate::before).
+        Route::get('/dashboard', function () {
+            return inertia('Gestor/Dashboard');
+        })->middleware('can:ver_dashboard')->name('dashboard');
+
+        // Cambio obligatorio de contraseña — no requiere permiso explícito
+        // para que un usuario no pueda quedar bloqueado por falta de permisos.
+        Route::get('/cambiar-contrasena', [PasswordForceChangeController::class, 'showChangeForm'])->name('password.cambiar');
+        Route::post('/cambiar-contrasena', [PasswordForceChangeController::class, 'updatePassword'])->name('password.update');
+
+        // Personas — recurso descompuesto por permiso granular.
+        Route::get('/personas', [PersonaController::class, 'index'])
+            ->middleware('can:ver_personas')->name('personas.index');
+        Route::get('/personas/create', [PersonaController::class, 'create'])
+            ->middleware('can:crear_personas')->name('personas.create');
+        Route::post('/personas', [PersonaController::class, 'store'])
+            ->middleware('can:crear_personas')->name('personas.store');
+        Route::get('/personas/{persona}', [PersonaController::class, 'show'])
+            ->middleware('can:ver_personas')->name('personas.show');
+        Route::get('/personas/{persona}/edit', [PersonaController::class, 'edit'])
+            ->middleware('can:editar_personas')->name('personas.edit');
+        Route::put('/personas/{persona}', [PersonaController::class, 'update'])
+            ->middleware('can:editar_personas')->name('personas.update');
+        Route::delete('/personas/{persona}', [PersonaController::class, 'destroy'])
+            ->middleware('can:eliminar_personas')->name('personas.destroy');
+
+        // Cargos eclesiásticos y cuentas de usuario.
+        Route::put('/personas/{persona}/cargo', [UsuarioGestorController::class, 'updateCargo'])
+            ->middleware('can:gestionar_cargos')->name('personas.cargo.update');
+        Route::post('/personas/{persona}/usuario', [UsuarioGestorController::class, 'storeUser'])
+            ->middleware('can:gestionar_usuarios')->name('personas.usuario.store');
+        Route::put('/personas/{persona}/usuario', [UsuarioGestorController::class, 'updateUser'])
+            ->middleware('can:gestionar_usuarios')->name('personas.usuario.update');
+        Route::patch('/personas/{persona}/usuario/toggle', [UsuarioGestorController::class, 'toggleAccess'])
+            ->middleware('can:alternar_acceso')->name('personas.usuario.toggle');
+
+        // Roles — toda la gestión bajo gestionar_roles.
+        Route::get('/roles', [RoleController::class, 'index'])
+            ->middleware('can:gestionar_roles')->name('roles.index');
+        Route::get('/roles/create', [RoleController::class, 'create'])
+            ->middleware('can:gestionar_roles')->name('roles.create');
+        Route::post('/roles', [RoleController::class, 'store'])
+            ->middleware('can:gestionar_roles')->name('roles.store');
+        Route::get('/roles/{role}/edit', [RoleController::class, 'edit'])
+            ->middleware('can:gestionar_roles')->name('roles.edit');
+        Route::put('/roles/{role}', [RoleController::class, 'update'])
+            ->middleware('can:gestionar_roles')->name('roles.update');
+        Route::delete('/roles/{role}', [RoleController::class, 'destroy'])
+            ->middleware('can:gestionar_roles')->name('roles.destroy');
+    });
+});
