@@ -46,9 +46,13 @@ class InertiaPermissionsTest extends TestCase
 
     public function test_authenticated_user_without_roles_has_empty_permissions_array()
     {
-        $user = User::factory()->create();
+        // Force the password change page to render by setting debe_cambiar_password=true.
+        // This route requires only `auth`, no specific permission.
+        $user = User::factory()->create([
+            'debe_cambiar_password' => true,
+        ]);
 
-        $response = $this->actingAs($user)->get('/gestor/dashboard');
+        $response = $this->actingAs($user)->get('/gestor/cambiar-contrasena');
         $response->assertOk();
 
         $page = $response->inertiaPage();
