@@ -96,20 +96,36 @@ export interface CohorteModel {
     afi_level_id: number;
     fecha_inicio: string;
     activa: boolean;
+    profesor_id: number | null;
+    seccion: string | null;
     estudiantes_count?: number;
     level?: AfiLevelModel;
+    profesor?: PersonaLiteModel | null;
+}
+
+export interface ModuloModel {
+    id: number;
+    nombre: string;
+    descripcion: string | null;
+    afi_level_id: number;
+    created_at: string;
+    updated_at: string;
+    level?: AfiLevelModel;
+    proyectos_count?: number;
 }
 
 export interface ProyectoModel {
     id: number;
     persona_id: number | null;
     afi_student_id: number | null;
+    modulo_id: number | null;
     url_archivo: string | null;
     calificacion: number | null;
     estado: 'pendiente' | 'aprobado' | 'reprobado' | null;
     retroalimentacion: string | null;
     afi_student?: AfiStudentModel | null;
     estudiante?: PersonaLiteModel | null;
+    modulo?: ModuloModel | null;
 }
 
 export interface PersonaLiteModel {

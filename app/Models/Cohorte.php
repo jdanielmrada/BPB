@@ -9,7 +9,14 @@ class Cohorte extends Model
 {
     use HasHistory;
 
-    protected $fillable = ['nombre', 'afi_level_id', 'fecha_inicio', 'activa'];
+    protected $fillable = [
+        'nombre',
+        'afi_level_id',
+        'fecha_inicio',
+        'activa',
+        'profesor_id',
+        'seccion',
+    ];
 
     protected $casts = [
         'fecha_inicio' => 'date',
@@ -19,6 +26,15 @@ class Cohorte extends Model
     public function level()
     {
         return $this->belongsTo(AfiLevel::class, 'afi_level_id');
+    }
+
+    /**
+     * Lead teacher for the cohorte. Auto-assigned to AfiStudent.mentor_id
+     * when new students enroll in this cohorte.
+     */
+    public function profesor()
+    {
+        return $this->belongsTo(Persona::class, 'profesor_id');
     }
 
     public function estudiantes()

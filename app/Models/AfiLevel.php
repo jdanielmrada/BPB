@@ -43,6 +43,15 @@ class AfiLevel extends Model
         return $this->hasMany(AfiStudent::class);
     }
 
+    /**
+     * Subject-level grouping under this level (e.g. Fórmate -> Sanidad Interior,
+     * Vida Familiar, Liderazgo, Casas de Bendición).
+     */
+    public function modulos(): HasMany
+    {
+        return $this->hasMany(Modulo::class, 'afi_level_id');
+    }
+
     public function name(string $locale): string
     {
         return $locale === 'en' ? $this->name_en : $this->name_es;
