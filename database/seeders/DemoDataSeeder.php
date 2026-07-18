@@ -170,12 +170,65 @@ class DemoDataSeeder extends Seeder
             'activa' => true,
         ]);
 
-        // Seed some projects
-        Proyecto::create([
-            'persona_id' => $sofia->id,
-            'url_archivo' => 'https://bpb-bucket.s3.amazonaws.com/proyectos/sofia-cruz-formate.pdf',
-            'calificacion' => 18,
+        // Level 3: Integrate (AfiLevel order 3)
+        $cohorte3 = Cohorte::create([
+            'nombre' => 'Cohorte Intégrate 2026-I',
+            'afi_level_id' => 3,
+            'fecha_inicio' => '2026-03-01',
+            'activa' => true,
         ]);
+
+        // 5b. Seed enrolled AfiStudents linking existing personas to cohortes
+        // so the gestor dashboards have realistic data to display.
+
+        // Sofía is in Form cohort with Patricia as mentor
+        AfiStudent::updateOrCreate(
+            ['persona_id' => $sofia->id, 'cohorte_id' => $cohorte2->id],
+            [
+                'afi_level_id' => 2,
+                'mentor_id' => $pastor2->id,
+                'joined_at' => '2026-02-01',
+            ]
+        );
+
+        // Lucas is in Affirm cohort with Manuel as mentor
+        AfiStudent::updateOrCreate(
+            ['persona_id' => $hijo->id, 'cohorte_id' => $cohorte1->id],
+            [
+                'afi_level_id' => 1,
+                'mentor_id' => $pastor1->id,
+                'joined_at' => '2026-02-01',
+            ]
+        );
+
+        // 5c. Seed proyectos with estado, retroalimentacion, and afi_student_id.
+        $sofiaStudent = AfiStudent::where('persona_id', $sofia->id)
+            ->where('cohorte_id', $cohorte2->id)
+            ->first();
+        if ($sofiaStudent) {
+            Proyecto::create([
+                'persona_id' => $sofia->id,
+                'afi_student_id' => $sofiaStudent->id,
+                'url_archivo' => 'https://bpb-bucket.s3.amazonaws.com/proyectos/sofia-cruz-formate.pdf',
+                'calificacion' => 85,
+                'estado' => 'aprobado',
+                'retroalimentacion' => 'Excelente trabajo en tu proyecto. Se nota dedicación y profundidad bíblica.',
+            ]);
+        }
+
+        $lucasStudent = AfiStudent::where('persona_id', $hijo->id)
+            ->where('cohorte_id', $cohorte1->id)
+            ->first();
+        if ($lucasStudent) {
+            Proyecto::create([
+                'persona_id' => $hijo->id,
+                'afi_student_id' => $lucasStudent->id,
+                'url_archivo' => 'https://bpb-bucket.s3.amazonaws.com/proyectos/lucas-perez-affirm.pdf',
+                'calificacion' => 60,
+                'estado' => 'pendiente',
+                'retroalimentacion' => 'Buen comienzo. Se puede profundizar más en la aplicación práctica.',
+            ]);
+        }
 
         // 6. Seed mock AfiStudents for the frontend public list (maintain existing testimonials)
         $demoStudents = [
