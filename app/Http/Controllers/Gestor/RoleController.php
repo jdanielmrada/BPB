@@ -55,9 +55,9 @@ class RoleController extends Controller
     public function edit(Role $role)
     {
         // Authorization: route middleware `can:gestionar_roles` (or Gate::before for
-        // Super Admin) already authorized the caller. The hardcoded "Super Admin"
-        // name check is removed — Super Admin is now just another role managed by
-        // permissions, and the only remaining domain rule is the self-role protection
+        // superadmin) already authorized the caller. The hardcoded role-name check
+        // is removed — superadmin is now just another role managed by permissions,
+        // and the only remaining domain rule is the self-role protection
         // (handled in destroy).
 
         $role->load('permissions');

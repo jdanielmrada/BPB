@@ -22,11 +22,13 @@ class PersonaController extends Controller
 
         $personas = $query->orderBy('nombres')->paginate(10)->withQueryString();
         $roles = \Spatie\Permission\Models\Role::select('id', 'name')->get();
+        $cargos = \Illuminate\Support\Facades\DB::table('cargos_mentores')->pluck('cargo')->all();
 
         return Inertia::render('Gestor/Personas/Index', [
             'personas' => $personas,
             'filters' => $request->only('search'),
             'roles' => $roles,
+            'cargos' => $cargos,
         ]);
     }
 

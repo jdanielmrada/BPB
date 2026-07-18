@@ -51,9 +51,9 @@ Chain strategy: pending
 
 ## Phase 5: Frontend Badges + Role References
 
-- [ ] 5.1 **GREEN**: Update `Personas/Index.tsx` — add `ROLE_COLORS` map (superadmin=amber, admin=purple, profesor=blue, estudiante=slate); render role badges for `persona.user.roles` in desktop table AND mobile expanded panel; replace cargo-based `getCargoBadge` with role badges
-- [ ] 5.2 **GREEN**: Pass `cargos` prop from `PersonaController::index` (`DB::table('cargos_mentores')->pluck('cargo')`); update cargo modal `<select>` in Index.tsx (lines 849–853) to use dynamic cargos instead of hardcoded `<option>` list
-- [ ] 5.3 **GREEN**: Update `Roles/Index.tsx` — `'Super Admin'` → `'superadmin'` (5 occurrences: delete guard, badge, access text, actions hide, inalterable label)
+- [x] 5.1 **GREEN**: Update `Personas/Index.tsx` — add `ROLE_COLORS` map (superadmin=amber, admin=purple, profesor=blue, estudiante=slate); render role badges for `persona.user.roles` in desktop table AND mobile expanded panel; replace cargo-based `getCargoBadge` with role badges
+- [x] 5.2 **GREEN**: Pass `cargos` prop from `PersonaController::index` (`DB::table('cargos_mentores')->pluck('cargo')`); update cargo modal `<select>` in Index.tsx (lines 849–853) to use dynamic cargos instead of hardcoded `<option>` list
+- [x] 5.3 **GREEN**: Update `Roles/Index.tsx` — `'Super Admin'` → `'superadmin'` (5 occurrences: delete guard, badge, access text, actions hide, inalterable label)
 
 ## Phase 6: Remaining Test + Seeder Strings
 

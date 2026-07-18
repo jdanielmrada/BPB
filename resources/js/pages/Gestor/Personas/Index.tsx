@@ -72,11 +72,11 @@ interface PaginationProps {
     total: number;
 }
 
-export default function Index({ personas, filters, roles }: { personas: PaginationProps, filters: { search?: string }, roles: Array<{ id: number, name: string }> }) {
+export default function Index({ personas, filters, roles, cargos }: { personas: PaginationProps, filters: { search?: string }, roles: Array<{ id: number, name: string }>, cargos: Array<string> }) {
     const { auth } = usePage().props as any;
     const currentUser = auth?.user;
     // Permission-based gating: replaces the previous isSuperAdmin role check.
-    // Anyone with `gestionar_cargos` (including Super Admin via Gate::before) sees
+    // Anyone with `gestionar_cargos` (including superadmin via Gate::before) sees
     // the cargo assignment action.
     const canManageCargos = currentUser?.permissions?.includes('gestionar_cargos') ?? false;
 
@@ -240,18 +240,47 @@ export default function Index({ personas, filters, roles }: { personas: Paginati
 
     const getCargoBadge = (cargo: string | null) => {
         if (!cargo) return null;
-        
-        const styleClasses = {
-            'Super Admin': 'bg-amber-50 text-amber-700 border-amber-200',
-            'Pastor': 'bg-purple-50 text-purple-700 border-purple-200',
-            'Líder': 'bg-blue-50 text-blue-700 border-blue-200',
-            'Estudiante': 'bg-slate-50 text-slate-700 border-slate-200',
-        }[cargo] || 'bg-gray-50 text-gray-700 border-gray-200';
 
+        // Cargos are now free-form values from the `cargos_mentores` table —
+        // they are decoupled from Spatie role names. We render them with a
+        // neutral color since they are no longer mapped to a fixed palette.
         return (
-            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${styleClasses}`}>
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border bg-indigo-50 text-indigo-700 border-indigo-200">
                 {cargo}
             </span>
+        );
+    };
+
+    // Role badge palette: maps each canonical system role to its color pair.
+    // The same map is reused in the desktop table, mobile card, and the
+    // expanded detail panel so the visual language is consistent.
+    const ROLE_COLORS: Record<string, string> = {
+        superadmin: 'bg-amber-100 text-amber-800',
+        admin: 'bg-purple-100 text-purple-800',
+        profesor: 'bg-blue-100 text-blue-800',
+        estudiante: 'bg-slate-100 text-slate-800',
+    };
+
+    const getRoleBadge = (roleName: string) => {
+        const style = ROLE_COLORS[roleName] ?? 'bg-gray-100 text-gray-700';
+        return (
+            <span
+                key={roleName}
+                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${style}`}
+            >
+                {roleName}
+            </span>
+        );
+    };
+
+    const renderRoleBadges = (persona: Persona) => {
+        if (!persona.user || !persona.user.roles || persona.user.roles.length === 0) {
+            return null;
+        }
+        return (
+            <div className="inline-flex flex-wrap items-center gap-1">
+                {persona.user.roles.map((r) => getRoleBadge(r.name))}
+            </div>
         );
     };
 
@@ -307,6 +336,7 @@ export default function Index({ personas, filters, roles }: { personas: Paginati
                                         <ChevronDown className="h-4 w-4 text-gray-400" />
                                     )}
                                     {persona.cargo && getCargoBadge(persona.cargo)}
+                                    {renderRoleBadges(persona)}
                                     {persona.user && (
                                         <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-[9px] font-semibold ${
                                             persona.user.activo 
@@ -557,6 +587,7 @@ export default function Index({ personas, filters, roles }: { personas: Paginati
                                             <div className="flex items-center gap-2">
                                                 <span>{persona.nombres} {persona.apellidos}</span>
                                                 {persona.cargo && getCargoBadge(persona.cargo)}
+                                                {renderRoleBadges(persona)}
                                                 {persona.user && (
                                                     <span className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-[9px] font-semibold ${
                                                         persona.user.activo 
@@ -847,10 +878,9 @@ export default function Index({ personas, filters, roles }: { personas: Paginati
                                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                                 >
                                     <option value="">Ninguno (Congregante común)</option>
-                                    <option value="Pastor">Pastor</option>
-                                    <option value="Líder">Líder</option>
-                                    <option value="Estudiante">Estudiante</option>
-                                    <option value="Super Admin">Super Admin</option>
+                                    {(cargos ?? []).map((c) => (
+                                        <option key={c} value={c}>{c}</option>
+                                    ))}
                                 </select>
                                 <p className="text-[11px] text-gray-400 mt-1">
                                     Nota: El cargo es estrictamente informativo dentro del directorio eclesiástico y define los mentores disponibles. La administración del acceso y roles del sistema se realiza por separado.
