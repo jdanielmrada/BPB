@@ -110,8 +110,8 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
                 <div className="absolute inset-0 bg-black/45 z-10 pointer-events-none" />
 
                 {/* Glowing gradients on top of image to colorize it */}
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(145,188,75,0.35),transparent_50%)] z-10 pointer-events-none" />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,rgba(246,202,72,0.25),transparent_50%)] z-10 pointer-events-none" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(148,148,148,0.25),transparent_50%)] z-10 pointer-events-none" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,rgba(220,221,224,0.2),transparent_50%)] z-10 pointer-events-none" />
 
                 {/* Left and Bottom shadow overlays for text and grid alignment */}
                 <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/55 to-black/90 z-10 pointer-events-none" />
@@ -250,8 +250,8 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
                                 <div className="absolute inset-0 bg-black/45 z-10 pointer-events-none" />
 
                                 {/* Glowing gradients on top of image to colorize it */}
-                                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(145,188,75,0.35),transparent_50%)] z-10 pointer-events-none" />
-                                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,rgba(246,202,72,0.25),transparent_50%)] z-10 pointer-events-none" />
+                                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(148,148,148,0.25),transparent_50%)] z-10 pointer-events-none" />
+                                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,rgba(220,221,224,0.2),transparent_50%)] z-10 pointer-events-none" />
 
                                 {/* Center logo */}
                                 <div className="absolute inset-0 flex items-center justify-center z-20">

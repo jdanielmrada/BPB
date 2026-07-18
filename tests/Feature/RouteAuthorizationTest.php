@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Familia;
 use App\Models\Persona;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -298,5 +299,112 @@ class RouteAuthorizationTest extends TestCase
         $this->actingAs($superadmin)
             ->get("/gestor/personas/{$persona->id}/edit")
             ->assertOk();
+    }
+
+    // =========================================================
+    //  Familias CRUD — ver_familias / crear_familias / etc.
+    // =========================================================
+
+    private function makeFamilia(array $attrs = []): Familia
+    {
+        return Familia::create(array_merge([
+            'nombre' => 'Familia Test',
+        ], $attrs));
+    }
+
+    public function test_admin_can_view_familias_index()
+    {
+        $this->actingAs($this->userAs('admin'))
+            ->get('/gestor/familias')
+            ->assertOk();
+    }
+
+    public function test_admin_can_view_familias_show()
+    {
+        $familia = $this->makeFamilia();
+        $this->actingAs($this->userAs('admin'))
+            ->get("/gestor/familias/{$familia->id}")
+            ->assertOk();
+    }
+
+    public function test_profesor_can_view_familias_index()
+    {
+        $this->actingAs($this->userAs('profesor'))
+            ->get('/gestor/familias')
+            ->assertOk();
+    }
+
+    public function test_profesor_can_view_familias_show()
+    {
+        $familia = $this->makeFamilia();
+        $this->actingAs($this->userAs('profesor'))
+            ->get("/gestor/familias/{$familia->id}")
+            ->assertOk();
+    }
+
+    public function test_estudiante_cannot_view_familias_index()
+    {
+        $this->actingAs($this->userAs('estudiante'))
+            ->get('/gestor/familias')
+            ->assertForbidden();
+    }
+
+    public function test_estudiante_cannot_view_familias_show()
+    {
+        $familia = $this->makeFamilia();
+        $this->actingAs($this->userAs('estudiante'))
+            ->get("/gestor/familias/{$familia->id}")
+            ->assertForbidden();
+    }
+
+    public function test_admin_can_view_familias_create_form()
+    {
+        $this->actingAs($this->userAs('admin'))
+            ->get('/gestor/familias/create')
+            ->assertOk();
+    }
+
+    public function test_profesor_cannot_view_familias_create_form()
+    {
+        $this->actingAs($this->userAs('profesor'))
+            ->get('/gestor/familias/create')
+            ->assertForbidden();
+    }
+
+    public function test_profesor_cannot_view_familias_edit_form()
+    {
+        $familia = $this->makeFamilia();
+        $this->actingAs($this->userAs('profesor'))
+            ->get("/gestor/familias/{$familia->id}/edit")
+            ->assertForbidden();
+    }
+
+    public function test_profesor_cannot_store_familia()
+    {
+        $this->actingAs($this->userAs('profesor'))
+            ->post('/gestor/familias', ['nombre' => 'Familia Test'])
+            ->assertForbidden();
+    }
+
+    public function test_profesor_cannot_update_familia()
+    {
+        $familia = $this->makeFamilia();
+        $this->actingAs($this->userAs('profesor'))
+            ->put("/gestor/familias/{$familia->id}", ['nombre' => 'Updated'])
+            ->assertForbidden();
+    }
+
+    public function test_profesor_cannot_delete_familia()
+    {
+        $familia = $this->makeFamilia();
+        $this->actingAs($this->userAs('profesor'))
+            ->delete("/gestor/familias/{$familia->id}")
+            ->assertForbidden();
+    }
+
+    public function test_guest_is_redirected_to_login_when_accessing_familias_index()
+    {
+        $this->get('/gestor/familias')
+            ->assertRedirect('/gestor/login');
     }
 }

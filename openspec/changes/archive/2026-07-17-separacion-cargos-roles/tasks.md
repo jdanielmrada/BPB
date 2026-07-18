@@ -69,3 +69,13 @@ Chain strategy: pending
 - [x] 7.3 **VERIFY**: `npm run build` — successful, no TypeScript errors. `npx tsc --noEmit` clean.
 - [x] 7.4 **VERIFY**: `php artisan route:list -v` — 18 `can:` middleware entries intact on gestor.* routes. Gate::before bypasses via `hasRole('superadmin')`.
 - [x] 7.5 **VERIFY**: Code inspection — `ROLE_COLORS` map + `renderRoleBadges` helper present in `Personas/Index.tsx`. Role badges render in BOTH mobile card (line 339) AND desktop table (line 590). Cargo `<select>` (line ~855) renders dynamic cargos prop instead of hardcoded list.
+
+## Phase 8: Review Fixes Round 1 (post-verify hardening)
+
+- [x] 8.1 **CRITICAL — Guard superadmin rename/destroy**: `RoleController::update()` rejects renaming `'superadmin'`; `RoleController::destroy()` rejects deleting it. Prevents universal Gate::before lockout.
+- [x] 8.2 **CRITICAL — Superadmin Inertia permissions**: `HandleInertiaRequests::share()` now returns `Permission::all()->pluck('name')` when user has `'superadmin'` role, so frontend gates like `canManageCargos` evaluate true.
+- [x] 8.3 **WARNING — EnforceRoleHierarchy message**: tracks the role name corresponding to `$bestRequestedRank` and uses it in the violation message (no longer shows `$requestedRoles[0]` which is just array order).
+- [x] 8.4 **WARNING — Test method names**: `test_seeder_assigns_permissions_to_pastor_per_spec` → `..._admin_per_spec`; `..._lider_...` → `..._profesor_...`.
+- [x] 8.5 **WARNING — DemoDataSeeder cargo validity**: added `'Estudiante'` to the `cargos_mentores` seeder migration so Sofia's `cargo='Estudiante'` is a valid value.
+- [x] 8.6 **WARNING — Migration collision guard**: `2026_07_17_000000_rename_spatie_roles::up()` checks if the new canonical name already exists; if so, deletes the legacy row instead of crashing on the unique constraint.
+- [x] 8.7 **VERIFY**: `./vendor/bin/phpunit` — 60/60 SDD tests pass; 24 pre-existing Breeze-default failures remain.

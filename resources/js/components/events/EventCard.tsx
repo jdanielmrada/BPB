@@ -64,8 +64,8 @@ export function EventCard({ event, index = 0, featured = false }: { event: Event
 
                     {/* Visual header */}
                     <div className="relative h-44 overflow-hidden bg-gradient-to-br from-bpb-gradient-dark via-bpb-green/20 to-bpb-yellow/20">
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(247,223,144,0.4),transparent_50%)]" />
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(165,200,156,0.3),transparent_50%)]" />
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(148,148,148,0.2),transparent_50%)]" />
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(51,51,51,0.12),transparent_50%)]" />
                         <div className="absolute inset-0 flex items-center justify-center">
                             <Calendar className="h-20 w-20 text-white/10 transition group-hover:scale-110 group-hover:text-white/20" />
                         </div>

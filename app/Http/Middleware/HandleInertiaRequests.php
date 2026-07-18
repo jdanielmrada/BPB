@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Spatie\Permission\Models\Permission;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -44,11 +45,33 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user() ? array_merge(
                     $request->user()->load('roles')->toArray(),
-                    ['permissions' => $request->user()->getAllPermissions()->pluck('name')->toArray()]
+                    ['permissions' => $this->resolveSharedPermissions($request->user())]
                 ) : null,
             ],
             'locale' => app()->getLocale(),
             'availableLocales' => ['es', 'en'],
         ]);
+    }
+
+    /**
+     * Resolve the permission list shared with the frontend.
+     *
+     * Superadmin is granted access via Gate::before (no explicit permission
+     * assignments on the role), so `getAllPermissions()` returns an empty
+     * array for it. The frontend, however, uses the shared `permissions` array
+     * to gate UI affordances (e.g. `permissions.includes('gestionar_cargos')`).
+     * To make those gates work for superadmin without changing the backend
+     * Gate::before architecture, we share the full permission catalog when the
+     * user holds the 'superadmin' role.
+     *
+     * @return array<int, string>
+     */
+    private function resolveSharedPermissions($user): array
+    {
+        if ($user->hasRole('superadmin')) {
+            return Permission::all()->pluck('name')->toArray();
+        }
+
+        return $user->getAllPermissions()->pluck('name')->toArray();
     }
 }

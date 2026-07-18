@@ -11,9 +11,18 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // 1. Production / Real Configuration Seeders
         $this->call([
-            AfiDemoSeeder::class,
-            EventsDemoSeeder::class,
+            RolesAndPermissionsSeeder::class,
+            AdminUserSeeder::class,
+            AfiLevelsRealSeeder::class,
         ]);
+
+        // 2. Demo / Testing Seeders (conditional on environment)
+        if (app()->environment('local', 'testing')) {
+            $this->call([
+                DemoDataSeeder::class,
+            ]);
+        }
     }
 }

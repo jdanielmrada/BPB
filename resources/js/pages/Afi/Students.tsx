@@ -91,9 +91,9 @@ export default function AfiStudents({ students, levels }: Props) {
                                     onClick={() => setFilter(level.slug)}
                                     className={cn(
                                         'rounded-full',
-                                        filter === level.slug && level.color_token === 'green' && 'bg-bpb-green text-white',
-                                        filter === level.slug && level.color_token === 'yellow' && 'bg-bpb-yellow text-black',
-                                        filter === level.slug && level.color_token === 'black' && 'bg-foreground text-background',
+                                        filter === level.slug && level.color_token === 'green' && 'bg-level-green text-white',
+                                        filter === level.slug && level.color_token === 'yellow' && 'bg-level-yellow text-black',
+                                        filter === level.slug && level.color_token === 'black' && 'bg-level-black text-white',
                                     )}
                                 >
                                     {locale === 'en' ? level.name_en : level.name_es} ({count})

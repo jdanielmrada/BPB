@@ -18,25 +18,34 @@ interface Props {
     otherLevels: AfiLevelModel[];
 }
 
-const colorClasses: Record<AfiLevelModel['color_token'], { gradient: string; text: string; ring: string; chip: string }> = {
+const colorClasses: Record<AfiLevelModel['color_token'], { gradient: string; text: string; ring: string; chip: string; hoverBorder: string }> = {
     green: {
-        gradient: 'from-bpb-green/30 via-bpb-green/10 to-transparent',
-        text: 'text-bpb-green-dark',
-        ring: 'ring-bpb-green/30',
-        chip: 'bg-bpb-green/15 text-bpb-green-dark border-bpb-green/40',
+        gradient: 'from-level-green/30 via-level-green/10 to-transparent',
+        text: 'text-level-green-dark',
+        ring: 'ring-level-green/30',
+        chip: 'bg-level-green/15 text-level-green-dark border-level-green/40',
+        hoverBorder: 'hover:border-level-green/40',
     },
     yellow: {
-        gradient: 'from-bpb-yellow/40 via-bpb-yellow/10 to-transparent',
-        text: 'text-bpb-yellow-dark',
-        ring: 'ring-bpb-yellow/50',
-        chip: 'bg-bpb-yellow/20 text-bpb-yellow-dark border-bpb-yellow/50',
+        gradient: 'from-level-yellow/40 via-level-yellow/10 to-transparent',
+        text: 'text-level-yellow-dark',
+        ring: 'ring-level-yellow/50',
+        chip: 'bg-level-yellow/20 text-level-yellow-dark border-level-yellow/50',
+        hoverBorder: 'hover:border-level-yellow/50',
     },
     black: {
-        gradient: 'from-foreground/15 via-foreground/5 to-transparent',
-        text: 'text-foreground',
-        ring: 'ring-foreground/20',
-        chip: 'bg-foreground/10 text-foreground border-foreground/30',
+        gradient: 'from-level-black/30 via-level-black/10 to-transparent',
+        text: 'text-level-black-dark',
+        ring: 'ring-level-black/30',
+        chip: 'bg-level-black/15 text-level-black-dark border-level-black/40',
+        hoverBorder: 'hover:border-level-black/40',
     },
+};
+
+const hoverBorders: Record<AfiLevelModel['color_token'], string> = {
+    green: 'hover:border-level-green/40',
+    yellow: 'hover:border-level-yellow/50',
+    black: 'hover:border-level-black/40',
 };
 
 export default function AfiLevel({ level, otherLevels }: Props) {
@@ -135,9 +144,9 @@ export default function AfiLevel({ level, otherLevels }: Props) {
                                     <motion.li
                                         key={i}
                                         variants={fadeInUp}
-                                        className="flex items-start gap-3 rounded-xl border border-border/60 bg-card p-4 transition hover:border-bpb-green/40"
+                                        className={cn("flex items-start gap-3 rounded-xl border border-border/60 bg-card p-4 transition", colors.hoverBorder)}
                                     >
-                                        <span className={cn('mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full', level.color_token === 'green' ? 'bg-bpb-green/15 text-bpb-green-dark' : level.color_token === 'yellow' ? 'bg-bpb-yellow/20 text-bpb-yellow-dark' : 'bg-foreground/10')}>
+                                        <span className={cn('mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full', level.color_token === 'green' ? 'bg-level-green/15 text-level-green-dark' : level.color_token === 'yellow' ? 'bg-level-yellow/20 text-level-yellow-dark' : 'bg-level-black/15 text-level-black-dark')}>
                                             <Check className="h-4 w-4" />
                                         </span>
                                         <p className="text-sm leading-relaxed md:text-base">{objective.replace(/^[•\-]\s*/, '')}</p>
@@ -158,7 +167,7 @@ export default function AfiLevel({ level, otherLevels }: Props) {
                             title={t('level.coursesTitle')}
                             subtitle={t('level.courseCount', { count: level.courses.length })}
                         />
-                        <CourseGrid courses={level.courses} />
+                        <CourseGrid courses={level.courses} levelColorToken={level.color_token} />
                     </div>
                 </section>
             )}
@@ -173,9 +182,12 @@ export default function AfiLevel({ level, otherLevels }: Props) {
                                 <Link
                                     key={other.id}
                                     href={route('afi.level', other.slug)}
-                                    className="group flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-6 transition hover:border-bpb-green/40 hover:shadow-lg"
+                                    className={cn(
+                                        "group flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-6 transition hover:shadow-lg",
+                                        hoverBorders[other.color_token] ?? hoverBorders.green
+                                    )}
                                 >
-                                    <div className={cn('flex h-14 w-14 shrink-0 items-center justify-center rounded-xl font-display text-2xl font-bold', other.color_token === 'green' ? 'bg-bpb-green/15 text-bpb-green-dark' : other.color_token === 'yellow' ? 'bg-bpb-yellow/20 text-bpb-yellow-dark' : 'bg-foreground/10 text-foreground')}>
+                                    <div className={cn('flex h-14 w-14 shrink-0 items-center justify-center rounded-xl font-display text-2xl font-bold', other.color_token === 'green' ? 'bg-level-green/15 text-level-green-dark' : other.color_token === 'yellow' ? 'bg-level-yellow/20 text-level-yellow-dark' : 'bg-level-black/15 text-level-black-dark')}>
                                         0{other.order}
                                     </div>
                                     <div className="flex-1">

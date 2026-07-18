@@ -83,6 +83,14 @@ class RoleController extends Controller
             'name.required' => 'El nombre del rol es obligatorio.'
         ]);
 
+        // Guard: the 'superadmin' role is the gate-bypass key for the entire app
+        // (see Gate::before in AuthServiceProvider). Renaming it would silently
+        // break authorization for every user that relies on the bypass and lock
+        // the system out. Reject any rename attempt with 422.
+        if ($role->name === 'superadmin' && $validated['name'] !== 'superadmin') {
+            return back()->withErrors(['name' => 'El rol "superadmin" no puede ser renombrado porque es la clave del bypass de Gate::before.'])->withInput();
+        }
+
         $role->update(['name' => $validated['name']]);
         $role->syncPermissions($validated['permissions'] ?? []);
 
@@ -96,6 +104,13 @@ class RoleController extends Controller
         // able to lock themselves out by deleting their own active role.
         if (auth()->user()->hasRole($role->name)) {
             return redirect()->route('gestor.roles.index')->withErrors(['error' => 'No puedes eliminar un rol que tu propia cuenta de usuario posee actualmente.']);
+        }
+
+        // Guard: the 'superadmin' role is the gate-bypass key for the entire app
+        // (see Gate::before in AuthServiceProvider). Deleting it would break the
+        // runtime bypass for every user and cause universal lockout.
+        if ($role->name === 'superadmin') {
+            return back()->withErrors(['error' => 'El rol "superadmin" no puede ser eliminado porque es la clave del bypass de Gate::before.']);
         }
 
         $role->delete();

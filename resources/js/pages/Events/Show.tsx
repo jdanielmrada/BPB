@@ -39,8 +39,8 @@ export default function EventShow({ event, related }: Props) {
 
             {/* Hero */}
             <section data-nav-theme="light" className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-28 pb-16 text-[var(--hero-text)] md:pt-36 transition-colors duration-300">
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(247,223,144,0.25),transparent_50%)]" />
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(165,200,156,0.2),transparent_50%)]" />
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(148,148,148,0.15),transparent_50%)]" />
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(51,51,51,0.08),transparent_50%)]" />
 
                 <div className="container relative mx-auto px-4 lg:px-8">
                     <Link

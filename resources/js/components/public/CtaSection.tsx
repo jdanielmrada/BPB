@@ -45,11 +45,20 @@ export function CtaSection({ title, body, primary, secondary, className, variant
                         <h2 className="font-display text-3xl font-bold leading-tight tracking-tight md:text-4xl lg:text-5xl">
                             {title}
                         </h2>
-                        {body && <p className={cn('mt-4 text-base md:text-lg', variant === 'dark' ? 'text-foreground/80 dark:text-white/80' : 'text-muted-foreground')}>{body}</p>}
+                        {body && <p className={cn('mt-4 text-base md:text-lg', variant === 'dark' ? 'text-white/80' : 'text-muted-foreground')}>{body}</p>}
                         {(primary || secondary) && (
                             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                                 {primary && (
-                                    <Button asChild size="lg" className="rounded-full bg-bpb-yellow px-8 text-black hover:bg-bpb-yellow-dark">
+                                    <Button
+                                        asChild
+                                        size="lg"
+                                        className={cn(
+                                            "rounded-full px-8",
+                                            variant === 'dark'
+                                                ? "bg-white text-black hover:bg-slate-100 shadow-md shadow-white/5"
+                                                : "bg-foreground text-background hover:bg-foreground/90 shadow-md"
+                                        )}
+                                    >
                                         <a href={primary.href}>{primary.label}</a>
                                     </Button>
                                 )}
@@ -61,7 +70,7 @@ export function CtaSection({ title, body, primary, secondary, className, variant
                                         className={cn(
                                             "rounded-full px-8",
                                             variant === 'dark'
-                                                ? "border-foreground/20 bg-foreground/5 text-foreground hover:bg-foreground/10 dark:border-white/20 dark:bg-white/5 dark:text-white dark:hover:bg-white/10 dark:hover:text-white"
+                                                ? "border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white"
                                                 : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
                                         )}
                                     >

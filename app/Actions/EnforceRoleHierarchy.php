@@ -52,6 +52,7 @@ class EnforceRoleHierarchy
         // If the auth user's best rank is >= (numerically greater or equal)
         // the best requested rank, the request is invalid.
         $bestRequestedRank = null;
+        $bestRequestedRoleName = null;
         foreach ($requestedRoles as $roleName) {
             if (!isset(self::RANK_MAP[$roleName])) {
                 // Unknown role names are rejected conservatively — protects against
@@ -64,6 +65,7 @@ class EnforceRoleHierarchy
             $rank = self::RANK_MAP[$roleName];
             if ($bestRequestedRank === null || $rank < $bestRequestedRank) {
                 $bestRequestedRank = $rank;
+                $bestRequestedRoleName = $roleName;
             }
         }
 
@@ -76,7 +78,7 @@ class EnforceRoleHierarchy
         // If authRank >= bestRequestedRank, the auth user lacks privilege.
         if ($authRank >= $bestRequestedRank) {
             throw new HierarchyViolationException(
-                "No tienes privilegios para asignar el rol '{$requestedRoles[0]}'."
+                "No tienes privilegios para asignar el rol '{$bestRequestedRoleName}'."
             );
         }
     }

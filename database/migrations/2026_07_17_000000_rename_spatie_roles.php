@@ -27,9 +27,23 @@ return new class extends Migration
         ];
 
         foreach ($mapping as $old => $new) {
-            if (Role::where('name', $old)->exists()) {
-                Role::where('name', $old)->update(['name' => $new]);
+            if (!Role::where('name', $old)->exists()) {
+                // Nothing to rename — the legacy role is not present.
+                continue;
             }
+
+            if (Role::where('name', $new)->exists()) {
+                // Collision: the new canonical name is already taken (e.g. a
+                // hand-created role from a previous run / partial migration).
+                // Drop the legacy duplicate so the rename can land on the
+                // existing canonical row without violating the unique
+                // constraint.
+                Role::where('name', $old)->delete();
+
+                continue;
+            }
+
+            Role::where('name', $old)->update(['name' => $new]);
         }
     }
 

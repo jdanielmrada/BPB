@@ -12,22 +12,22 @@ import { cn } from '@/lib/utils';
 
 const colorMap: Record<AfiLevelModel['color_token'], { bg: string; ring: string; text: string; chip: string }> = {
     green: {
-        bg: 'from-bpb-green/20 via-bpb-green/5 to-transparent',
-        ring: 'ring-bpb-green/30 hover:ring-bpb-green/60',
-        text: 'text-bpb-green-dark',
-        chip: 'bg-bpb-green/15 text-bpb-green-dark border-bpb-green/30',
+        bg: 'from-level-green/12 via-level-green/5 to-level-green/2 dark:from-level-green/8 dark:via-level-green/3 dark:to-level-green/1',
+        ring: 'ring-level-green/30 hover:ring-level-green/50 shadow-[0_4px_20px_-4px_rgba(141,174,132,0.08)] hover:shadow-[0_12px_30px_-8px_rgba(141,174,132,0.2)]',
+        text: 'text-level-green-dark',
+        chip: 'bg-level-green/12 text-level-green-dark border-level-green/25',
     },
     yellow: {
-        bg: 'from-bpb-yellow/25 via-bpb-yellow/5 to-transparent',
-        ring: 'ring-bpb-yellow/40 hover:ring-bpb-yellow/70',
-        text: 'text-bpb-yellow-dark',
-        chip: 'bg-bpb-yellow/20 text-bpb-yellow-dark border-bpb-yellow/40',
+        bg: 'from-level-yellow/15 via-level-yellow/6 to-level-yellow/2 dark:from-level-yellow/10 dark:via-level-yellow/3 dark:to-level-yellow/1',
+        ring: 'ring-level-yellow/40 hover:ring-level-yellow/60 shadow-[0_4px_20px_-4px_rgba(228,197,110,0.1)] hover:shadow-[0_12px_30px_-8px_rgba(228,197,110,0.25)]',
+        text: 'text-level-yellow-dark',
+        chip: 'bg-level-yellow/15 text-level-yellow-dark border-level-yellow/30',
     },
     black: {
-        bg: 'from-bpb-black/10 via-bpb-black/3 to-transparent',
-        ring: 'ring-bpb-black/15 hover:ring-bpb-black/30',
-        text: 'text-foreground',
-        chip: 'bg-foreground/10 text-foreground border-foreground/20',
+        bg: 'from-level-black/12 via-level-black/4 to-level-black/2 dark:from-level-black/8 dark:via-level-black/2 dark:to-level-black/1',
+        ring: 'ring-level-black/25 hover:ring-level-black/45 shadow-[0_4px_20px_-4px_rgba(127,140,141,0.06)] hover:shadow-[0_12px_30px_-8px_rgba(127,140,141,0.18)]',
+        text: 'text-level-black-dark',
+        chip: 'bg-level-black/12 text-level-black-dark border-level-black/25',
     },
 };
 
@@ -50,7 +50,7 @@ export function AfiLevelCard({ level, index = 0, variant = 'full' }: { level: Af
             <Link href={route('afi.level', level.slug)} className="block h-full">
                 <Card
                     className={cn(
-                        'relative h-full overflow-hidden border-0 bg-card bg-gradient-to-br shadow-md transition-all duration-300 ring-1',
+                        'relative h-full overflow-hidden border-0 bg-card bg-gradient-to-br transition-all duration-300 ring-1',
                         colors.bg,
                         colors.ring,
                     )}
@@ -58,9 +58,9 @@ export function AfiLevelCard({ level, index = 0, variant = 'full' }: { level: Af
                     <div
                         className={cn(
                             'absolute -right-16 -top-16 h-40 w-40 rounded-full blur-2xl opacity-60 transition group-hover:opacity-100',
-                            level.color_token === 'green' && 'bg-bpb-green/30',
-                            level.color_token === 'yellow' && 'bg-bpb-yellow/40',
-                            level.color_token === 'black' && 'bg-foreground/10',
+                            level.color_token === 'green' && 'bg-level-green/30',
+                            level.color_token === 'yellow' && 'bg-level-yellow/40',
+                            level.color_token === 'black' && 'bg-level-black/30',
                         )}
                     />
                     <CardContent className="relative flex h-full flex-col p-6 md:p-8">

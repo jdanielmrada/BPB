@@ -10,25 +10,25 @@ import { cn } from '@/lib/utils';
 
 const levelStyles: Record<string, { gradient: string; ring: string; dot: string; label: string; text: string }> = {
     green: {
-        gradient: 'from-bpb-green/30 via-bpb-green/5',
-        ring: 'ring-bpb-green/40',
-        dot: 'bg-bpb-green',
+        gradient: 'from-level-green/12 via-level-green/5 to-level-green/2 dark:from-level-green/8 dark:via-level-green/3 dark:to-level-green/1',
+        ring: 'ring-level-green/30 group-hover:ring-level-green/50 shadow-[0_4px_20px_-4px_rgba(141,174,132,0.08)] group-hover:shadow-[0_12px_30px_-8px_rgba(141,174,132,0.2)]',
+        dot: 'bg-level-green',
         label: 'Afírmate',
-        text: 'group-hover:text-bpb-green-dark',
+        text: 'group-hover:text-level-green-dark',
     },
     yellow: {
-        gradient: 'from-bpb-yellow/40 via-bpb-yellow/10',
-        ring: 'ring-bpb-yellow/50',
-        dot: 'bg-bpb-yellow',
+        gradient: 'from-level-yellow/15 via-level-yellow/6 to-level-yellow/2 dark:from-level-yellow/10 dark:via-level-yellow/3 dark:to-level-yellow/1',
+        ring: 'ring-level-yellow/40 group-hover:ring-level-yellow/60 shadow-[0_4px_20px_-4px_rgba(228,197,110,0.1)] group-hover:shadow-[0_12px_30px_-8px_rgba(228,197,110,0.25)]',
+        dot: 'bg-level-yellow',
         label: 'Fórmate',
-        text: 'group-hover:text-bpb-yellow-dark',
+        text: 'group-hover:text-level-yellow-dark',
     },
     black: {
-        gradient: 'from-foreground/15 via-foreground/5',
-        ring: 'ring-foreground/20',
-        dot: 'bg-foreground',
+        gradient: 'from-level-black/12 via-level-black/4 to-level-black/2 dark:from-level-black/8 dark:via-level-black/2 dark:to-level-black/1',
+        ring: 'ring-level-black/25 group-hover:ring-level-black/45 shadow-[0_4px_20px_-4px_rgba(127,140,141,0.06)] group-hover:shadow-[0_12px_30px_-8px_rgba(127,140,141,0.18)]',
+        dot: 'bg-level-black',
         label: 'Intégrate',
-        text: 'group-hover:text-foreground',
+        text: 'group-hover:text-level-black-dark',
     },
 };
 
@@ -40,7 +40,7 @@ export function AfiTimeline({ levels }: { levels: AfiLevelModel[] }) {
     return (
         <div className="relative">
             {/* Connecting line (vertical on both mobile and desktop) */}
-            <div className="absolute left-6 top-0 h-full w-0.5 bg-gradient-to-b from-bpb-green via-bpb-yellow to-foreground/30 md:left-1/2 md:w-0.5 md:-translate-x-1/2" />
+            <div className="absolute left-6 top-0 h-full w-0.5 bg-gradient-to-b from-level-green via-level-yellow to-level-black md:left-1/2 md:w-0.5 md:-translate-x-1/2" />
 
             <motion.div
                 variants={staggerContainer}
@@ -78,9 +78,9 @@ export function AfiTimeline({ levels }: { levels: AfiLevelModel[] }) {
                             {/* Card wrapped inside Link */}
                             <div className={cn('pl-16 md:pl-0', isEven ? 'md:pr-12 md:text-right' : 'md:col-start-2 md:pl-12')}>
                                 <Link href={route('afi.level', level.slug)} className="block group">
-                                    <Card className={cn('overflow-hidden border-0 bg-gradient-to-br shadow-md transition-all duration-300 ring-1 group-hover:shadow-lg group-hover:ring-2', style.gradient, 'to-transparent', style.ring)}>
+                                    <Card className={cn('overflow-hidden border-0 bg-card bg-gradient-to-br transition-all duration-300 ring-1', style.gradient, style.ring)}>
                                         <CardContent className="p-6 md:p-8">
-                                            <div className={cn('mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em]', i === 0 ? 'text-bpb-green-dark' : i === 1 ? 'text-bpb-yellow-dark' : 'text-foreground/80', isEven && 'md:justify-end')}>
+                                            <div className={cn('mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em]', i === 0 ? 'text-level-green-dark' : i === 1 ? 'text-level-yellow-dark' : 'text-level-black-dark', isEven && 'md:justify-end')}>
                                                 <Sparkles className="h-3.5 w-3.5" />
                                                 {t('timeline.eyebrow')} {level.order}
                                             </div>
@@ -104,7 +104,7 @@ export function AfiTimeline({ levels }: { levels: AfiLevelModel[] }) {
                                                         {t('level.courseCount', { count: level.courses.length })}
                                                     </span>
                                                 )}
-                                                <span className={cn('inline-flex items-center gap-1 font-semibold transition-all duration-200 group-hover:gap-2', i === 0 ? 'text-bpb-green-dark' : i === 1 ? 'text-bpb-yellow-dark' : 'text-foreground/80')}>
+                                                <span className={cn('inline-flex items-center gap-1 font-semibold transition-all duration-200 group-hover:gap-2', i === 0 ? 'text-level-green-dark' : i === 1 ? 'text-level-yellow-dark' : 'text-level-black-dark')}>
                                                     {t('level.explore')}
                                                     <ArrowRight className="h-3.5 w-3.5" />
                                                 </span>

@@ -19,9 +19,15 @@ function getInitials(name: string) {
 }
 
 const levelColor: Record<string, string> = {
-    green: 'bg-bpb-green/15 text-bpb-green-dark',
-    yellow: 'bg-bpb-yellow/20 text-bpb-yellow-dark',
-    black: 'bg-foreground/10 text-foreground',
+    green: 'bg-level-green/15 text-level-green-dark',
+    yellow: 'bg-level-yellow/20 text-level-yellow-dark',
+    black: 'bg-level-black/15 text-level-black-dark',
+};
+
+const lineGradient: Record<string, string> = {
+    green: 'from-level-green/40 to-level-green',
+    yellow: 'from-level-yellow/50 to-level-yellow',
+    black: 'from-level-black/40 to-level-black',
 };
 
 export function StudentCard({ student, index = 0 }: { student: AfiStudentModel; index?: number }) {
@@ -33,7 +39,7 @@ export function StudentCard({ student, index = 0 }: { student: AfiStudentModel; 
     return (
         <motion.div variants={fadeInUp} whileHover={{ y: -4 }} className="h-full">
             <Card className="group relative h-full overflow-hidden border-border/60 bg-card transition-all hover:border-bpb-yellow/40 hover:shadow-lg">
-                <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-bpb-green via-bpb-yellow to-bpb-yellow-dark" />
+                <div className={cn("absolute inset-x-0 top-0 h-1 bg-gradient-to-r", lineGradient[colorToken] ?? lineGradient.green)} />
                 <CardContent className="flex h-full flex-col p-6">
                     <div className="flex items-center gap-3">
                         <Avatar className="h-14 w-14 ring-2 ring-bpb-yellow/30 ring-offset-2 ring-offset-background">

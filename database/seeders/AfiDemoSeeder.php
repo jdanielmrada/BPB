@@ -258,8 +258,23 @@ class AfiDemoSeeder extends Seeder
         foreach ($students as $s) {
             $level = $s['level'];
             unset($s['level']);
+            
+            $nameParts = explode(' ', $s['full_name'], 2);
+            $nombres = $nameParts[0];
+            $apellidos = $nameParts[1] ?? '';
+            unset($s['full_name']);
+
+            $studentPersona = \App\Models\Persona::firstOrCreate(
+                ['nombres' => $nombres, 'apellidos' => $apellidos],
+                [
+                    'bautismo_agua' => true,
+                    'bautismo_espiritu' => true,
+                    'se_congrega' => true,
+                ]
+            );
+
             AfiStudent::updateOrCreate(
-                ['full_name' => $s['full_name']],
+                ['persona_id' => $studentPersona->id],
                 array_merge($s, ['afi_level_id' => $levelsBySlug[$level]]),
             );
         }

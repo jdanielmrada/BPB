@@ -32,8 +32,12 @@ Route::get('/lang/{locale}', [LocaleController::class, 'switch'])
 
 // Private Gestor Auth Routes
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Gestor\FamiliaController;
 use App\Http\Controllers\Gestor\PersonaController;
 use App\Http\Controllers\Gestor\UsuarioGestorController;
+use App\Http\Controllers\Gestor\CohorteController;
+use App\Http\Controllers\Gestor\AfiStudentController;
+use App\Http\Controllers\Gestor\ProyectoController;
 use App\Http\Controllers\Auth\PasswordForceChangeController;
 
 use App\Http\Controllers\Gestor\RoleController;
@@ -71,6 +75,22 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
         Route::delete('/personas/{persona}', [PersonaController::class, 'destroy'])
             ->middleware('can:eliminar_personas')->name('personas.destroy');
 
+        // Familias — núcleo familiar con sync de miembros vía pivot.
+        Route::get('/familias', [FamiliaController::class, 'index'])
+            ->middleware('can:ver_familias')->name('familias.index');
+        Route::get('/familias/create', [FamiliaController::class, 'create'])
+            ->middleware('can:crear_familias')->name('familias.create');
+        Route::post('/familias', [FamiliaController::class, 'store'])
+            ->middleware('can:crear_familias')->name('familias.store');
+        Route::get('/familias/{familia}', [FamiliaController::class, 'show'])
+            ->middleware('can:ver_familias')->name('familias.show');
+        Route::get('/familias/{familia}/edit', [FamiliaController::class, 'edit'])
+            ->middleware('can:editar_familias')->name('familias.edit');
+        Route::put('/familias/{familia}', [FamiliaController::class, 'update'])
+            ->middleware('can:editar_familias')->name('familias.update');
+        Route::delete('/familias/{familia}', [FamiliaController::class, 'destroy'])
+            ->middleware('can:eliminar_familias')->name('familias.destroy');
+
         // Cargos eclesiásticos y cuentas de usuario.
         Route::put('/personas/{persona}/cargo', [UsuarioGestorController::class, 'updateCargo'])
             ->middleware('can:gestionar_cargos')->name('personas.cargo.update');
@@ -94,5 +114,47 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->middleware('can:gestionar_roles')->name('roles.update');
         Route::delete('/roles/{role}', [RoleController::class, 'destroy'])
             ->middleware('can:gestionar_roles')->name('roles.destroy');
+
+        // AFI — Cohortes. Lectura bajo ver_afi; escritura bajo inscribir_estudiante.
+        Route::get('/cohortes', [CohorteController::class, 'index'])
+            ->middleware('can:ver_afi')->name('cohortes.index');
+        Route::get('/cohortes/create', [CohorteController::class, 'create'])
+            ->middleware('can:inscribir_estudiante')->name('cohortes.create');
+        Route::post('/cohortes', [CohorteController::class, 'store'])
+            ->middleware('can:inscribir_estudiante')->name('cohortes.store');
+        Route::get('/cohortes/{cohorte}', [CohorteController::class, 'show'])
+            ->middleware('can:ver_afi')->name('cohortes.show');
+        Route::get('/cohortes/{cohorte}/edit', [CohorteController::class, 'edit'])
+            ->middleware('can:inscribir_estudiante')->name('cohortes.edit');
+        Route::put('/cohortes/{cohorte}', [CohorteController::class, 'update'])
+            ->middleware('can:inscribir_estudiante')->name('cohortes.update');
+        Route::delete('/cohortes/{cohorte}', [CohorteController::class, 'destroy'])
+            ->middleware('can:inscribir_estudiante')->name('cohortes.destroy');
+
+        // AFI — Inscripción de estudiantes. Toda la gestión bajo inscribir_estudiante.
+        Route::get('/afi-estudiantes', [AfiStudentController::class, 'index'])
+            ->middleware('can:inscribir_estudiante')->name('afi-estudiantes.index');
+        Route::get('/afi-estudiantes/create', [AfiStudentController::class, 'create'])
+            ->middleware('can:inscribir_estudiante')->name('afi-estudiantes.create');
+        Route::post('/afi-estudiantes', [AfiStudentController::class, 'store'])
+            ->middleware('can:inscribir_estudiante')->name('afi-estudiantes.store');
+        Route::put('/afi-estudiantes/{afiEstudiante}', [AfiStudentController::class, 'update'])
+            ->middleware('can:inscribir_estudiante')->name('afi-estudiantes.update');
+        Route::delete('/afi-estudiantes/{afiEstudiante}', [AfiStudentController::class, 'destroy'])
+            ->middleware('can:inscribir_estudiante')->name('afi-estudiantes.destroy');
+
+        // AFI — Evaluación de proyectos. Toda la gestión bajo evaluar_proyecto.
+        Route::get('/proyectos', [ProyectoController::class, 'index'])
+            ->middleware('can:evaluar_proyecto')->name('proyectos.index');
+        Route::get('/proyectos/create', [ProyectoController::class, 'create'])
+            ->middleware('can:evaluar_proyecto')->name('proyectos.create');
+        Route::post('/proyectos', [ProyectoController::class, 'store'])
+            ->middleware('can:evaluar_proyecto')->name('proyectos.store');
+        Route::get('/proyectos/{proyecto}', [ProyectoController::class, 'show'])
+            ->middleware('can:evaluar_proyecto')->name('proyectos.show');
+        Route::get('/proyectos/{proyecto}/edit', [ProyectoController::class, 'edit'])
+            ->middleware('can:evaluar_proyecto')->name('proyectos.edit');
+        Route::put('/proyectos/{proyecto}', [ProyectoController::class, 'update'])
+            ->middleware('can:evaluar_proyecto')->name('proyectos.update');
     });
 });

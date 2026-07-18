@@ -1,0 +1,52 @@
+schema: spec-driven
+
+context: |
+  Laravel 12 (PHP 8.2+) monolith + Inertia.js 2 SPA
+  Frontend: React 19, TypeScript 5.7, Vite 6, Tailwind CSS 4
+  UI: Radix UI + Headless UI (shadcn/ui-style components), Framer Motion
+  Auth: spatie/laravel-permission, i18n: i18next
+  Convention: 4-space indent, LF, strict TS, Prettier/ESLint/Pint
+
+testing:
+  strict_tdd: true
+  runner:
+    command: ./vendor/bin/pest
+    framework: Pest (PHP)
+  layers:
+    unit: true
+    integration: true
+    e2e: false
+  coverage:
+    available: false
+    command: null
+  quality:
+    js_linter: npm run lint
+    php_linter: ./vendor/bin/pint
+    type_checker: npx tsc --noEmit
+    formatter: npx prettier --write resources/
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Include sequence diagrams for complex flows
+    - Document architecture decisions with rationale
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+  apply:
+    guidelines:
+      - Follow existing Laravel patterns (Controllers, Models, Middleware, Requests)
+      - Follow existing React patterns (components/, hooks/, lib/, pages/, layouts/)
+      - Use Pest for PHP tests; no JS test runner configured
+    tdd: true
+    test_command: ./vendor/bin/pest
+  verify:
+    test_command: ./vendor/bin/pest
+    build_command: npm run build
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas

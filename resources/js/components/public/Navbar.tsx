@@ -80,31 +80,46 @@ export function Navbar() {
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.5, ease: 'easeOut' }}
             className={cn(
-                'fixed inset-x-0 top-0 z-50 transition-all duration-300',
+                'fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-in-out',
                 scrolled ? s.bar : 'bg-transparent',
             )}
         >
-            <nav className="container mx-auto flex h-20 items-center justify-between px-4 lg:px-8">
+            <nav className={cn(
+                'container mx-auto flex items-center justify-between px-4 lg:px-8 transition-all duration-500 ease-in-out',
+                scrolled ? 'h-16' : 'h-28'
+            )}>
                 {/* Logo */}
                 <Link href={route('home')} className="group flex items-center gap-3">
                     <div className={cn(
-                        'relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl ring-1 transition group-hover:ring-bpb-yellow/60',
+                        'relative flex items-center justify-center overflow-hidden rounded-xl ring-1 transition-all duration-500 ease-in-out group-hover:ring-bpb-yellow/60',
+                        scrolled ? 'h-11 w-11' : 'h-18 w-18',
                         s.logoBg,
                         s.border,
                     )}>
                         <img
                             src="/images/logo-bpb-white.png"
                             alt="BPB"
-                            className="h-8 w-8 object-contain"
+                            className={cn(
+                                'object-contain transition-all duration-500 ease-in-out',
+                                scrolled ? 'h-7 w-7' : 'h-11 w-11'
+                            )}
                             style={{ filter: s.logoFilter }}
                             loading="eager"
                         />
                     </div>
                     <div className="hidden flex-col leading-tight sm:flex">
-                        <span className={cn('font-display text-xl font-bold tracking-tight transition-colors duration-300', s.text)}>
+                        <span className={cn(
+                            'font-display font-bold tracking-tight transition-all duration-500 ease-in-out',
+                            scrolled ? 'text-lg' : 'text-2xl',
+                            s.text
+                        )}>
                             BPB
                         </span>
-                        <span className={cn('text-[10px] uppercase tracking-[0.18em] transition-colors duration-300', s.textMuted)}>
+                        <span className={cn(
+                            'uppercase tracking-[0.18em] transition-all duration-500 ease-in-out',
+                            scrolled ? 'text-[8px]' : 'text-[10px]',
+                            s.textMuted
+                        )}>
                             {t('home') === 'Home' ? 'Blessed to Bless' : 'Bendecidos para Bendecir'}
                         </span>
                     </div>

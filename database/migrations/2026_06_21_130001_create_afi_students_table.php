@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('afi_students', function (Blueprint $table) {
             $table->id();
-            $table->string('full_name');
+            $table->foreignId('persona_id')->constrained('personas')->cascadeOnDelete();
             $table->foreignId('afi_level_id')->constrained('afi_levels');
             $table->string('photo_path')->nullable();
             $table->date('joined_at');

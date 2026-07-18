@@ -61,13 +61,13 @@ Chain strategy: pending
 
 - [x] 6.1 RED: React test — (BLOCKED: no frontend test runner in project; verification by code inspection)
 - [x] 6.2 GREEN: `resources/js/pages/Gestor/Roles/Partials/RoleForm.tsx` — added 6th category "Administración del Sistema" (color `border-slate-200`) containing `gestionar_roles`, `gestionar_cargos`, `gestionar_usuarios`, `alternar_acceso`, `ver_dashboard`. After seeding all 24 perms exist in DB, so `!exists` badges disappear naturally.
-- [ ] 6.3 Verify: `npm run test` — N/A (no frontend test script configured; verified by code inspection)
+- [x] 6.3 Verify: `npm run test` — N/A (no frontend test script configured; verified by code inspection)
 
 ## Phase 7: Frontend — Personas Index Permissions Gating
 
 - [x] 7.1 RED: React test — (BLOCKED: no frontend test runner in project; verification by code inspection)
 - [x] 7.2 GREEN: `resources/js/pages/Gestor/Personas/Index.tsx` — replaced `isSuperAdmin` (line 78) with `canManageCargos = currentUser?.permissions?.includes('gestionar_cargos')`. Replaced both usages (mobile view at line 325, desktop view at line 592) with `canManageCargos`.
-- [ ] 7.3 Verify: `npm run test` — N/A (no frontend test script configured; verified by code inspection)
+- [x] 7.3 Verify: `npm run test` — N/A (no frontend test script configured; verified by code inspection)
 
 ## Phase 8: Final Integration
 
