@@ -6,6 +6,7 @@ use App\Models\AfiStudent;
 use App\Models\Cohorte;
 use App\Models\Familia;
 use App\Models\Ministerio;
+use App\Models\Modulo;
 use App\Models\Persona;
 use App\Models\Proyecto;
 use App\Models\User;
@@ -20,7 +21,7 @@ class DemoDataSeeder extends Seeder
         $this->call(EventsDemoSeeder::class);
 
         // 2. Seed Personas (Spiritual Leaders, Congregants, Family members)
-        
+
         // Pastors / Mentors
         $pastor1 = Persona::create([
             'nombres' => 'Manuel',
@@ -153,35 +154,61 @@ class DemoDataSeeder extends Seeder
             'lider_id' => $papa->id,
         ]);
 
-        // 5. Seed AFI Cohortes and Proyectos
-        // Level 1: Affirm (AfiLevel order 1)
+        // 5. Seed AFI Cohortes with profesor + seccion (AFI v2)
+        // Level 1: Affirm (AfiLevel order 1) — Manuel teaches Sección A
         $cohorte1 = Cohorte::create([
             'nombre' => 'Cohorte Afírmate 2026-I',
             'afi_level_id' => 1,
             'fecha_inicio' => '2026-02-01',
             'activa' => true,
+            'profesor_id' => $pastor1->id,
+            'seccion' => 'A',
         ]);
 
-        // Level 2: Form (AfiLevel order 2)
+        // Level 2: Form (AfiLevel order 2) — Patricia teaches Sección A
         $cohorte2 = Cohorte::create([
             'nombre' => 'Cohorte Fórmate 2026-I',
             'afi_level_id' => 2,
             'fecha_inicio' => '2026-02-01',
             'activa' => true,
+            'profesor_id' => $pastor2->id,
+            'seccion' => 'A',
         ]);
 
-        // Level 3: Integrate (AfiLevel order 3)
+        // Level 3: Integrate (AfiLevel order 3) — Manuel teaches Sección A
         $cohorte3 = Cohorte::create([
             'nombre' => 'Cohorte Intégrate 2026-I',
             'afi_level_id' => 3,
             'fecha_inicio' => '2026-03-01',
             'activa' => true,
+            'profesor_id' => $pastor1->id,
+            'seccion' => 'A',
         ]);
+
+        // 5a. Seed AFI Módulos for Fórmate (AFI v2).
+        // The 4 demo módulos live under Fórmate (afi_level_id = 2) so the
+        // gestor can immediately see the módulo UI populated.
+        $moduloSanidad = Modulo::firstOrCreate(
+            ['nombre' => 'Sanidad Interior', 'afi_level_id' => 2],
+            ['descripcion' => 'Sanidad del alma, las emociones y el espíritu.']
+        );
+        $moduloFamilia = Modulo::firstOrCreate(
+            ['nombre' => 'Vida Familiar', 'afi_level_id' => 2],
+            ['descripcion' => 'Restauración y desarrollo de la familia como pilar del Reino.']
+        );
+        $moduloLiderazgo = Modulo::firstOrCreate(
+            ['nombre' => 'Liderazgo', 'afi_level_id' => 2],
+            ['descripcion' => 'Principios y prácticas de liderazgo según el modelo de Jesús.']
+        );
+        $moduloCasas = Modulo::firstOrCreate(
+            ['nombre' => 'Casas de Bendición', 'afi_level_id' => 2],
+            ['descripcion' => 'Las casas como centros de discipulado y avivamiento.']
+        );
 
         // 5b. Seed enrolled AfiStudents linking existing personas to cohortes
         // so the gestor dashboards have realistic data to display.
 
-        // Sofía is in Form cohort with Patricia as mentor
+        // Sofía is in Form cohort with Patricia as mentor (auto from cohorte.profesor_id)
         AfiStudent::updateOrCreate(
             ['persona_id' => $sofia->id, 'cohorte_id' => $cohorte2->id],
             [
@@ -201,7 +228,7 @@ class DemoDataSeeder extends Seeder
             ]
         );
 
-        // 5c. Seed proyectos with estado, retroalimentacion, and afi_student_id.
+        // 5c. Seed proyectos with estado, retroalimentacion, modulo_id, and afi_student_id.
         $sofiaStudent = AfiStudent::where('persona_id', $sofia->id)
             ->where('cohorte_id', $cohorte2->id)
             ->first();
@@ -209,6 +236,7 @@ class DemoDataSeeder extends Seeder
             Proyecto::create([
                 'persona_id' => $sofia->id,
                 'afi_student_id' => $sofiaStudent->id,
+                'modulo_id' => $moduloLiderazgo->id,
                 'url_archivo' => 'https://bpb-bucket.s3.amazonaws.com/proyectos/sofia-cruz-formate.pdf',
                 'calificacion' => 85,
                 'estado' => 'aprobado',
@@ -223,6 +251,7 @@ class DemoDataSeeder extends Seeder
             Proyecto::create([
                 'persona_id' => $hijo->id,
                 'afi_student_id' => $lucasStudent->id,
+                'modulo_id' => null, // legacy proyectos may not have modulo_id
                 'url_archivo' => 'https://bpb-bucket.s3.amazonaws.com/proyectos/lucas-perez-affirm.pdf',
                 'calificacion' => 60,
                 'estado' => 'pendiente',

@@ -14,8 +14,8 @@ class RolesAndPermissionsSeeder extends Seeder
         // Reset cached roles and permissions
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // Create permissions (19 existing + 5 new = 24 total).
-        // The 5 new ones expose granular system-administration capabilities.
+        // Create permissions (24 existing + 2 AFI v2 = 26 total).
+        // The 2 new AFI perms gate nivel/módulo management UI and routes.
         $permissions = [
             // Personas (4)
             'ver_personas', 'crear_personas', 'editar_personas', 'eliminar_personas',
@@ -23,11 +23,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'ver_familias', 'crear_familias', 'editar_familias', 'eliminar_familias',
             // Ministerios (4)
             'ver_ministerios', 'crear_ministerios', 'editar_ministerios', 'eliminar_ministerios',
-            // AFI (3)
+            // AFI (5) — ver_afi, inscribir_estudiante, evaluar_proyecto (pre-existing) + 2 new
             'ver_afi', 'inscribir_estudiante', 'evaluar_proyecto',
+            'gestionar_niveles', 'gestionar_modulos',
             // Eventos (4)
             'ver_eventos', 'crear_eventos', 'editar_eventos', 'eliminar_eventos',
-            // System administration (5) — new
+            // System administration (5)
             'gestionar_roles', 'gestionar_cargos', 'gestionar_usuarios', 'alternar_acceso', 'ver_dashboard',
         ];
 
@@ -48,6 +49,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'ver_familias', 'crear_familias', 'editar_familias',
             'ver_ministerios',
             'ver_afi', 'inscribir_estudiante', 'evaluar_proyecto',
+            'gestionar_niveles', 'gestionar_modulos',
             'ver_eventos',
             'ver_dashboard',
             'gestionar_cargos',

@@ -125,8 +125,8 @@ class NivelCrudTest extends TestCase
 
     public function test_store_403_without_gestionar_niveles(): void
     {
+        // Use a user with NO roles and NO explicit permissions.
         $user = User::factory()->create();
-        $user->assignRole('admin'); // admin in current seeder does NOT have gestionar_niveles
 
         $response = $this->actingAs($user)
             ->from('/gestor/niveles/create')

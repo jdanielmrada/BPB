@@ -57,8 +57,8 @@ export default function RoleForm({
         },
         {
             title: 'Módulo de Academia AFI',
-            description: 'Inscripción de alumnos, control de niveles, cohortes y evaluación de proyectos.',
-            perms: ['ver_afi', 'inscribir_estudiante', 'evaluar_proyecto'],
+            description: 'Inscripción de alumnos, control de niveles, cohortes, módulos y evaluación de proyectos.',
+            perms: ['ver_afi', 'inscribir_estudiante', 'evaluar_proyecto', 'gestionar_niveles', 'gestionar_modulos'],
             color: 'border-rose-200 bg-rose-50/10 text-rose-800'
         },
         {

@@ -12,15 +12,32 @@ class RolesAndPermissionsSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_seeder_creates_exactly_24_permissions()
+    public function test_seeder_creates_exactly_26_permissions()
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
         $this->assertSame(
-            24,
+            26,
             Permission::count(),
-            'RolesAndPermissionsSeeder MUST create exactly 24 permissions (19 existing + 5 new).'
+            'RolesAndPermissionsSeeder MUST create exactly 26 permissions (24 existing + 2 new AFI).'
         );
+    }
+
+    public function test_seeder_includes_gestionar_niveles_and_gestionar_modulos()
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $this->assertTrue(Permission::where('name', 'gestionar_niveles')->exists());
+        $this->assertTrue(Permission::where('name', 'gestionar_modulos')->exists());
+    }
+
+    public function test_admin_role_has_gestionar_niveles_and_gestionar_modulos()
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $admin = Role::findByName('admin');
+        $this->assertTrue($admin->hasPermissionTo('gestionar_niveles'));
+        $this->assertTrue($admin->hasPermissionTo('gestionar_modulos'));
     }
 
     public function test_seeder_includes_all_five_new_admin_permissions()
@@ -53,6 +70,7 @@ class RolesAndPermissionsSeederTest extends TestCase
             'ver_familias', 'crear_familias', 'editar_familias',
             'ver_ministerios',
             'ver_afi', 'inscribir_estudiante', 'evaluar_proyecto',
+            'gestionar_niveles', 'gestionar_modulos',
             'ver_eventos',
             'ver_dashboard', 'gestionar_cargos',
         ];
@@ -121,16 +139,16 @@ class RolesAndPermissionsSeederTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
 
         $this->assertSame(
-            24,
+            26,
             Permission::count(),
             'Re-running the seeder MUST be idempotent (no duplicate permissions).'
         );
 
         $pastor = Role::findByName('admin');
         $this->assertSame(
-            13,
+            15,
             $pastor->permissions()->count(),
-            'Re-running the seeder MUST NOT duplicate role-permission assignments.'
+            'Re-running the seeder MUST NOT duplicate role-permission assignments (admin has 15 perms after AFI v2).'
         );
     }
 }

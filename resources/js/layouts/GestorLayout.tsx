@@ -13,6 +13,8 @@ import {
     UserCheck,
     FileText,
     GraduationCap,
+    BookKey,
+    Layers,
 } from 'lucide-react';
 
 interface AfiSubItem {
@@ -34,7 +36,9 @@ export default function GestorLayout({ children }: PropsWithChildren) {
     const [isAfiOpen, setIsAfiOpen] = useState(() => {
         return route().current('gestor.cohortes.*') ||
             route().current('gestor.afi-estudiantes.*') ||
-            route().current('gestor.proyectos.*');
+            route().current('gestor.proyectos.*') ||
+            route().current('gestor.niveles.*') ||
+            route().current('gestor.modulos.*');
     });
 
     // AFI sub-items: gated by individual permissions. Routes not registered
@@ -61,6 +65,20 @@ export default function GestorLayout({ children }: PropsWithChildren) {
             active: !!route().current('gestor.proyectos.*'),
             icon: FileText,
             permission: 'evaluar_proyecto',
+        },
+        {
+            name: 'Niveles',
+            href: route('gestor.niveles.index'),
+            active: !!route().current('gestor.niveles.*'),
+            icon: BookKey,
+            permission: 'gestionar_niveles',
+        },
+        {
+            name: 'Módulos',
+            href: route('gestor.modulos.index'),
+            active: !!route().current('gestor.modulos.*'),
+            icon: Layers,
+            permission: 'gestionar_modulos',
         },
     ];
 
