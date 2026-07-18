@@ -39,15 +39,15 @@ Chain strategy: pending
 
 ## Phase 3: Role Hierarchy + Cargo Optional
 
-- [ ] 3.1 **RED**: Create `tests/Feature/EnforceRoleHierarchyTest.php` — 7 hierarchy scenarios from spec: admin→profesor (ok), admin→admin (422), admin→superadmin (422), superadmin→any (ok), profesor→estudiante (ok), profesor→profesor (422), multi-role highest rank (422)
-- [ ] 3.2 **RED**: Update `UsuarioGestorControllerTest` — add `test_update_cargo_with_null_value`, `test_update_cargo_with_dynamic_mentor_value`, `test_update_cargo_rejects_non_mentor_value`
-- [ ] 3.3 **GREEN**: Create `app/Actions/EnforceRoleHierarchy.php` — static `RANK_MAP`, `handle(User $authUser, array $requestedRoles): void`; bypass superadmin (rank 1); throw `HierarchyViolationException` (422) on violation
-- [ ] 3.4 **GREEN**: Update `UsuarioGestorController.php` — call `EnforceRoleHierarchy::handle` in `storeUser` and `updateUser` before `syncRoles`; update admin@bpb.com guard: `'Super Admin'` → `'superadmin'` (4 occurrences); update `updateCargo` validation: replace `in:Super Admin,Pastor,...` with `Rule::in(CargosMentores::pluck('cargo'))`
+- [x] 3.1 **RED**: Create `tests/Feature/EnforceRoleHierarchyTest.php` — 7 hierarchy scenarios from spec: admin→profesor (ok), admin→admin (422), admin→superadmin (422), superadmin→any (ok), profesor→estudiante (ok), profesor→profesor (422), multi-role highest rank (422)
+- [x] 3.2 **RED**: Update `UsuarioGestorControllerTest` — add `test_update_cargo_with_null_value`, `test_update_cargo_with_dynamic_mentor_value`, `test_update_cargo_rejects_non_mentor_value`
+- [x] 3.3 **GREEN**: Create `app/Actions/EnforceRoleHierarchy.php` — static `RANK_MAP`, `handle(User $authUser, array $requestedRoles): void`; bypass superadmin (rank 1); throw `HierarchyViolationException` (422) on violation
+- [x] 3.4 **GREEN**: Update `UsuarioGestorController.php` — call `EnforceRoleHierarchy::handle` in `storeUser` and `updateUser` before `syncRoles`; update admin@bpb.com guard: `'Super Admin'` → `'superadmin'` (4 occurrences); update `updateCargo` validation: replace `in:Super Admin,Pastor,...` with `Rule::in(CargosMentores::pluck('cargo'))`
 
 ## Phase 4: Auth Gate
 
-- [ ] 4.1 **RED**: Update `GateBeforeTest` — `'Super Admin'` → `'superadmin'`, `'Pastor'` → `'admin'`
-- [ ] 4.2 **GREEN**: Update `AppServiceProvider.php` — `hasRole('Super Admin')` → `hasRole('superadmin')`
+- [x] 4.1 **RED**: Update `GateBeforeTest` — `'Super Admin'` → `'superadmin'`, `'Pastor'` → `'admin'`
+- [x] 4.2 **GREEN**: Update `AppServiceProvider.php` — `hasRole('Super Admin')` → `hasRole('superadmin')`
 
 ## Phase 5: Frontend Badges + Role References
 
@@ -57,10 +57,10 @@ Chain strategy: pending
 
 ## Phase 6: Remaining Test + Seeder Strings
 
-- [ ] 6.1 **GREEN**: Update `DemoDataSeeder.php` — `assignRole('Pastor')` → `assignRole('admin')` (×2); cargo fields stay (independent from roles)
-- [ ] 6.2 **GREEN**: Update `RouteAuthorizationTest.php` — all role strings: `'Pastor'`→`'admin'`, `'Líder'`→`'profesor'`, `'Estudiante'`→`'estudiante'`, `'Super Admin'`→`'superadmin'`
-- [ ] 6.3 **GREEN**: Update `InertiaPermissionsTest.php` — `assignRole('Pastor')` → `assignRole('admin')`
-- [ ] 6.4 **GREEN**: Update `UsuarioGestorControllerTest.php` — all role string references; cargo values in test assertions stay (cargo ≠ role)
+- [x] 6.1 **GREEN**: Update `DemoDataSeeder.php` — `assignRole('Pastor')` → `assignRole('admin')` (×2); cargo fields stay (independent from roles)
+- [x] 6.2 **GREEN**: Update `RouteAuthorizationTest.php` — all role strings: `'Pastor'`→`'admin'`, `'Líder'`→`'profesor'`, `'Estudiante'`→`'estudiante'`, `'Super Admin'`→`'superadmin'`
+- [x] 6.3 **GREEN**: Update `InertiaPermissionsTest.php` — `assignRole('Pastor')` → `assignRole('admin')`
+- [x] 6.4 **GREEN**: Update `UsuarioGestorControllerTest.php` — all role string references; cargo values in test assertions stay (cargo ≠ role)
 
 ## Phase 7: Integration & Verification
 

@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Gestor;
 
+use App\Actions\EnforceRoleHierarchy;
+use App\Actions\HierarchyViolationException;
 use App\Http\Controllers\Controller;
+use App\Models\CargosMentores;
 use App\Models\Persona;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -13,11 +16,16 @@ class UsuarioGestorController extends Controller
 {
     /**
      * Actualiza el cargo eclesiástico de la persona.
+     *
+     * Cargo is now decoupled from Spatie system roles:
+     *   - Allowed values come from the `cargos_mentores` table (not hardcoded)
+     *   - The field is nullable (a person may have no ecclesiastical cargo)
+     *   - The admin@bpb.com root email protection remains as a domain safeguard
      */
     public function updateCargo(Request $request, Persona $persona)
     {
         // Authorization: route middleware `can:gestionar_cargos` (or Gate::before for
-        // Super Admin) already authorized the caller. We keep the admin@bpb.com root
+        // superadmin) already authorized the caller. We keep the admin@bpb.com root
         // email business rule intact as a domain-level safeguard.
 
         // El usuario admin@bpb.com jamas puede cambiar de cargo
@@ -26,7 +34,7 @@ class UsuarioGestorController extends Controller
         }
 
         $validated = $request->validate([
-            'cargo' => 'nullable|string|in:Super Admin,Pastor,Líder,Estudiante',
+            'cargo' => ['nullable', 'string', \Illuminate\Validation\Rule::in(CargosMentores::pluck('cargo')->all())],
         ]);
 
         $cargo = $validated['cargo'] ?? null;
@@ -51,6 +59,14 @@ class UsuarioGestorController extends Controller
             'roles' => 'nullable|array',
             'roles.*' => 'exists:roles,name',
         ]);
+
+        // Enforce role hierarchy: the auth user may not grant a role equal to or
+        // higher than their own. Convert the exception to a 422-ish validation error.
+        try {
+            EnforceRoleHierarchy::handle($request->user(), $validated['roles'] ?? []);
+        } catch (HierarchyViolationException $e) {
+            return redirect()->back()->withErrors(['roles' => $e->getMessage()]);
+        }
 
         $user = User::create([
             'name' => "{$persona->nombres} {$persona->apellidos}",
@@ -81,8 +97,8 @@ class UsuarioGestorController extends Controller
             if ($request->email !== 'admin@bpb.com') {
                 return redirect()->back()->withErrors(['email' => 'El correo del usuario root (admin@bpb.com) no puede ser modificado.']);
             }
-            if ($request->has('roles') && !in_array('Super Admin', $request->roles)) {
-                return redirect()->back()->withErrors(['roles' => 'El usuario root siempre debe conservar el rol de Super Admin.']);
+            if ($request->has('roles') && !in_array('superadmin', $request->roles)) {
+                return redirect()->back()->withErrors(['roles' => 'El usuario root siempre debe conservar el rol de superadmin.']);
             }
         }
 
@@ -92,6 +108,16 @@ class UsuarioGestorController extends Controller
             'roles' => 'nullable|array',
             'roles.*' => 'exists:roles,name',
         ]);
+
+        // Enforce role hierarchy on the payload (skip for the root admin email —
+        // the rule above guarantees the role list contains superadmin already).
+        if (!($persona->user->email === 'admin@bpb.com')) {
+            try {
+                EnforceRoleHierarchy::handle($request->user(), $validated['roles'] ?? []);
+            } catch (HierarchyViolationException $e) {
+                return redirect()->back()->withErrors(['roles' => $e->getMessage()]);
+            }
+        }
 
         $data = [
             'email' => $validated['email']
@@ -103,10 +129,10 @@ class UsuarioGestorController extends Controller
 
         $persona->user->update($data);
 
-        // Sincronizar los roles de Spatie seleccionados (para admin@bpb.com, aseguramos que conserve Super Admin)
+        // Sincronizar los roles de Spatie seleccionados (para admin@bpb.com, aseguramos que conserve superadmin)
         $rolesToSync = $validated['roles'] ?? [];
-        if ($persona->user->email === 'admin@bpb.com' && !in_array('Super Admin', $rolesToSync)) {
-            $rolesToSync[] = 'Super Admin';
+        if ($persona->user->email === 'admin@bpb.com' && !in_array('superadmin', $rolesToSync)) {
+            $rolesToSync[] = 'superadmin';
         }
 
         $persona->user->syncRoles($rolesToSync);
@@ -126,7 +152,7 @@ class UsuarioGestorController extends Controller
 
             $nuevoEstado = !$persona->user->activo;
             $persona->user->update(['activo' => $nuevoEstado]);
-            
+
             $statusStr = $nuevoEstado ? 'habilitado' : 'deshabilitado';
             return redirect()->back()->with('success', "Acceso de usuario {$statusStr} correctamente.");
         }

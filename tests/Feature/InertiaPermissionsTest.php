@@ -21,7 +21,7 @@ class InertiaPermissionsTest extends TestCase
     public function test_authenticated_user_exposes_permissions_array_in_inertia_props()
     {
         $user = User::factory()->create();
-        $user->assignRole('Pastor');
+        $user->assignRole('admin');
 
         $response = $this->actingAs($user)->get('/gestor/dashboard');
         $response->assertOk();

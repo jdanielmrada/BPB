@@ -20,10 +20,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Super Admin universal bypass: short-circuit ALL gate/can: checks.
+        // superadmin universal bypass: short-circuit ALL gate/can: checks.
         // Returning null lets normal route-level can: middleware proceed.
         Gate::before(function ($user) {
-            return $user->hasRole('Super Admin') ? true : null;
+            return $user->hasRole('superadmin') ? true : null;
         });
     }
 }

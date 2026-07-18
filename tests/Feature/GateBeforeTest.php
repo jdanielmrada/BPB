@@ -13,12 +13,12 @@ class GateBeforeTest extends TestCase
 
     public function test_super_admin_user_can_perform_any_ability()
     {
-        Role::firstOrCreate(['name' => 'Super Admin']);
+        Role::firstOrCreate(['name' => 'superadmin']);
 
         $superAdmin = User::factory()->create();
-        $superAdmin->assignRole('Super Admin');
+        $superAdmin->assignRole('superadmin');
 
-        // If Gate::before is registered for Super Admin, EVERY ability must be allowed
+        // If Gate::before is registered for superadmin, EVERY ability must be allowed
         // regardless of whether the user has the underlying permission.
         $this->assertTrue($superAdmin->can('ver_personas'));
         $this->assertTrue($superAdmin->can('gestionar_roles'));
@@ -27,17 +27,17 @@ class GateBeforeTest extends TestCase
         $this->assertTrue($superAdmin->can('some-completely-fake-ability'));
     }
 
-    public function test_pastor_user_cannot_perform_unauthorized_abilities()
+    public function test_admin_user_cannot_perform_unauthorized_abilities()
     {
-        Role::firstOrCreate(['name' => 'Pastor']);
+        Role::firstOrCreate(['name' => 'admin']);
 
-        $pastor = User::factory()->create();
-        $pastor->assignRole('Pastor');
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
 
-        // Gate::before must return null for non-Super-Admin so route-level can: middleware runs.
-        // Pastor does NOT have gestionar_roles — must be denied.
-        $this->assertFalse($pastor->can('gestionar_roles'));
-        $this->assertFalse($pastor->can('eliminar_personas'));
+        // Gate::before must return null for non-superadmin so route-level can: middleware runs.
+        // admin does NOT have gestionar_roles — must be denied.
+        $this->assertFalse($admin->can('gestionar_roles'));
+        $this->assertFalse($admin->can('eliminar_personas'));
     }
 
     public function test_user_without_any_role_is_not_granted_super_admin_bypass()

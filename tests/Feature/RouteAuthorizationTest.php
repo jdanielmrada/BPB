@@ -50,24 +50,24 @@ class RouteAuthorizationTest extends TestCase
     //  Personas CRUD — ver_personas
     // =========================================================
 
-    public function test_pastor_can_view_personas_index()
+    public function test_admin_can_view_personas_index()
     {
-        $this->actingAs($this->userAs('Pastor'))
+        $this->actingAs($this->userAs('admin'))
             ->get('/gestor/personas')
             ->assertOk();
     }
 
-    public function test_pastor_can_view_personas_show()
+    public function test_admin_can_view_personas_show()
     {
         $persona = $this->makePersona();
-        $this->actingAs($this->userAs('Pastor'))
+        $this->actingAs($this->userAs('admin'))
             ->get("/gestor/personas/{$persona->id}")
             ->assertOk();
     }
 
     public function test_estudiante_cannot_view_personas_index()
     {
-        $this->actingAs($this->userAs('Estudiante'))
+        $this->actingAs($this->userAs('estudiante'))
             ->get('/gestor/personas')
             ->assertForbidden();
     }
@@ -75,7 +75,7 @@ class RouteAuthorizationTest extends TestCase
     public function test_estudiante_cannot_view_personas_show()
     {
         $persona = $this->makePersona();
-        $this->actingAs($this->userAs('Estudiante'))
+        $this->actingAs($this->userAs('estudiante'))
             ->get("/gestor/personas/{$persona->id}")
             ->assertForbidden();
     }
@@ -90,16 +90,16 @@ class RouteAuthorizationTest extends TestCase
     //  Personas CRUD — crear_personas
     // =========================================================
 
-    public function test_pastor_can_view_personas_create_form()
+    public function test_admin_can_view_personas_create_form()
     {
-        $this->actingAs($this->userAs('Pastor'))
+        $this->actingAs($this->userAs('admin'))
             ->get('/gestor/personas/create')
             ->assertOk();
     }
 
     public function test_estudiante_cannot_view_personas_create_form()
     {
-        $this->actingAs($this->userAs('Estudiante'))
+        $this->actingAs($this->userAs('estudiante'))
             ->get('/gestor/personas/create')
             ->assertForbidden();
     }
@@ -108,18 +108,18 @@ class RouteAuthorizationTest extends TestCase
     //  Personas CRUD — editar_personas
     // =========================================================
 
-    public function test_pastor_can_view_personas_edit_form()
+    public function test_admin_can_view_personas_edit_form()
     {
         $persona = $this->makePersona();
-        $this->actingAs($this->userAs('Pastor'))
+        $this->actingAs($this->userAs('admin'))
             ->get("/gestor/personas/{$persona->id}/edit")
             ->assertOk();
     }
 
-    public function test_lider_cannot_view_personas_edit_form()
+    public function test_profesor_cannot_view_personas_edit_form()
     {
         $persona = $this->makePersona();
-        $this->actingAs($this->userAs('Líder'))
+        $this->actingAs($this->userAs('profesor'))
             ->get("/gestor/personas/{$persona->id}/edit")
             ->assertForbidden();
     }
@@ -128,10 +128,10 @@ class RouteAuthorizationTest extends TestCase
     //  Personas CRUD — eliminar_personas
     // =========================================================
 
-    public function test_lider_cannot_delete_persona()
+    public function test_profesor_cannot_delete_persona()
     {
         $persona = $this->makePersona();
-        $this->actingAs($this->userAs('Líder'))
+        $this->actingAs($this->userAs('profesor'))
             ->delete("/gestor/personas/{$persona->id}")
             ->assertForbidden();
     }
@@ -140,27 +140,27 @@ class RouteAuthorizationTest extends TestCase
     //  Cargo eclesiástico — gestionar_cargos
     // =========================================================
 
-    public function test_pastor_with_gestionar_cargos_can_update_cargo()
+    public function test_admin_with_gestionar_cargos_can_update_cargo()
     {
         $persona = $this->makePersona();
-        $this->actingAs($this->userAs('Pastor'))
-            ->put("/gestor/personas/{$persona->id}/cargo", ['cargo' => 'Líder'])
+        $this->actingAs($this->userAs('admin'))
+            ->put("/gestor/personas/{$persona->id}/cargo", ['cargo' => 'Pastor'])
             ->assertRedirect();
     }
 
-    public function test_lider_without_gestionar_cargos_cannot_update_cargo()
+    public function test_profesor_without_gestionar_cargos_cannot_update_cargo()
     {
         $persona = $this->makePersona();
-        $this->actingAs($this->userAs('Líder'))
-            ->put("/gestor/personas/{$persona->id}/cargo", ['cargo' => 'Líder'])
+        $this->actingAs($this->userAs('profesor'))
+            ->put("/gestor/personas/{$persona->id}/cargo", ['cargo' => 'Pastor'])
             ->assertForbidden();
     }
 
     public function test_estudiante_cannot_update_cargo()
     {
         $persona = $this->makePersona();
-        $this->actingAs($this->userAs('Estudiante'))
-            ->put("/gestor/personas/{$persona->id}/cargo", ['cargo' => 'Líder'])
+        $this->actingAs($this->userAs('estudiante'))
+            ->put("/gestor/personas/{$persona->id}/cargo", ['cargo' => 'Pastor'])
             ->assertForbidden();
     }
 
@@ -168,10 +168,10 @@ class RouteAuthorizationTest extends TestCase
     //  Usuario store / update — gestionar_usuarios
     // =========================================================
 
-    public function test_pastor_without_gestionar_usuarios_cannot_store_usuario()
+    public function test_admin_without_gestionar_usuarios_cannot_store_usuario()
     {
         $persona = $this->makePersona();
-        $this->actingAs($this->userAs('Pastor'))
+        $this->actingAs($this->userAs('admin'))
             ->post("/gestor/personas/{$persona->id}/usuario", [
                 'email' => 'newuser@example.com',
             ])
@@ -182,7 +182,7 @@ class RouteAuthorizationTest extends TestCase
     //  Toggle access — alternar_acceso
     // =========================================================
 
-    public function test_pastor_without_alternar_acceso_cannot_toggle_usuario()
+    public function test_admin_without_alternar_acceso_cannot_toggle_usuario()
     {
         $persona = $this->makePersona();
         $user = User::factory()->create([
@@ -190,7 +190,7 @@ class RouteAuthorizationTest extends TestCase
             'activo' => true,
         ]);
 
-        $this->actingAs($this->userAs('Pastor'))
+        $this->actingAs($this->userAs('admin'))
             ->patch("/gestor/personas/{$persona->id}/usuario/toggle")
             ->assertForbidden();
     }
@@ -201,21 +201,21 @@ class RouteAuthorizationTest extends TestCase
 
     public function test_user_without_gestionar_roles_cannot_access_roles_index()
     {
-        $this->actingAs($this->userAs('Pastor'))
+        $this->actingAs($this->userAs('admin'))
             ->get('/gestor/roles')
             ->assertForbidden();
     }
 
     public function test_user_without_gestionar_roles_cannot_access_roles_create()
     {
-        $this->actingAs($this->userAs('Pastor'))
+        $this->actingAs($this->userAs('admin'))
             ->get('/gestor/roles/create')
             ->assertForbidden();
     }
 
     public function test_user_without_gestionar_roles_cannot_store_role()
     {
-        $this->actingAs($this->userAs('Pastor'))
+        $this->actingAs($this->userAs('admin'))
             ->post('/gestor/roles', ['name' => 'Coordinador'])
             ->assertForbidden();
     }
@@ -223,7 +223,7 @@ class RouteAuthorizationTest extends TestCase
     public function test_user_without_gestionar_roles_cannot_destroy_role()
     {
         $rolCoordinador = Role::create(['name' => 'Coordinador']);
-        $this->actingAs($this->userAs('Pastor'))
+        $this->actingAs($this->userAs('admin'))
             ->delete("/gestor/roles/{$rolCoordinador->id}")
             ->assertForbidden();
     }
@@ -232,16 +232,16 @@ class RouteAuthorizationTest extends TestCase
     //  Dashboard — ver_dashboard
     // =========================================================
 
-    public function test_pastor_with_ver_dashboard_can_access_dashboard()
+    public function test_admin_with_ver_dashboard_can_access_dashboard()
     {
-        $this->actingAs($this->userAs('Pastor'))
+        $this->actingAs($this->userAs('admin'))
             ->get('/gestor/dashboard')
             ->assertOk();
     }
 
     public function test_estudiante_without_ver_dashboard_is_forbidden_from_dashboard()
     {
-        $this->actingAs($this->userAs('Estudiante'))
+        $this->actingAs($this->userAs('estudiante'))
             ->get('/gestor/dashboard')
             ->assertForbidden();
     }
@@ -264,38 +264,38 @@ class RouteAuthorizationTest extends TestCase
 
     public function test_password_change_route_is_accessible_to_authenticated_user_without_explicit_perm()
     {
-        // The Estudiante role does NOT have a permission explicitly tied to the password
+        // The estudiante role does NOT have a permission explicitly tied to the password
         // change form. The route must remain reachable for any authenticated user
         // (otherwise they could get locked out). The controller may redirect (302)
         // if debe_cambiar_password is already false — what matters is no 403.
-        $this->actingAs($this->userAs('Estudiante'))
+        $this->actingAs($this->userAs('estudiante'))
             ->get('/gestor/cambiar-contrasena')
             ->assertStatus(302); // either 200 (form) or 302 (redirect to dashboard)
     }
 
     // =========================================================
-    //  Super Admin universal access via Gate::before
+    //  superadmin universal access via Gate::before
     // =========================================================
 
-    public function test_super_admin_can_access_all_gestor_routes()
+    public function test_superadmin_can_access_all_gestor_routes()
     {
-        $superAdmin = $this->userAs('Super Admin');
+        $superadmin = $this->userAs('superadmin');
         $persona = $this->makePersona();
         $rol = Role::create(['name' => 'Coordinador']);
 
-        $this->actingAs($superAdmin)
+        $this->actingAs($superadmin)
             ->get('/gestor/dashboard')
             ->assertOk();
 
-        $this->actingAs($superAdmin)
+        $this->actingAs($superadmin)
             ->get('/gestor/personas')
             ->assertOk();
 
-        $this->actingAs($superAdmin)
+        $this->actingAs($superadmin)
             ->get('/gestor/roles')
             ->assertOk();
 
-        $this->actingAs($superAdmin)
+        $this->actingAs($superadmin)
             ->get("/gestor/personas/{$persona->id}/edit")
             ->assertOk();
     }
