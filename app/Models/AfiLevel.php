@@ -52,6 +52,15 @@ class AfiLevel extends Model
         return $this->hasMany(Modulo::class, 'afi_level_id');
     }
 
+    /**
+     * Cohort groups offered at this level. Used by Niveles CRUD to refuse
+     * deletion of a level that still has cohortes.
+     */
+    public function cohortes(): HasMany
+    {
+        return $this->hasMany(Cohorte::class, 'afi_level_id');
+    }
+
     public function name(string $locale): string
     {
         return $locale === 'en' ? $this->name_en : $this->name_es;

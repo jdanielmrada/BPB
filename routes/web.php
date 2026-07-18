@@ -41,6 +41,7 @@ use App\Http\Controllers\Gestor\ProyectoController;
 use App\Http\Controllers\Auth\PasswordForceChangeController;
 
 use App\Http\Controllers\Gestor\RoleController;
+use App\Http\Controllers\Gestor\NivelController;
 
 Route::get('/gestor/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/gestor/login', [LoginController::class, 'login']);
@@ -156,5 +157,19 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->middleware('can:evaluar_proyecto')->name('proyectos.edit');
         Route::put('/proyectos/{proyecto}', [ProyectoController::class, 'update'])
             ->middleware('can:evaluar_proyecto')->name('proyectos.update');
+
+        // AFI — Niveles (CRUD). Toda la gestión bajo gestionar_niveles.
+        Route::get('/niveles', [NivelController::class, 'index'])
+            ->middleware('can:gestionar_niveles')->name('niveles.index');
+        Route::get('/niveles/create', [NivelController::class, 'create'])
+            ->middleware('can:gestionar_niveles')->name('niveles.create');
+        Route::post('/niveles', [NivelController::class, 'store'])
+            ->middleware('can:gestionar_niveles')->name('niveles.store');
+        Route::get('/niveles/{nivel}/edit', [NivelController::class, 'edit'])
+            ->middleware('can:gestionar_niveles')->name('niveles.edit');
+        Route::put('/niveles/{nivel}', [NivelController::class, 'update'])
+            ->middleware('can:gestionar_niveles')->name('niveles.update');
+        Route::delete('/niveles/{nivel}', [NivelController::class, 'destroy'])
+            ->middleware('can:gestionar_niveles')->name('niveles.destroy');
     });
 });
