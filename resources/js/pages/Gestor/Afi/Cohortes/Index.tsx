@@ -21,8 +21,11 @@ interface CohorteRow {
     afi_level_id: number;
     fecha_inicio: string;
     activa: boolean;
+    profesor_id: number | null;
+    seccion: string | null;
     estudiantes_count: number;
     level?: { id: number; name_es: string; name_en: string };
+    profesor?: { id: number; nombres: string; apellidos: string } | null;
 }
 
 interface Level {
@@ -144,6 +147,8 @@ export default function Index({
                             <tr>
                                 <th className="px-6 py-4 font-medium">Nombre</th>
                                 <th className="px-6 py-4 font-medium">Nivel</th>
+                                <th className="px-6 py-4 font-medium">Profesor</th>
+                                <th className="px-6 py-4 font-medium text-center">Sección</th>
                                 <th className="px-6 py-4 font-medium">Fecha de inicio</th>
                                 <th className="px-6 py-4 font-medium text-center">Estudiantes</th>
                                 <th className="px-6 py-4 font-medium text-center">Activa</th>
@@ -158,6 +163,16 @@ export default function Index({
                                     </td>
                                     <td className="px-6 py-4">
                                         {c.level?.name_es ?? '—'}
+                                    </td>
+                                    <td className="px-6 py-4">
+                                        {c.profesor
+                                            ? `${c.profesor.nombres} ${c.profesor.apellidos}`
+                                            : <span className="text-gray-400 italic">—</span>}
+                                    </td>
+                                    <td className="px-6 py-4 text-center">
+                                        {c.seccion
+                                            ? <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">{c.seccion}</span>
+                                            : <span className="text-gray-400">—</span>}
                                     </td>
                                     <td className="px-6 py-4">{c.fecha_inicio}</td>
                                     <td className="px-6 py-4 text-center">

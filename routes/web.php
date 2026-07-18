@@ -42,6 +42,7 @@ use App\Http\Controllers\Auth\PasswordForceChangeController;
 
 use App\Http\Controllers\Gestor\RoleController;
 use App\Http\Controllers\Gestor\NivelController;
+use App\Http\Controllers\Gestor\ModuloController;
 
 Route::get('/gestor/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/gestor/login', [LoginController::class, 'login']);
@@ -61,6 +62,11 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
         Route::post('/cambiar-contrasena', [PasswordForceChangeController::class, 'updatePassword'])->name('password.update');
 
         // Personas — recurso descompuesto por permiso granular.
+        // NOTE: /personas/search MUST be registered BEFORE /personas/{persona}
+        // because the {persona} route would otherwise swallow "search" as a
+        // model ID and 404 on route model binding.
+        Route::get('/personas/search', [PersonaController::class, 'search'])
+            ->name('personas.search');
         Route::get('/personas', [PersonaController::class, 'index'])
             ->middleware('can:ver_personas')->name('personas.index');
         Route::get('/personas/create', [PersonaController::class, 'create'])
@@ -171,5 +177,19 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->middleware('can:gestionar_niveles')->name('niveles.update');
         Route::delete('/niveles/{nivel}', [NivelController::class, 'destroy'])
             ->middleware('can:gestionar_niveles')->name('niveles.destroy');
+
+        // AFI — Módulos (CRUD). Toda la gestión bajo gestionar_modulos.
+        Route::get('/modulos', [ModuloController::class, 'index'])
+            ->middleware('can:gestionar_modulos')->name('modulos.index');
+        Route::get('/modulos/create', [ModuloController::class, 'create'])
+            ->middleware('can:gestionar_modulos')->name('modulos.create');
+        Route::post('/modulos', [ModuloController::class, 'store'])
+            ->middleware('can:gestionar_modulos')->name('modulos.store');
+        Route::get('/modulos/{modulo}/edit', [ModuloController::class, 'edit'])
+            ->middleware('can:gestionar_modulos')->name('modulos.edit');
+        Route::put('/modulos/{modulo}', [ModuloController::class, 'update'])
+            ->middleware('can:gestionar_modulos')->name('modulos.update');
+        Route::delete('/modulos/{modulo}', [ModuloController::class, 'destroy'])
+            ->middleware('can:gestionar_modulos')->name('modulos.destroy');
     });
 });

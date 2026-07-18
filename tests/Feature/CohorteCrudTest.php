@@ -319,4 +319,124 @@ class CohorteCrudTest extends TestCase
         $response->assertSessionHasErrors();
         $this->assertDatabaseHas('cohortes', ['id' => $cohorte->id]);
     }
+
+    // =========================================================
+    //  Profesor + seccion (AFI v2)
+    // =========================================================
+
+    public function test_store_creates_cohorte_with_profesor_and_seccion(): void
+    {
+        $level = $this->makeLevel();
+        $profesor = $this->makePersona(['nombres' => 'Profe', 'email' => 'profe@x.com']);
+
+        $response = $this->actingAs($this->adminUser())
+            ->post('/gestor/cohortes', [
+                'nombre' => 'Cohorte Profe',
+                'afi_level_id' => $level->id,
+                'fecha_inicio' => '2026-02-01',
+                'profesor_id' => $profesor->id,
+                'seccion' => 'A',
+            ]);
+
+        $response->assertRedirect(route('gestor.cohortes.index'));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('cohortes', [
+            'nombre' => 'Cohorte Profe',
+            'profesor_id' => $profesor->id,
+            'seccion' => 'A',
+        ]);
+    }
+
+    public function test_store_accepts_null_profesor_and_seccion(): void
+    {
+        $level = $this->makeLevel();
+
+        $response = $this->actingAs($this->adminUser())
+            ->post('/gestor/cohortes', [
+                'nombre' => 'Cohorte Sin Profe',
+                'afi_level_id' => $level->id,
+                'fecha_inicio' => '2026-02-01',
+            ]);
+
+        $response->assertRedirect(route('gestor.cohortes.index'));
+        $cohorte = Cohorte::where('nombre', 'Cohorte Sin Profe')->first();
+        $this->assertNotNull($cohorte);
+        $this->assertNull($cohorte->profesor_id);
+        $this->assertNull($cohorte->seccion);
+    }
+
+    public function test_update_changes_profesor_and_seccion(): void
+    {
+        $level = $this->makeLevel();
+        $profesor = $this->makePersona(['nombres' => 'P1', 'email' => 'p1@x.com']);
+        $cohorte = Cohorte::create(['nombre' => 'C1', 'afi_level_id' => $level->id, 'fecha_inicio' => '2026-02-01', 'activa' => true]);
+
+        $this->actingAs($this->adminUser())
+            ->put("/gestor/cohortes/{$cohorte->id}", [
+                'nombre' => 'C1',
+                'afi_level_id' => $level->id,
+                'fecha_inicio' => '2026-02-01',
+                'activa' => true,
+                'profesor_id' => $profesor->id,
+                'seccion' => 'B',
+            ])
+            ->assertRedirect(route('gestor.cohortes.index'));
+
+        $this->assertDatabaseHas('cohortes', [
+            'id' => $cohorte->id,
+            'profesor_id' => $profesor->id,
+            'seccion' => 'B',
+        ]);
+    }
+
+    public function test_show_displays_profesor_name(): void
+    {
+        $level = $this->makeLevel();
+        $profesor = $this->makePersona(['nombres' => 'Profe', 'apellidos' => 'Lider', 'email' => 'p@x.com']);
+        $cohorte = Cohorte::create([
+            'nombre' => 'C1',
+            'afi_level_id' => $level->id,
+            'fecha_inicio' => '2026-02-01',
+            'activa' => true,
+            'profesor_id' => $profesor->id,
+            'seccion' => 'A',
+        ]);
+
+        $response = $this->actingAs($this->adminUser())
+            ->get("/gestor/cohortes/{$cohorte->id}");
+
+        $response->assertOk();
+        $response->assertInertia(
+            fn ($page) => $page
+                ->component('Gestor/Afi/Cohortes/Show')
+                ->where('cohorte.seccion', 'A')
+                ->where('cohorte.profesor.nombres', 'Profe')
+                ->etc()
+        );
+    }
+
+    public function test_index_loads_profesor_relationship(): void
+    {
+        $level = $this->makeLevel();
+        $profesor = $this->makePersona(['nombres' => 'P1', 'email' => 'p1@x.com']);
+        Cohorte::create([
+            'nombre' => 'C1',
+            'afi_level_id' => $level->id,
+            'fecha_inicio' => '2026-02-01',
+            'activa' => true,
+            'profesor_id' => $profesor->id,
+            'seccion' => 'A',
+        ]);
+
+        $response = $this->actingAs($this->adminUser())
+            ->get('/gestor/cohortes');
+
+        $response->assertInertia(
+            fn ($page) => $page
+                ->where('cohortes.data.0.seccion', 'A')
+                ->where('cohortes.data.0.profesor.nombres', 'P1')
+                ->etc()
+        );
+    }
 }

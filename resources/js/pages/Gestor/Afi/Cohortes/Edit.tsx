@@ -12,25 +12,37 @@ interface Level {
     name_en: string;
 }
 
+interface PersonaLite {
+    id: number;
+    nombres: string;
+    apellidos: string;
+}
+
 interface CohorteEdit {
     id: number;
     nombre: string;
     afi_level_id: number;
     fecha_inicio: string;
     activa: boolean;
+    profesor_id: number | null;
+    seccion: string | null;
 }
 
-export default function Edit({ cohorte, levels }: { cohorte: CohorteEdit; levels: Level[] }) {
+export default function Edit({ cohorte, levels, personas }: { cohorte: CohorteEdit; levels: Level[]; personas: PersonaLite[] }) {
     const { data, setData, put, processing, errors } = useForm<{
         nombre: string;
         afi_level_id: string;
         fecha_inicio: string;
         activa: boolean;
+        profesor_id: string;
+        seccion: string;
     }>({
         nombre: cohorte.nombre,
         afi_level_id: String(cohorte.afi_level_id),
         fecha_inicio: cohorte.fecha_inicio,
         activa: cohorte.activa,
+        profesor_id: cohorte.profesor_id ? String(cohorte.profesor_id) : '',
+        seccion: cohorte.seccion ?? '',
     });
 
     const submit = (e: React.FormEvent) => {
@@ -120,6 +132,38 @@ export default function Edit({ cohorte, levels }: { cohorte: CohorteEdit; levels
                             <Label htmlFor="activa" className="cursor-pointer">
                                 Cohorte activa
                             </Label>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="profesor_id">Profesor (opcional)</Label>
+                                <select
+                                    id="profesor_id"
+                                    value={data.profesor_id}
+                                    onChange={(e) => setData('profesor_id', e.target.value)}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                >
+                                    <option value="">Sin profesor asignado</option>
+                                    {personas.map((p) => (
+                                        <option key={p.id} value={p.id}>
+                                            {p.nombres} {p.apellidos}
+                                        </option>
+                                    ))}
+                                </select>
+                                {errors.profesor_id && <p className="text-red-500 text-sm">{errors.profesor_id}</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="seccion">Sección (opcional)</Label>
+                                <Input
+                                    id="seccion"
+                                    value={data.seccion}
+                                    onChange={(e) => setData('seccion', e.target.value)}
+                                    placeholder="Ej. A, B, Matutina"
+                                    maxLength={10}
+                                    className={errors.seccion ? 'border-red-500' : ''}
+                                />
+                                {errors.seccion && <p className="text-red-500 text-sm">{errors.seccion}</p>}
+                            </div>
                         </div>
 
                         <div className="flex justify-end gap-3 pt-6 border-t">

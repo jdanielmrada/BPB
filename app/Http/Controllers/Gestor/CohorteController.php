@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Gestor;
 use App\Http\Controllers\Controller;
 use App\Models\AfiLevel;
 use App\Models\Cohorte;
+use App\Models\Persona;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -13,7 +14,7 @@ class CohorteController extends Controller
     public function index(Request $request)
     {
         $query = Cohorte::query()
-            ->with('level')
+            ->with(['level', 'profesor'])
             ->withCount('estudiantes');
 
         if ($request->filled('search')) {
@@ -45,9 +46,13 @@ class CohorteController extends Controller
         $levels = AfiLevel::orderBy('order')
             ->select('id', 'name_es', 'name_en')
             ->get();
+        $personas = Persona::orderBy('nombres')
+            ->select('id', 'nombres', 'apellidos')
+            ->get();
 
         return Inertia::render('Gestor/Afi/Cohortes/Create', [
             'levels' => $levels,
+            'personas' => $personas,
         ]);
     }
 
@@ -58,6 +63,8 @@ class CohorteController extends Controller
             'afi_level_id' => 'required|integer|exists:afi_levels,id',
             'fecha_inicio' => 'required|date',
             'activa' => 'nullable|boolean',
+            'profesor_id' => 'nullable|integer|exists:personas,id',
+            'seccion' => 'nullable|string|max:10',
         ]);
 
         $validated['activa'] = $validated['activa'] ?? true;
@@ -72,6 +79,7 @@ class CohorteController extends Controller
     {
         $cohorte->load([
             'level',
+            'profesor',
             'estudiantes.persona',
             'estudiantes.mentor',
         ]);
@@ -86,10 +94,14 @@ class CohorteController extends Controller
         $levels = AfiLevel::orderBy('order')
             ->select('id', 'name_es', 'name_en')
             ->get();
+        $personas = Persona::orderBy('nombres')
+            ->select('id', 'nombres', 'apellidos')
+            ->get();
 
         return Inertia::render('Gestor/Afi/Cohortes/Edit', [
             'cohorte' => $cohorte,
             'levels' => $levels,
+            'personas' => $personas,
         ]);
     }
 
@@ -100,6 +112,8 @@ class CohorteController extends Controller
             'afi_level_id' => 'required|integer|exists:afi_levels,id',
             'fecha_inicio' => 'required|date',
             'activa' => 'required|boolean',
+            'profesor_id' => 'nullable|integer|exists:personas,id',
+            'seccion' => 'nullable|string|max:10',
         ]);
 
         $cohorte->update($validated);

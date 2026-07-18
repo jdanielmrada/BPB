@@ -121,4 +121,36 @@ class PersonaController extends Controller
 
         return redirect()->route('gestor.personas.index')->with('success', 'Persona eliminada correctamente.');
     }
+
+    /**
+     * Server-side JSON search for the directorio. Used by AFI enrollment
+     * and any other multi-select UI that needs to look up a person without
+     * preloading the full directorio client-side.
+     *
+     * Constraints (per persona-search-api spec):
+     *  - Requires `auth` middleware only — NO `can:` (any authenticated
+     *    gestor user may search).
+     *  - Query MUST be at least 4 chars; shorter queries return [].
+     *  - Max 20 results.
+     *  - LIKE on `nombres` OR `apellidos` (partial match).
+     */
+    public function search(Request $request)
+    {
+        $q = trim((string) $request->input('q', ''));
+
+        if (mb_strlen($q) < 4) {
+            return response()->json([]);
+        }
+
+        $results = Persona::query()
+            ->where(function ($query) use ($q) {
+                $query->where('nombres', 'like', "%{$q}%")
+                      ->orWhere('apellidos', 'like', "%{$q}%");
+            })
+            ->orderBy('nombres')
+            ->limit(20)
+            ->get(['id', 'nombres', 'apellidos']);
+
+        return response()->json($results);
+    }
 }

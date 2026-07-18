@@ -22,7 +22,9 @@ interface CohorteShow {
     nombre: string;
     fecha_inicio: string;
     activa: boolean;
+    seccion: string | null;
     level?: { id: number; name_es: string };
+    profesor?: { id: number; nombres: string; apellidos: string } | null;
     estudiantes: EstudianteRow[];
 }
 
@@ -79,7 +81,7 @@ export default function Show({ cohorte }: { cohorte: CohorteShow }) {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
                         <div className="flex items-center gap-2 mb-2 text-slate-500 text-xs font-medium uppercase">
                             <BookOpen className="h-3.5 w-3.5" />
@@ -87,6 +89,17 @@ export default function Show({ cohorte }: { cohorte: CohorteShow }) {
                         </div>
                         <p className="text-lg font-semibold text-gray-900">
                             {cohorte.level?.name_es ?? '—'}
+                        </p>
+                    </div>
+                    <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+                        <div className="flex items-center gap-2 mb-2 text-slate-500 text-xs font-medium uppercase">
+                            <Users className="h-3.5 w-3.5" />
+                            Profesor
+                        </div>
+                        <p className="text-lg font-semibold text-gray-900">
+                            {cohorte.profesor
+                                ? `${cohorte.profesor.nombres} ${cohorte.profesor.apellidos}`
+                                : <span className="text-base font-normal text-gray-400 italic">Sin asignar</span>}
                         </p>
                     </div>
                     <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
@@ -99,17 +112,24 @@ export default function Show({ cohorte }: { cohorte: CohorteShow }) {
                     <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
                         <div className="flex items-center gap-2 mb-2 text-slate-500 text-xs font-medium uppercase">
                             <Users className="h-3.5 w-3.5" />
-                            Estado
+                            Estado / Sección
                         </div>
-                        <span
-                            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
-                                cohorte.activa
-                                    ? 'bg-green-100 text-green-800'
-                                    : 'bg-slate-100 text-slate-600'
-                            }`}
-                        >
-                            {cohorte.activa ? 'Activa' : 'Inactiva'}
-                        </span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <span
+                                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                    cohorte.activa
+                                        ? 'bg-green-100 text-green-800'
+                                        : 'bg-slate-100 text-slate-600'
+                                }`}
+                            >
+                                {cohorte.activa ? 'Activa' : 'Inactiva'}
+                            </span>
+                            {cohorte.seccion && (
+                                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">
+                                    {cohorte.seccion}
+                                </span>
+                            )}
+                        </div>
                     </div>
                 </div>
 
