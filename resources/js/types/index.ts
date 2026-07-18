@@ -78,12 +78,45 @@ export interface AfiStudentModel {
     id: number;
     full_name: string;
     afi_level_id: number;
+    cohorte_id: number | null;
+    mentor_id: number | null;
     photo_path: string | null;
     joined_at: string;
     testimony_es: string | null;
     testimony_en: string | null;
     is_featured: boolean;
     level?: AfiLevelModel;
+    cohorte?: CohorteModel | null;
+    mentor?: PersonaLiteModel | null;
+}
+
+export interface CohorteModel {
+    id: number;
+    nombre: string;
+    afi_level_id: number;
+    fecha_inicio: string;
+    activa: boolean;
+    estudiantes_count?: number;
+    level?: AfiLevelModel;
+}
+
+export interface ProyectoModel {
+    id: number;
+    persona_id: number | null;
+    afi_student_id: number | null;
+    url_archivo: string | null;
+    calificacion: number | null;
+    estado: 'pendiente' | 'aprobado' | 'reprobado' | null;
+    retroalimentacion: string | null;
+    afi_student?: AfiStudentModel | null;
+    estudiante?: PersonaLiteModel | null;
+}
+
+export interface PersonaLiteModel {
+    id: number;
+    nombres: string;
+    apellidos: string;
+    nombre_completo?: string;
 }
 
 // ===== Events =====

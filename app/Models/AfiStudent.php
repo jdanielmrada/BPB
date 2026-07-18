@@ -13,8 +13,10 @@ class AfiStudent extends Model
     protected $table = 'afi_students';
 
     protected $fillable = [
-        'full_name',
+        'persona_id',
         'afi_level_id',
+        'cohorte_id',
+        'mentor_id',
         'photo_path',
         'joined_at',
         'testimony_es',
@@ -30,6 +32,26 @@ class AfiStudent extends Model
     public function level(): BelongsTo
     {
         return $this->belongsTo(AfiLevel::class, 'afi_level_id');
+    }
+
+    public function persona(): BelongsTo
+    {
+        return $this->belongsTo(Persona::class, 'persona_id');
+    }
+
+    public function cohorte(): BelongsTo
+    {
+        return $this->belongsTo(Cohorte::class, 'cohorte_id');
+    }
+
+    public function mentor(): BelongsTo
+    {
+        return $this->belongsTo(Persona::class, 'mentor_id');
+    }
+
+    public function proyectos(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Proyecto::class, 'afi_student_id');
     }
 
     public function testimony(string $locale): ?string
