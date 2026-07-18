@@ -47,7 +47,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'ver_personas', 'crear_personas', 'editar_personas',
             'ver_familias', 'crear_familias', 'editar_familias',
             'ver_ministerios',
-            'ver_afi',
+            'ver_afi', 'inscribir_estudiante', 'evaluar_proyecto',
             'ver_eventos',
             'ver_dashboard',
             'gestionar_cargos',

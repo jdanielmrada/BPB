@@ -43,7 +43,7 @@ class RolesAndPermissionsSeederTest extends TestCase
         }
     }
 
-    public function test_seeder_assigns_permissions_to_pastor_per_spec()
+    public function test_seeder_assigns_permissions_to_admin_per_spec()
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
@@ -52,7 +52,8 @@ class RolesAndPermissionsSeederTest extends TestCase
             'ver_personas', 'crear_personas', 'editar_personas',
             'ver_familias', 'crear_familias', 'editar_familias',
             'ver_ministerios',
-            'ver_afi', 'ver_eventos',
+            'ver_afi', 'inscribir_estudiante', 'evaluar_proyecto',
+            'ver_eventos',
             'ver_dashboard', 'gestionar_cargos',
         ];
 
@@ -70,7 +71,7 @@ class RolesAndPermissionsSeederTest extends TestCase
         $this->assertFalse($pastor->hasPermissionTo('eliminar_personas'));
     }
 
-    public function test_seeder_assigns_permissions_to_lider_per_spec()
+    public function test_seeder_assigns_permissions_to_profesor_per_spec()
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
@@ -127,7 +128,7 @@ class RolesAndPermissionsSeederTest extends TestCase
 
         $pastor = Role::findByName('admin');
         $this->assertSame(
-            11,
+            13,
             $pastor->permissions()->count(),
             'Re-running the seeder MUST NOT duplicate role-permission assignments.'
         );
