@@ -15,4 +15,11 @@ class Ministerio extends Model
     {
         return $this->belongsTo(Persona::class, 'lider_id');
     }
+
+    public function servidores()
+    {
+        return $this->belongsToMany(Persona::class, 'ministerio_persona')
+            ->withPivot('rol')
+            ->withTimestamps();
+    }
 }

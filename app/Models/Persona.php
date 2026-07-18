@@ -57,6 +57,18 @@ class Persona extends Model
             ->withTimestamps();
     }
 
+    public function ministeriosComoLider()
+    {
+        return $this->hasMany(Ministerio::class, 'lider_id');
+    }
+
+    public function ministeriosComoServidor()
+    {
+        return $this->belongsToMany(Ministerio::class, 'ministerio_persona')
+            ->withPivot('rol')
+            ->withTimestamps();
+    }
+
     public function historiales()
     {
         return $this->hasMany(Historial::class, 'persona_id');
