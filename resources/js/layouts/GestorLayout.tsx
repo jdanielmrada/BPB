@@ -15,6 +15,7 @@ import {
     GraduationCap,
     BookKey,
     Layers,
+    Church,
 } from 'lucide-react';
 
 interface AfiSubItem {
@@ -91,6 +92,7 @@ export default function GestorLayout({ children }: PropsWithChildren) {
         { name: 'Dashboard', href: route('gestor.dashboard'), active: route().current('gestor.dashboard'), icon: LayoutDashboard },
         { name: 'Personas', href: route('gestor.personas.index'), active: route().current('gestor.personas.*'), icon: Users },
         { name: 'Familias', href: route('gestor.familias.index'), active: route().current('gestor.familias.*'), icon: Users },
+        { name: 'Ministerios', href: route('gestor.ministerios.index'), active: route().current('gestor.ministerios.*'), icon: Church },
         { name: 'Roles y Permisos', href: route('gestor.roles.index'), active: route().current('gestor.roles.*'), icon: Shield },
         { name: 'Configuración', href: '#', active: false, icon: Settings },
     ];
