@@ -47,7 +47,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $admin->syncPermissions([
             'ver_personas', 'crear_personas', 'editar_personas',
             'ver_familias', 'crear_familias', 'editar_familias',
-            'ver_ministerios',
+            'ver_ministerios', 'crear_ministerios', 'editar_ministerios', 'eliminar_ministerios',
             'ver_afi', 'inscribir_estudiante', 'evaluar_proyecto',
             'gestionar_niveles', 'gestionar_modulos',
             'ver_eventos',

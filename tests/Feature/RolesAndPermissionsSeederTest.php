@@ -68,7 +68,7 @@ class RolesAndPermissionsSeederTest extends TestCase
         $expected = [
             'ver_personas', 'crear_personas', 'editar_personas',
             'ver_familias', 'crear_familias', 'editar_familias',
-            'ver_ministerios',
+            'ver_ministerios', 'crear_ministerios', 'editar_ministerios', 'eliminar_ministerios',
             'ver_afi', 'inscribir_estudiante', 'evaluar_proyecto',
             'gestionar_niveles', 'gestionar_modulos',
             'ver_eventos',
@@ -146,9 +146,9 @@ class RolesAndPermissionsSeederTest extends TestCase
 
         $pastor = Role::findByName('admin');
         $this->assertSame(
-            15,
+            18,
             $pastor->permissions()->count(),
-            'Re-running the seeder MUST NOT duplicate role-permission assignments (admin has 15 perms after AFI v2).'
+            'Re-running the seeder MUST NOT duplicate role-permission assignments (admin has 18 perms after ministerios module).'
         );
     }
 }

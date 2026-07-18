@@ -43,6 +43,7 @@ use App\Http\Controllers\Auth\PasswordForceChangeController;
 use App\Http\Controllers\Gestor\RoleController;
 use App\Http\Controllers\Gestor\NivelController;
 use App\Http\Controllers\Gestor\ModuloController;
+use App\Http\Controllers\Gestor\MinisterioController;
 
 Route::get('/gestor/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/gestor/login', [LoginController::class, 'login']);
@@ -97,6 +98,24 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->middleware('can:editar_familias')->name('familias.update');
         Route::delete('/familias/{familia}', [FamiliaController::class, 'destroy'])
             ->middleware('can:eliminar_familias')->name('familias.destroy');
+
+        // Ministerios — CRUD con líder (FK) y servidores (pivot). El controlador
+        // excluye explícitamente al líder del sync() del pivot para evitar duplicar
+        // la misma persona entre la FK directa y la tabla ministerio_persona.
+        Route::get('/ministerios', [MinisterioController::class, 'index'])
+            ->middleware('can:ver_ministerios')->name('ministerios.index');
+        Route::get('/ministerios/create', [MinisterioController::class, 'create'])
+            ->middleware('can:crear_ministerios')->name('ministerios.create');
+        Route::post('/ministerios', [MinisterioController::class, 'store'])
+            ->middleware('can:crear_ministerios')->name('ministerios.store');
+        Route::get('/ministerios/{ministerio}', [MinisterioController::class, 'show'])
+            ->middleware('can:ver_ministerios')->name('ministerios.show');
+        Route::get('/ministerios/{ministerio}/edit', [MinisterioController::class, 'edit'])
+            ->middleware('can:editar_ministerios')->name('ministerios.edit');
+        Route::put('/ministerios/{ministerio}', [MinisterioController::class, 'update'])
+            ->middleware('can:editar_ministerios')->name('ministerios.update');
+        Route::delete('/ministerios/{ministerio}', [MinisterioController::class, 'destroy'])
+            ->middleware('can:eliminar_ministerios')->name('ministerios.destroy');
 
         // Cargos eclesiásticos y cuentas de usuario.
         Route::put('/personas/{persona}/cargo', [UsuarioGestorController::class, 'updateCargo'])
