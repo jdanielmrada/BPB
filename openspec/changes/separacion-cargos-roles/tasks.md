@@ -1,0 +1,71 @@
+# Tasks: Separar Cargos Eclesiásticos de Roles del Sistema
+
+## Review Workload Forecast
+
+| Field | Value |
+|-------|-------|
+| Estimated changed lines | 340–420 |
+| 400-line budget risk | Medium |
+| Chained PRs recommended | Yes |
+| Suggested split | PR 1: Migration + Seeder rename → PR 2: Hierarchy + Cargo + Gate → PR 3: Frontend + Tests |
+| Delivery strategy | ask-always |
+
+Decision needed before apply: Yes
+Chained PRs recommended: Yes
+Chain strategy: pending
+400-line budget risk: Medium
+
+### Suggested Work Units
+
+| Unit | Goal | Likely PR | Focused test command | Runtime harness | Rollback boundary |
+|------|------|-----------|----------------------|-----------------|-------------------|
+| 1 | Migration + seeder rename (no behavior change) | PR 1 | `./vendor/bin/pest --filter=RolesAndPermissionsSeederTest` | `php artisan db:seed --class=RolesAndPermissionsSeeder` | Reverse migration + revert seeder strings |
+| 2 | Hierarchy enforcement + cargo optional + Gate::before | PR 2 | `./vendor/bin/pest --filter=EnforceRoleHierarchyTest` | `POST/PUT /gestor/personas/{id}/usuario` with role payloads | Revert controller + delete Action class |
+| 3 | Frontend badges + test strings + integration | PR 3 | `./vendor/bin/pest` | `npm run build` + visual badge inspection | CSS/JS revert |
+
+---
+
+## Phase 1: Foundation — Migration + Model
+
+- [x] 1.1 **RED**: Write `test_migration_is_idempotent` in a new MigrationTest — assert old role names exist, run migration, assert new names, re-run migration (no error)
+- [x] 1.2 **GREEN**: Create `database/migrations/YYYY_MM_DD_HHMMSS_rename_spatie_roles.php` — idempotent rename via `Role::where('name', $old)->exists()` guard before `update(['name' => $new])`; `down()` with reverse mapping
+- [x] 1.3 **GREEN**: Create `app/Models/CargosMentores.php` — Eloquent model (`protected $table = 'cargos_mentores'`)
+
+## Phase 2: Seeder Role Rename
+
+- [x] 2.1 **RED**: Update `RolesAndPermissionsSeederTest` — replace all `findByName('Super Admin'|'Pastor'|'Líder'|'Estudiante')` with new names; assertions should fail until seeder is updated
+- [x] 2.2 **GREEN**: Update `RolesAndPermissionsSeeder.php` — rename 4 `firstOrCreate(['name' => ...])` to `superadmin`, `admin`, `profesor`, `estudiante`; keep permission assignments; add comment: superadmin gets zero explicit perms (Gate::before bypass)
+- [x] 2.3 **GREEN**: Update `AdminUserSeeder.php` — remove `'cargo' => 'Super Admin'` from persona creation and fallback; `assignRole('superadmin')`
+
+## Phase 3: Role Hierarchy + Cargo Optional
+
+- [ ] 3.1 **RED**: Create `tests/Feature/EnforceRoleHierarchyTest.php` — 7 hierarchy scenarios from spec: admin→profesor (ok), admin→admin (422), admin→superadmin (422), superadmin→any (ok), profesor→estudiante (ok), profesor→profesor (422), multi-role highest rank (422)
+- [ ] 3.2 **RED**: Update `UsuarioGestorControllerTest` — add `test_update_cargo_with_null_value`, `test_update_cargo_with_dynamic_mentor_value`, `test_update_cargo_rejects_non_mentor_value`
+- [ ] 3.3 **GREEN**: Create `app/Actions/EnforceRoleHierarchy.php` — static `RANK_MAP`, `handle(User $authUser, array $requestedRoles): void`; bypass superadmin (rank 1); throw `HierarchyViolationException` (422) on violation
+- [ ] 3.4 **GREEN**: Update `UsuarioGestorController.php` — call `EnforceRoleHierarchy::handle` in `storeUser` and `updateUser` before `syncRoles`; update admin@bpb.com guard: `'Super Admin'` → `'superadmin'` (4 occurrences); update `updateCargo` validation: replace `in:Super Admin,Pastor,...` with `Rule::in(CargosMentores::pluck('cargo'))`
+
+## Phase 4: Auth Gate
+
+- [ ] 4.1 **RED**: Update `GateBeforeTest` — `'Super Admin'` → `'superadmin'`, `'Pastor'` → `'admin'`
+- [ ] 4.2 **GREEN**: Update `AppServiceProvider.php` — `hasRole('Super Admin')` → `hasRole('superadmin')`
+
+## Phase 5: Frontend Badges + Role References
+
+- [ ] 5.1 **GREEN**: Update `Personas/Index.tsx` — add `ROLE_COLORS` map (superadmin=amber, admin=purple, profesor=blue, estudiante=slate); render role badges for `persona.user.roles` in desktop table AND mobile expanded panel; replace cargo-based `getCargoBadge` with role badges
+- [ ] 5.2 **GREEN**: Pass `cargos` prop from `PersonaController::index` (`DB::table('cargos_mentores')->pluck('cargo')`); update cargo modal `<select>` in Index.tsx (lines 849–853) to use dynamic cargos instead of hardcoded `<option>` list
+- [ ] 5.3 **GREEN**: Update `Roles/Index.tsx` — `'Super Admin'` → `'superadmin'` (5 occurrences: delete guard, badge, access text, actions hide, inalterable label)
+
+## Phase 6: Remaining Test + Seeder Strings
+
+- [ ] 6.1 **GREEN**: Update `DemoDataSeeder.php` — `assignRole('Pastor')` → `assignRole('admin')` (×2); cargo fields stay (independent from roles)
+- [ ] 6.2 **GREEN**: Update `RouteAuthorizationTest.php` — all role strings: `'Pastor'`→`'admin'`, `'Líder'`→`'profesor'`, `'Estudiante'`→`'estudiante'`, `'Super Admin'`→`'superadmin'`
+- [ ] 6.3 **GREEN**: Update `InertiaPermissionsTest.php` — `assignRole('Pastor')` → `assignRole('admin')`
+- [ ] 6.4 **GREEN**: Update `UsuarioGestorControllerTest.php` — all role string references; cargo values in test assertions stay (cargo ≠ role)
+
+## Phase 7: Integration & Verification
+
+- [ ] 7.1 **VERIFY**: `./vendor/bin/pest` — full suite green
+- [ ] 7.2 **VERIFY**: `php artisan db:seed --class=RolesAndPermissionsSeeder; php artisan db:seed --class=AdminUserSeeder` — no errors, admin@bpb.com has `superadmin`
+- [ ] 7.3 **VERIFY**: `npm run build` — no TypeScript errors
+- [ ] 7.4 **VERIFY**: Manual route audit — all `gestor.*` routes with renamed roles via Gate::before
+- [ ] 7.5 **VERIFY**: Code inspection — role badges render in desktop + mobile Personas views with correct colors

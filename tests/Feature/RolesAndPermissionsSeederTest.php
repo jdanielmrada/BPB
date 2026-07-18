@@ -47,7 +47,7 @@ class RolesAndPermissionsSeederTest extends TestCase
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        $pastor = Role::findByName('Pastor');
+        $pastor = Role::findByName('admin');
         $expected = [
             'ver_personas', 'crear_personas', 'editar_personas',
             'ver_familias', 'crear_familias', 'editar_familias',
@@ -59,11 +59,11 @@ class RolesAndPermissionsSeederTest extends TestCase
         foreach ($expected as $perm) {
             $this->assertTrue(
                 $pastor->hasPermissionTo($perm),
-                "Pastor MUST have permission '{$perm}'."
+                "admin MUST have permission '{$perm}'."
             );
         }
 
-        // Pastor must NOT have permissions outside the spec.
+        // admin must NOT have permissions outside the spec.
         $this->assertFalse($pastor->hasPermissionTo('gestionar_roles'));
         $this->assertFalse($pastor->hasPermissionTo('gestionar_usuarios'));
         $this->assertFalse($pastor->hasPermissionTo('alternar_acceso'));
@@ -74,7 +74,7 @@ class RolesAndPermissionsSeederTest extends TestCase
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        $lider = Role::findByName('Líder');
+        $lider = Role::findByName('profesor');
         $expected = [
             'ver_personas', 'ver_familias', 'ver_afi', 'ver_eventos', 'ver_dashboard',
         ];
@@ -82,7 +82,7 @@ class RolesAndPermissionsSeederTest extends TestCase
         foreach ($expected as $perm) {
             $this->assertTrue(
                 $lider->hasPermissionTo($perm),
-                "Líder MUST have permission '{$perm}'."
+                "profesor MUST have permission '{$perm}'."
             );
         }
     }
@@ -91,7 +91,7 @@ class RolesAndPermissionsSeederTest extends TestCase
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        $estudiante = Role::findByName('Estudiante');
+        $estudiante = Role::findByName('estudiante');
         $this->assertTrue($estudiante->hasPermissionTo('ver_afi'));
         $this->assertTrue($estudiante->hasPermissionTo('ver_eventos'));
         $this->assertFalse($estudiante->hasPermissionTo('ver_dashboard'));
@@ -101,16 +101,16 @@ class RolesAndPermissionsSeederTest extends TestCase
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        $superAdmin = Role::findByName('Super Admin');
+        $superAdmin = Role::findByName('superadmin');
         $this->assertNotNull($superAdmin);
 
-        // Design decision: Super Admin gets NO explicit permission assignments;
+        // Design decision: superadmin gets NO explicit permission assignments;
         // Gate::before handles bypass at runtime. This keeps the seeder the
         // single source of truth and avoids the illusion that the role relies on them.
         $this->assertSame(
             0,
             $superAdmin->permissions()->count(),
-            'Super Admin MUST NOT have explicit permission assignments (Gate::before handles bypass).'
+            'superadmin MUST NOT have explicit permission assignments (Gate::before handles bypass).'
         );
     }
 
@@ -125,7 +125,7 @@ class RolesAndPermissionsSeederTest extends TestCase
             'Re-running the seeder MUST be idempotent (no duplicate permissions).'
         );
 
-        $pastor = Role::findByName('Pastor');
+        $pastor = Role::findByName('admin');
         $this->assertSame(
             11,
             $pastor->permissions()->count(),

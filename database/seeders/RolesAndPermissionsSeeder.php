@@ -35,13 +35,15 @@ class RolesAndPermissionsSeeder extends Seeder
             Permission::firstOrCreate(['name' => $permission]);
         }
 
-        // Create roles. Super Admin is created WITHOUT explicit permission assignments —
+        // Create roles. superadmin is created WITHOUT explicit permission assignments —
         // Gate::before in AppServiceProvider handles universal bypass, so attaching
         // permissions here would be misleading dead config.
-        Role::firstOrCreate(['name' => 'Super Admin']);
+        // Role names are now lowercase canonical identifiers decoupled from ecclesiastical
+        // cargos (Pastor/Líder/etc.), which now live in the cargos_mentores table.
+        Role::firstOrCreate(['name' => 'superadmin']);
 
-        $pastor = Role::firstOrCreate(['name' => 'Pastor']);
-        $pastor->syncPermissions([
+        $admin = Role::firstOrCreate(['name' => 'admin']);
+        $admin->syncPermissions([
             'ver_personas', 'crear_personas', 'editar_personas',
             'ver_familias', 'crear_familias', 'editar_familias',
             'ver_ministerios',
@@ -51,8 +53,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'gestionar_cargos',
         ]);
 
-        $lider = Role::firstOrCreate(['name' => 'Líder']);
-        $lider->syncPermissions([
+        $profesor = Role::firstOrCreate(['name' => 'profesor']);
+        $profesor->syncPermissions([
             'ver_personas',
             'ver_familias',
             'ver_afi',
@@ -60,7 +62,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'ver_dashboard',
         ]);
 
-        $estudiante = Role::firstOrCreate(['name' => 'Estudiante']);
+        $estudiante = Role::firstOrCreate(['name' => 'estudiante']);
         $estudiante->syncPermissions([
             'ver_afi',
             'ver_eventos',
