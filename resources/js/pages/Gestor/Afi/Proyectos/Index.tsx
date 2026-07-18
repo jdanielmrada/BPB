@@ -17,16 +17,25 @@ interface ProyectoRow {
     id: number;
     calificacion: number | null;
     estado: 'pendiente' | 'aprobado' | 'reprobado' | null;
+    modulo_id: number | null;
     afi_student: {
         id: number;
         persona: { id: number; nombres: string; apellidos: string };
         cohorte: { id: number; nombre: string } | null;
     } | null;
+    modulo?: { id: number; nombre: string; level?: { name_es: string } } | null;
 }
 
 interface CohorteLite {
     id: number;
     nombre: string;
+}
+
+interface ModuloOption {
+    id: number;
+    nombre: string;
+    afi_level_id: number;
+    level?: { id: number; name_es: string };
 }
 
 interface PaginationProps {
@@ -52,11 +61,13 @@ const ESTADO_LABELS: Record<string, string> = {
 export default function Index({
     proyectos,
     cohortes,
+    modulos,
     filters,
 }: {
     proyectos: PaginationProps;
     cohortes: CohorteLite[];
-    filters: { search?: string; cohorte_id?: string; estado?: string };
+    modulos: ModuloOption[];
+    filters: { search?: string; cohorte_id?: string; estado?: string; modulo_id?: string };
 }) {
     const { auth } = usePage().props as any;
     const permissions: string[] = auth?.user?.permissions ?? [];
@@ -66,6 +77,7 @@ export default function Index({
 
     const [cohorteId, setCohorteId] = useState(filters.cohorte_id || '');
     const [estado, setEstado] = useState(filters.estado || '');
+    const [moduloId, setModuloId] = useState(filters.modulo_id || '');
 
     const applyFilters = (e?: React.FormEvent) => {
         if (e) e.preventDefault();
@@ -74,6 +86,7 @@ export default function Index({
             {
                 cohorte_id: cohorteId || undefined,
                 estado: estado || undefined,
+                modulo_id: moduloId || undefined,
             },
             { preserveState: true }
         );
@@ -103,6 +116,19 @@ export default function Index({
 
                 <div className="flex items-center gap-3 w-full md:w-auto">
                     <form onSubmit={applyFilters} className="flex gap-2 flex-1 md:w-auto">
+                        <select
+                            value={moduloId}
+                            onChange={(e) => setModuloId(e.target.value)}
+                            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+                            aria-label="Filtrar por módulo"
+                        >
+                            <option value="">Todos los módulos</option>
+                            {modulos.map((m) => (
+                                <option key={m.id} value={m.id}>
+                                    {m.nombre}
+                                </option>
+                            ))}
+                        </select>
                         <select
                             value={cohorteId}
                             onChange={(e) => setCohorteId(e.target.value)}
@@ -149,6 +175,7 @@ export default function Index({
                             <tr>
                                 <th className="px-6 py-4 font-medium">Estudiante</th>
                                 <th className="px-6 py-4 font-medium">Cohorte</th>
+                                <th className="px-6 py-4 font-medium">Módulo</th>
                                 <th className="px-6 py-4 font-medium text-center">Calificación</th>
                                 <th className="px-6 py-4 font-medium text-center">Estado</th>
                                 <th className="px-6 py-4 font-medium text-right">Acciones</th>
@@ -164,6 +191,11 @@ export default function Index({
                                     </td>
                                     <td className="px-6 py-4">
                                         {p.afi_student?.cohorte?.nombre ?? '—'}
+                                    </td>
+                                    <td className="px-6 py-4">
+                                        {p.modulo
+                                            ? <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">{p.modulo.nombre}</span>
+                                            : <span className="text-gray-400">—</span>}
                                     </td>
                                     <td className="px-6 py-4 text-center">
                                         {p.calificacion !== null ? p.calificacion : '—'}

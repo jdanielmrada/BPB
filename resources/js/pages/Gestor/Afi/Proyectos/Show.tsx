@@ -24,6 +24,11 @@ interface ProyectoShow {
         cohorte: { id: number; nombre: string } | null;
         mentor: { id: number; nombres: string; apellidos: string } | null;
     } | null;
+    modulo?: {
+        id: number;
+        nombre: string;
+        level?: { id: number; name_es: string };
+    } | null;
 }
 
 const ESTADO_COLORS: Record<string, string> = {
@@ -114,7 +119,7 @@ export default function Show({ proyecto }: { proyecto: ProyectoShow }) {
                         <User className="h-4 w-4 text-blue-500" />
                         Información del estudiante
                     </h2>
-                    <dl className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <dl className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                         <div>
                             <dt className="text-slate-500 text-xs uppercase mb-1">Persona</dt>
                             <dd className="font-medium text-gray-900">{studentName}</dd>
@@ -123,6 +128,17 @@ export default function Show({ proyecto }: { proyecto: ProyectoShow }) {
                             <dt className="text-slate-500 text-xs uppercase mb-1">Cohorte</dt>
                             <dd className="font-medium text-gray-900">
                                 {proyecto.afi_student?.cohorte?.nombre ?? '—'}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-slate-500 text-xs uppercase mb-1">Módulo</dt>
+                            <dd className="font-medium text-gray-900">
+                                {proyecto.modulo
+                                    ? <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">
+                                        {proyecto.modulo.nombre}
+                                        {proyecto.modulo.level ? ` (${proyecto.modulo.level.name_es})` : ''}
+                                      </span>
+                                    : '—'}
                             </dd>
                         </div>
                         <div>

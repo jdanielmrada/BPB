@@ -76,6 +76,14 @@ class ProyectoEvaluationTest extends TestCase
         ]);
     }
 
+    private function makeModulo(AfiLevel $level): \App\Models\Modulo
+    {
+        return \App\Models\Modulo::create([
+            'nombre' => 'Modulo-' . uniqid(),
+            'afi_level_id' => $level->id,
+        ]);
+    }
+
     // =========================================================
     //  Index
     // =========================================================
@@ -167,10 +175,12 @@ class ProyectoEvaluationTest extends TestCase
         $cohorte = $this->makeCohorte($level);
         $persona = $this->makePersona();
         $student = $this->makeStudent($level, $cohorte, $persona);
+        $modulo = $this->makeModulo($level);
 
         $response = $this->actingAs($this->adminUser())
             ->post('/gestor/proyectos', [
                 'afi_student_id' => $student->id,
+                'modulo_id' => $modulo->id,
                 'calificacion' => 75,
                 'estado' => 'pendiente',
                 'retroalimentacion' => 'Excelente trabajo',
@@ -179,6 +189,7 @@ class ProyectoEvaluationTest extends TestCase
         $response->assertRedirect(route('gestor.proyectos.index'));
         $this->assertDatabaseHas('proyectos', [
             'afi_student_id' => $student->id,
+            'modulo_id' => $modulo->id,
             'calificacion' => 75,
             'estado' => 'pendiente',
         ]);
@@ -190,11 +201,13 @@ class ProyectoEvaluationTest extends TestCase
         $cohorte = $this->makeCohorte($level);
         $persona = $this->makePersona();
         $student = $this->makeStudent($level, $cohorte, $persona);
+        $modulo = $this->makeModulo($level);
 
         $response = $this->actingAs($this->adminUser())
             ->from(route('gestor.proyectos.create'))
             ->post('/gestor/proyectos', [
                 'afi_student_id' => $student->id,
+                'modulo_id' => $modulo->id,
                 'calificacion' => 150,
                 'estado' => 'pendiente',
                 'retroalimentacion' => 'algo',
@@ -209,11 +222,13 @@ class ProyectoEvaluationTest extends TestCase
         $cohorte = $this->makeCohorte($level);
         $persona = $this->makePersona();
         $student = $this->makeStudent($level, $cohorte, $persona);
+        $modulo = $this->makeModulo($level);
 
         $response = $this->actingAs($this->adminUser())
             ->from(route('gestor.proyectos.create'))
             ->post('/gestor/proyectos', [
                 'afi_student_id' => $student->id,
+                'modulo_id' => $modulo->id,
                 'calificacion' => 50,
                 'estado' => 'invalid',
                 'retroalimentacion' => 'algo',
@@ -228,11 +243,13 @@ class ProyectoEvaluationTest extends TestCase
         $cohorte = $this->makeCohorte($level);
         $persona = $this->makePersona();
         $student = $this->makeStudent($level, $cohorte, $persona);
+        $modulo = $this->makeModulo($level);
 
         $response = $this->actingAs($this->adminUser())
             ->from(route('gestor.proyectos.create'))
             ->post('/gestor/proyectos', [
                 'afi_student_id' => $student->id,
+                'modulo_id' => $modulo->id,
                 'calificacion' => 50,
                 'estado' => 'pendiente',
             ]);
@@ -354,6 +371,113 @@ class ProyectoEvaluationTest extends TestCase
                 ->where('proyecto.calificacion', 88)
                 ->where('proyecto.estado', 'aprobado')
                 ->where('proyecto.afi_student.persona.nombres', 'Student')
+                ->etc()
+        );
+    }
+
+    // =========================================================
+    //  Module chain (AFI v2) — modulo_id required
+    // =========================================================
+
+    public function test_store_requires_modulo_id(): void
+    {
+        $level = $this->makeLevel();
+        $cohorte = $this->makeCohorte($level);
+        $persona = $this->makePersona();
+        $student = $this->makeStudent($level, $cohorte, $persona);
+
+        $response = $this->actingAs($this->adminUser())
+            ->from(route('gestor.proyectos.create'))
+            ->post('/gestor/proyectos', [
+                'afi_student_id' => $student->id,
+                'calificacion' => 75,
+                'estado' => 'pendiente',
+                'retroalimentacion' => 'algo',
+            ]);
+
+        $response->assertSessionHasErrors('modulo_id');
+    }
+
+    public function test_store_persists_modulo_id(): void
+    {
+        $level = $this->makeLevel();
+        $cohorte = $this->makeCohorte($level);
+        $persona = $this->makePersona();
+        $student = $this->makeStudent($level, $cohorte, $persona);
+        $modulo = \App\Models\Modulo::create([
+            'nombre' => 'Sanidad Interior',
+            'afi_level_id' => $level->id,
+        ]);
+
+        $this->actingAs($this->adminUser())
+            ->post('/gestor/proyectos', [
+                'afi_student_id' => $student->id,
+                'modulo_id' => $modulo->id,
+                'calificacion' => 90,
+                'estado' => 'pendiente',
+                'retroalimentacion' => 'algo',
+            ])
+            ->assertRedirect(route('gestor.proyectos.index'));
+
+        $this->assertDatabaseHas('proyectos', [
+            'afi_student_id' => $student->id,
+            'modulo_id' => $modulo->id,
+        ]);
+    }
+
+    public function test_index_filters_by_modulo_id(): void
+    {
+        $level = $this->makeLevel();
+        $cohorte = $this->makeCohorte($level);
+        $p1 = $this->makePersona(['email' => 'p1@x.com']);
+        $p2 = $this->makePersona(['email' => 'p2@x.com']);
+        $s1 = $this->makeStudent($level, $cohorte, $p1);
+        $s2 = $this->makeStudent($level, $cohorte, $p2);
+        $mod1 = \App\Models\Modulo::create(['nombre' => 'M1', 'afi_level_id' => $level->id]);
+        $mod2 = \App\Models\Modulo::create(['nombre' => 'M2', 'afi_level_id' => $level->id]);
+        Proyecto::create(['afi_student_id' => $s1->id, 'modulo_id' => $mod1->id, 'estado' => 'pendiente', 'retroalimentacion' => 'r1']);
+        Proyecto::create(['afi_student_id' => $s2->id, 'modulo_id' => $mod2->id, 'estado' => 'pendiente', 'retroalimentacion' => 'r2']);
+
+        $response = $this->actingAs($this->adminUser())
+            ->get("/gestor/proyectos?modulo_id={$mod1->id}");
+
+        $response->assertInertia(
+            fn ($page) => $page->has('proyectos.data', 1)
+                ->where('proyectos.data.0.modulo_id', $mod1->id)
+                ->etc()
+        );
+    }
+
+    public function test_create_filters_cohortes_by_module_level(): void
+    {
+        $levelA = $this->makeLevel();
+        $levelB = AfiLevel::create([
+            'slug' => 'form-' . uniqid(),
+            'order' => 2,
+            'color_token' => 'yellow',
+            'icon_name' => 'Flame',
+            'name_es' => 'Fórmate',
+            'name_en' => 'Form',
+            'tagline_es' => 't',
+            'tagline_en' => 't',
+            'description_es' => 'd',
+            'description_en' => 'd',
+            'duration_weeks' => 8,
+        ]);
+        $cA = $this->makeCohorte($levelA, 'Cohorte A');
+        $cB = $this->makeCohorte($levelB, 'Cohorte B');
+        $moduloA = \App\Models\Modulo::create(['nombre' => 'Mod A', 'afi_level_id' => $levelA->id]);
+
+        $response = $this->actingAs($this->adminUser())
+            ->get(route('gestor.proyectos.create', ['modulo_id' => $moduloA->id]));
+
+        $response->assertOk();
+        $response->assertInertia(
+            fn ($page) => $page
+                ->component('Gestor/Afi/Proyectos/Create')
+                ->where('modulo_id', $moduloA->id)
+                ->has('cohortes', 1)
+                ->where('cohortes.0.id', $cA->id)
                 ->etc()
         );
     }
