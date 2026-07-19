@@ -124,11 +124,12 @@ class RolesAndPermissionsSeederTest extends TestCase
         $this->assertFalse($pastor->hasPermissionTo('eliminar_personas'));
     }
 
-    public function test_admin_has_crear_editar_eliminar_eventos()
+    public function test_admin_has_all_evento_permissions()
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
         $admin = Role::findByName('admin');
+        $this->assertTrue($admin->hasPermissionTo('ver_eventos'));
         $this->assertTrue($admin->hasPermissionTo('crear_eventos'));
         $this->assertTrue($admin->hasPermissionTo('editar_eventos'));
         $this->assertTrue($admin->hasPermissionTo('eliminar_eventos'));
