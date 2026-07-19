@@ -84,11 +84,11 @@ Chain strategy: stacked-to-main
   **Files**: `resources/js/pages/Gestor/Eventos/Index.tsx` (new)  
   **Acceptance**: Renders paginated table; search/filter/category/status work; cancelled rows show "Cancelado" state; restore button appears only on cancelled rows; permission gates on create/edit/delete buttons.
 
-- [ ] **T012** — Create `Gestor/Eventos/Create.tsx`: form with all event fields (bilingual name/excerpt/description/agenda/speakers, slug, category select, date inputs, location, is_featured toggle), image upload with preview, MinisterioSelector multi-select. Follow `Gestor/Ministerios/Create.tsx` pattern.  
+- [x] **T012** — Create `Gestor/Eventos/Create.tsx`: form with all event fields (bilingual name/excerpt/description/agenda/speakers, slug, category select, date inputs, location, is_featured toggle), image upload with preview, MinisterioSelector multi-select. Follow `Gestor/Ministerios/Create.tsx` pattern.  
   **Files**: `resources/js/pages/Gestor/Eventos/Create.tsx` (new)  
   **Acceptance**: Form submits to `gestor.eventos.store`; image preview works before upload; ministerios multi-select allows search and selection; validation errors displayed inline.
 
-- [ ] **T013** — Create `Gestor/Eventos/Edit.tsx`: same form as Create but pre-populated from event prop; current image displayed with option to replace; ministerios pre-selected in selector. Follow `Gestor/Ministerios/Edit.tsx` pattern.  
+- [x] **T013** — Create `Gestor/Eventos/Edit.tsx`: same form as Create but pre-populated from event prop; current image displayed with option to replace; ministerios pre-selected in selector. Follow `Gestor/Ministerios/Edit.tsx` pattern.  
   **Files**: `resources/js/pages/Gestor/Eventos/Edit.tsx` (new)  
   **Acceptance**: All fields show current values; changing image shows new preview; ministerios sync on submit; PUT to `gestor.eventos.update`.
 
@@ -96,7 +96,7 @@ Chain strategy: stacked-to-main
   **Files**: `resources/js/pages/Gestor/Eventos/Show.tsx` (new)  
   **Acceptance**: All fields rendered; ministerios listed by name; Edit visible when `can:editar_eventos`, Delete when `can:eliminar_eventos`.
 
-- [ ] **T015** — Create `MinisterioSelector` component: searchable multi-select using text input filter on ministerio names, checkbox list, selected chips display. Serve all ministerios from controller (reuse pattern from ServidorSelector).  
+- [x] **T015** — Create `MinisterioSelector` component: searchable multi-select using text input filter on ministerio names, checkbox list, selected chips display. Serve all ministerios from controller (reuse pattern from ServidorSelector).  
   **Files**: `resources/js/pages/Gestor/Eventos/Partials/MinisterioSelector.tsx` (new)  
   **Acceptance**: Typing filters the list; selecting/deselecting updates chip display; emits array of selected IDs; re-used in both Create.tsx and Edit.tsx.
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import GestorLayout from '@/layouts/GestorLayout';
 import { Button } from '@/components/ui/button';
@@ -8,14 +8,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Save, Loader2, Calendar, Image as ImageIcon, Star, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-interface Ministerio {
-    id: number;
-    nombre: string;
-}
+import MinisterioSelector, { type MinisterioLite } from './Partials/MinisterioSelector';
 
 interface CreateProps {
-    ministerios: Ministerio[];
+    ministerios: MinisterioLite[];
     categories: string[];
 }
 
@@ -82,7 +78,7 @@ export default function Create({ ministerios, categories }: CreateProps) {
         speakers_es: string;
         speakers_en: string;
         is_featured: boolean;
-        ministerios: number[];
+        ministerios: MinisterioLite[];
     }>({
         name_es: '',
         name_en: '',
@@ -104,11 +100,6 @@ export default function Create({ ministerios, categories }: CreateProps) {
         ministerios: [],
     });
 
-    const sortedMinisterios = useMemo(
-        () => [...ministerios].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
-        [ministerios],
-    );
-
     const handleNameEsBlur = () => {
         if (data.slug.trim() === '' && data.name_es.trim() !== '') {
             setData('slug', slugify(data.name_es));
@@ -122,27 +113,19 @@ export default function Create({ ministerios, categories }: CreateProps) {
         setImagePreview(file ? URL.createObjectURL(file) : null);
     };
 
-    const toggleMinisterio = (id: number, checked: boolean) => {
-        if (checked) {
-            setData('ministerios', [...data.ministerios, id]);
-        } else {
-            setData(
-                'ministerios',
-                data.ministerios.filter((mid) => mid !== id),
-            );
-        }
-    };
-
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
         // Inertia converts the data object to FormData automatically when a File
         // is present, but we still need to re-shape the datetime-local strings
-        // into proper ISO datetimes for the backend validation.
+        // into proper ISO datetimes for the backend validation. Ministerio
+        // objects are flattened to their IDs because the pivot table only
+        // stores foreign keys.
         transform((d) => ({
             ...d,
             starts_at: d.starts_at ? fromLocalDateTimeInput(d.starts_at) : d.starts_at,
             ends_at: d.ends_at ? fromLocalDateTimeInput(d.ends_at) : '',
             is_featured: d.is_featured ? 1 : 0,
+            ministerios: d.ministerios.map((m) => m.id),
         }));
         post(route('gestor.eventos.store'));
     };
@@ -476,39 +459,16 @@ export default function Create({ ministerios, categories }: CreateProps) {
                                     Ministerios participantes
                                 </h2>
                                 <p className="text-sm text-gray-500">
-                                    Marca los ministerios que colaboran en este evento. (Selector avanzado se añadirá en WU3c.)
+                                    Busca y agrega los ministerios que colaboran en este evento.
                                 </p>
                             </header>
 
-                            {sortedMinisterios.length === 0 ? (
-                                <p className="text-sm text-gray-400 italic">No hay ministerios registrados.</p>
-                            ) : (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                                    {sortedMinisterios.map((m) => {
-                                        const checked = data.ministerios.includes(m.id);
-                                        return (
-                                            <label
-                                                key={m.id}
-                                                htmlFor={`min-${m.id}`}
-                                                className={cn(
-                                                    'flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors',
-                                                    checked
-                                                        ? 'border-blue-300 bg-blue-50'
-                                                        : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50',
-                                                )}
-                                            >
-                                                <Checkbox
-                                                    id={`min-${m.id}`}
-                                                    checked={checked}
-                                                    onCheckedChange={(c) => toggleMinisterio(m.id, c === true)}
-                                                />
-                                                <span className="text-sm font-medium text-gray-800">{m.nombre}</span>
-                                            </label>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                            {errors.ministerios && <p className="text-red-500 text-sm">{errors.ministerios}</p>}
+                            <MinisterioSelector
+                                availableMinisterios={ministerios}
+                                selectedMinisterios={data.ministerios}
+                                onChange={(next) => setData('ministerios', next)}
+                                errors={errors}
+                            />
                         </section>
 
                         {/* Sección: Opciones */}

@@ -8,11 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Save, Loader2, Calendar, Image as ImageIcon, Star, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-interface Ministerio {
-    id: number;
-    nombre: string;
-}
+import MinisterioSelector, { type MinisterioLite } from './Partials/MinisterioSelector';
 
 interface EventoFull {
     id: number;
@@ -33,12 +29,12 @@ interface EventoFull {
     speakers_es: string | null;
     speakers_en: string | null;
     is_featured: boolean;
-    ministerios: { id: number }[];
+    ministerios: MinisterioLite[];
 }
 
 interface EditProps {
     evento: EventoFull;
-    ministerios: Ministerio[];
+    ministerios: MinisterioLite[];
     categories: string[];
 }
 
@@ -85,8 +81,8 @@ function fromLocalDateTimeInput(value: string): string {
 }
 
 export default function Edit({ evento, ministerios, categories }: EditProps) {
-    const initialMinisterioIds = useMemo(
-        () => (evento.ministerios || []).map((m) => m.id),
+    const initialMinisterios = useMemo(
+        () => (evento.ministerios || []).map((m) => ({ id: m.id, nombre: m.nombre })),
         [evento.ministerios],
     );
 
@@ -111,7 +107,7 @@ export default function Edit({ evento, ministerios, categories }: EditProps) {
         speakers_es: string;
         speakers_en: string;
         is_featured: boolean;
-        ministerios: number[];
+        ministerios: MinisterioLite[];
     }>({
         _method: 'PUT',
         name_es: evento.name_es ?? '',
@@ -131,13 +127,8 @@ export default function Edit({ evento, ministerios, categories }: EditProps) {
         speakers_es: evento.speakers_es ?? '',
         speakers_en: evento.speakers_en ?? '',
         is_featured: Boolean(evento.is_featured),
-        ministerios: initialMinisterioIds,
+        ministerios: initialMinisterios,
     });
-
-    const sortedMinisterios = useMemo(
-        () => [...ministerios].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
-        [ministerios],
-    );
 
     const handleNameEsBlur = () => {
         // Only auto-generate the slug on Edit if it still matches the original
@@ -157,24 +148,16 @@ export default function Edit({ evento, ministerios, categories }: EditProps) {
         setImagePreview(file ? URL.createObjectURL(file) : null);
     };
 
-    const toggleMinisterio = (id: number, checked: boolean) => {
-        if (checked) {
-            setData('ministerios', [...data.ministerios, id]);
-        } else {
-            setData(
-                'ministerios',
-                data.ministerios.filter((mid) => mid !== id),
-            );
-        }
-    };
-
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
+        // Ministerio objects are flattened to their IDs because the pivot
+        // table only stores foreign keys.
         transform((d) => ({
             ...d,
             starts_at: d.starts_at ? fromLocalDateTimeInput(d.starts_at) : d.starts_at,
             ends_at: d.ends_at ? fromLocalDateTimeInput(d.ends_at) : '',
             is_featured: d.is_featured ? 1 : 0,
+            ministerios: d.ministerios.map((m) => m.id),
         }));
         put(route('gestor.eventos.update', evento.id));
     };
@@ -520,39 +503,16 @@ export default function Edit({ evento, ministerios, categories }: EditProps) {
                                     Ministerios participantes
                                 </h2>
                                 <p className="text-sm text-gray-500">
-                                    Marca los ministerios que colaboran en este evento. (Selector avanzado se añadirá en WU3c.)
+                                    Busca y agrega los ministerios que colaboran en este evento.
                                 </p>
                             </header>
 
-                            {sortedMinisterios.length === 0 ? (
-                                <p className="text-sm text-gray-400 italic">No hay ministerios registrados.</p>
-                            ) : (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                                    {sortedMinisterios.map((m) => {
-                                        const checked = data.ministerios.includes(m.id);
-                                        return (
-                                            <label
-                                                key={m.id}
-                                                htmlFor={`min-${m.id}`}
-                                                className={cn(
-                                                    'flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors',
-                                                    checked
-                                                        ? 'border-blue-300 bg-blue-50'
-                                                        : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50',
-                                                )}
-                                            >
-                                                <Checkbox
-                                                    id={`min-${m.id}`}
-                                                    checked={checked}
-                                                    onCheckedChange={(c) => toggleMinisterio(m.id, c === true)}
-                                                />
-                                                <span className="text-sm font-medium text-gray-800">{m.nombre}</span>
-                                            </label>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                            {errors.ministerios && <p className="text-red-500 text-sm">{errors.ministerios}</p>}
+                            <MinisterioSelector
+                                availableMinisterios={ministerios}
+                                selectedMinisterios={data.ministerios}
+                                onChange={(next) => setData('ministerios', next)}
+                                errors={errors}
+                            />
                         </section>
 
                         {/* Sección: Opciones */}
