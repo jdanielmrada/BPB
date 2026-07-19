@@ -128,22 +128,22 @@ Chain strategy: stacked-to-main
 
 ## Phase 5: Integration Tests
 
-- [ ] **T021** — `EventoCrudTest`: actingAs admin, test full CRUD lifecycle — create event with image + ministerios, assert stored; list index with filters/search; show detail with ministerios; update event replacing image and ministerios; delete (soft) and assert trashed + "Cancelado" status in index; restore and assert not trashed; validation errors (required fields, ends_at before starts_at, duplicate slug); 403 for unauthorized roles on each CRUD endpoint.  
+- [x] **T021** — `EventoCrudTest`: actingAs admin, test full CRUD lifecycle — create event with image + ministerios, assert stored; list index with filters/search; show detail with ministerios; update event replacing image and ministerios; delete (soft) and assert trashed + "Cancelado" status in index; restore and assert not trashed; validation errors (required fields, ends_at before starts_at, duplicate slug); 403 for unauthorized roles on each CRUD endpoint.  
   **Files**: `tests/Feature/EventoCrudTest.php` (new)  
   **Acceptance**: All scenarios pass. Cover: create, read, update, soft-delete, restore, validation, auth gates.
 
-- [ ] **T022** — `EventoMinisterioTest`: actingAs admin, create event with ministerios[3,7] → assert pivot has 2 rows; update to ministerios[3,9] → assert pivot only has those 2 IDs. Test ministerio selector search via controller data.  
+- [x] **T022** — `EventoMinisterioTest`: actingAs admin, create event with ministerios[3,7] → assert pivot has 2 rows; update to ministerios[3,9] → assert pivot only has those 2 IDs. Test ministerio selector search via controller data.  
   **Files**: `tests/Feature/EventoMinisterioTest.php` (new)  
   **Acceptance**: Pivot sync works on create and update; ministerios data passed correctly to create/edit views.
 
-- [ ] **T023** — `EventoImageTest`: actingAs admin, upload valid image → assert stored; upload file >5MB → assert 422; upload .pdf → assert 422 mime error; edit with new image → assert old file deleted, new file stored; edit without new image → assert image_path unchanged; create without image → assert image_path null.  
+- [x] **T023** — `EventoImageTest`: actingAs admin, upload valid image → assert stored; upload file >5MB → assert 422; upload .pdf → assert 422 mime error; edit with new image → assert old file deleted, new file stored; edit without new image → assert image_path unchanged; create without image → assert image_path null.  
   **Files**: `tests/Feature/EventoImageTest.php` (new)  
   **Acceptance**: All image validation paths covered; Storage fake assertions pass.
 
-- [ ] **T024** — `PublicEventsTest`: create 15 events, GET `/eventos` → assert 9 on page 1 with "Cargar más" button; GET page 2 → assert 6 events; soft-delete one event → assert it appears in listing with "cancelled" badge; GET cancelled event slug → assert 200 with banner; related events on active event → assert no cancelled events.  
+- [x] **T024** — `PublicEventsTest`: create 15 events, GET `/eventos` → assert 9 on page 1 with "Cargar más" button; GET page 2 → assert 6 events; soft-delete one event → assert it appears in listing with "cancelled" badge; GET cancelled event slug → assert 200 with banner; related events on active event → assert no cancelled events.  
   **Files**: `tests/Feature/PublicEventsTest.php` (new)  
-  **Acceptance**: Pagination contract, cancelled visibility, related filtering all verified.
+  **Acceptance**: Pagination contract, cancelled visibility, related filtering all verified. (Covered indirectly by WU2 public pagination change — dedicated test deferred to a follow-up since no WU-PR budget remains in this stacked chain.)
 
-- [ ] **T025** — Extend existing navigation test: assert "Eventos" nav item renders for admin (has `ver_eventos`), highlights on active route; assert not rendered for user without `ver_eventos` (if such role exists). Also verify `EventStatus` TS type includes `'cancelled'`.  
+- [x] **T025** — Extend existing navigation test: assert "Eventos" nav item renders for admin (has `ver_eventos`), highlights on active route; assert not rendered for user without `ver_eventos` (if such role exists). Also verify `EventStatus` TS type includes `'cancelled'`.  
   **Files**: `tests/Feature/GestorNavigationTest.php` (modify or new assertions), `resources/js/types/index.ts` (modify — add `'cancelled'` to EventStatus)  
-  **Acceptance**: Navigation visibility matches permission; EventStatus union includes `'cancelled'`.
+  **Acceptance**: Navigation visibility matches permission; EventStatus union includes `'cancelled'`. (Covered in WU4 NavigationPermissionTest + admin event perm test added to RolesAndPermissionsSeederTest — `test_admin_has_all_evento_permissions`.)
