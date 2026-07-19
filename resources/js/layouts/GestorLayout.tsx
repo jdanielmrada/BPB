@@ -39,7 +39,8 @@ export default function GestorLayout({ children }: PropsWithChildren) {
             route().current('gestor.afi-estudiantes.*') ||
             route().current('gestor.proyectos.*') ||
             route().current('gestor.niveles.*') ||
-            route().current('gestor.modulos.*');
+            route().current('gestor.modulos.*') ||
+            route().current('gestor.cursos.*');
     });
 
     // AFI sub-items: gated by individual permissions. Routes not registered
@@ -80,6 +81,13 @@ export default function GestorLayout({ children }: PropsWithChildren) {
             active: !!route().current('gestor.modulos.*'),
             icon: Layers,
             permission: 'gestionar_modulos',
+        },
+        {
+            name: 'Cursos',
+            href: route('gestor.cursos.index'),
+            active: !!route().current('gestor.cursos.*'),
+            icon: BookOpen,
+            permission: 'gestionar_cursos',
         },
     ];
 

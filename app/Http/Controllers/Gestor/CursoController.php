@@ -32,7 +32,12 @@ class CursoController extends Controller
         }
 
         if ($request->filled('afi_level_id')) {
-            $query->where('afi_level_id', (int) $request->input('afi_level_id'));
+            $levelId = $request->input('afi_level_id');
+            if ($levelId === '0' || $levelId === 0) {
+                $query->whereNull('afi_level_id');
+            } else {
+                $query->where('afi_level_id', (int) $levelId);
+            }
         }
 
         $cursos = $query->orderBy('order')

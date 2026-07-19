@@ -12,14 +12,14 @@ class RolesAndPermissionsSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_seeder_creates_exactly_26_permissions()
+    public function test_seeder_creates_exactly_30_permissions()
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
         $this->assertSame(
-            26,
+            30,
             Permission::count(),
-            'RolesAndPermissionsSeeder MUST create exactly 26 permissions (24 existing + 2 new AFI).'
+            'RolesAndPermissionsSeeder MUST create exactly 30 permissions (26 existing + 4 new cursos).'
         );
     }
 
@@ -31,6 +31,16 @@ class RolesAndPermissionsSeederTest extends TestCase
         $this->assertTrue(Permission::where('name', 'gestionar_modulos')->exists());
     }
 
+    public function test_seeder_includes_gestionar_cursos_and_evento_placeholders()
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $this->assertTrue(Permission::where('name', 'gestionar_cursos')->exists());
+        $this->assertTrue(Permission::where('name', 'curso_evento_ver')->exists());
+        $this->assertTrue(Permission::where('name', 'curso_evento_crear')->exists());
+        $this->assertTrue(Permission::where('name', 'curso_evento_gestionar')->exists());
+    }
+
     public function test_admin_role_has_gestionar_niveles_and_gestionar_modulos()
     {
         $this->seed(RolesAndPermissionsSeeder::class);
@@ -38,6 +48,30 @@ class RolesAndPermissionsSeederTest extends TestCase
         $admin = Role::findByName('admin');
         $this->assertTrue($admin->hasPermissionTo('gestionar_niveles'));
         $this->assertTrue($admin->hasPermissionTo('gestionar_modulos'));
+    }
+
+    public function test_admin_role_has_gestionar_cursos()
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $admin = Role::findByName('admin');
+        $this->assertTrue($admin->hasPermissionTo('gestionar_cursos'));
+    }
+
+    public function test_profesor_does_not_have_gestionar_cursos()
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $profesor = Role::findByName('profesor');
+        $this->assertFalse($profesor->hasPermissionTo('gestionar_cursos'));
+    }
+
+    public function test_estudiante_does_not_have_gestionar_cursos()
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $estudiante = Role::findByName('estudiante');
+        $this->assertFalse($estudiante->hasPermissionTo('gestionar_cursos'));
     }
 
     public function test_seeder_includes_all_five_new_admin_permissions()
@@ -71,6 +105,7 @@ class RolesAndPermissionsSeederTest extends TestCase
             'ver_ministerios', 'crear_ministerios', 'editar_ministerios', 'eliminar_ministerios',
             'ver_afi', 'inscribir_estudiante', 'evaluar_proyecto',
             'gestionar_niveles', 'gestionar_modulos',
+            'gestionar_cursos',
             'ver_eventos',
             'ver_dashboard', 'gestionar_cargos',
         ];
@@ -139,16 +174,16 @@ class RolesAndPermissionsSeederTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
 
         $this->assertSame(
-            26,
+            30,
             Permission::count(),
             'Re-running the seeder MUST be idempotent (no duplicate permissions).'
         );
 
         $pastor = Role::findByName('admin');
         $this->assertSame(
-            18,
+            19,
             $pastor->permissions()->count(),
-            'Re-running the seeder MUST NOT duplicate role-permission assignments (admin has 18 perms after ministerios module).'
+            'Re-running the seeder MUST NOT duplicate role-permission assignments (admin has 19 perms after cursos module).'
         );
     }
 }
