@@ -36,7 +36,9 @@ class EventController extends Controller
             });
         }
 
-        $events = $query->get();
+        // Soft-deleted events are hidden from the public listing by default —
+        // the SoftDeletes trait on the model filters them out of every query.
+        $events = $query->paginate(9)->withQueryString();
 
         return Inertia::render('Events/Index', [
             'events' => $events,
@@ -48,10 +50,16 @@ class EventController extends Controller
         ]);
     }
 
-    public function show(Event $event): Response
+    public function show($slug): Response
     {
+        // Look up by slug across trashed rows so soft-deleted (cancelled)
+        // events still render their page with a "cancelled" banner instead
+        // of 404-ing. Route model binding can't express that lookup.
+        $event = Event::withTrashed()->where('slug', $slug)->firstOrFail();
+
         $related = Event::query()
             ->where('id', '!=', $event->id)
+            ->whereNull('deleted_at')
             ->where('starts_at', '>=', now())
             ->orderBy('starts_at')
             ->limit(3)
@@ -59,6 +67,7 @@ class EventController extends Controller
 
         return Inertia::render('Events/Show', [
             'event' => $event,
+            'cancelled' => $event->trashed(),
             'related' => $related,
         ]);
     }

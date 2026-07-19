@@ -44,6 +44,7 @@ use App\Http\Controllers\Gestor\RoleController;
 use App\Http\Controllers\Gestor\NivelController;
 use App\Http\Controllers\Gestor\ModuloController;
 use App\Http\Controllers\Gestor\MinisterioController;
+use App\Http\Controllers\Gestor\EventoController;
 use App\Http\Controllers\Gestor\CursoController;
 use App\Http\Controllers\Gestor\CursoEdicionController;
 use App\Http\Controllers\Gestor\CursoEdicionEstudianteController;
@@ -119,6 +120,24 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->middleware('can:editar_ministerios')->name('ministerios.update');
         Route::delete('/ministerios/{ministerio}', [MinisterioController::class, 'destroy'])
             ->middleware('can:eliminar_ministerios')->name('ministerios.destroy');
+
+        // Eventos — CRUD con soft delete. Ver bajo ver_eventos, escritura bajo crear/editar/eliminar_eventos.
+        Route::get('/eventos', [EventoController::class, 'index'])
+            ->middleware('can:ver_eventos')->name('eventos.index');
+        Route::get('/eventos/create', [EventoController::class, 'create'])
+            ->middleware('can:crear_eventos')->name('eventos.create');
+        Route::post('/eventos', [EventoController::class, 'store'])
+            ->middleware('can:crear_eventos')->name('eventos.store');
+        Route::get('/eventos/{evento}', [EventoController::class, 'show'])
+            ->middleware('can:ver_eventos')->name('eventos.show');
+        Route::get('/eventos/{evento}/edit', [EventoController::class, 'edit'])
+            ->middleware('can:editar_eventos')->name('eventos.edit');
+        Route::put('/eventos/{evento}', [EventoController::class, 'update'])
+            ->middleware('can:editar_eventos')->name('eventos.update');
+        Route::delete('/eventos/{evento}', [EventoController::class, 'destroy'])
+            ->middleware('can:eliminar_eventos')->name('eventos.destroy');
+        Route::patch('/eventos/{id}/restore', [EventoController::class, 'restore'])
+            ->middleware('can:eliminar_eventos')->name('eventos.restore');
 
         // Cargos eclesiásticos y cuentas de usuario.
         Route::put('/personas/{persona}/cargo', [UsuarioGestorController::class, 'updateCargo'])
