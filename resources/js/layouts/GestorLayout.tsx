@@ -99,6 +99,7 @@ export default function GestorLayout({ children }: PropsWithChildren) {
 
     const navItems = [
         { name: 'Dashboard', href: route('gestor.dashboard'), active: route().current('gestor.dashboard'), icon: LayoutDashboard },
+        { name: 'Tutoriado', href: route('gestor.tutoriado.dashboard'), active: route().current('gestor.tutoriado.*'), icon: UserCheck, permission: 'gestionar_tutoriado' },
         { name: 'Personas', href: route('gestor.personas.index'), active: route().current('gestor.personas.*'), icon: Users },
         { name: 'Familias', href: route('gestor.familias.index'), active: route().current('gestor.familias.*'), icon: Users },
         { name: 'Ministerios', href: route('gestor.ministerios.index'), active: route().current('gestor.ministerios.*'), icon: Church },
@@ -107,9 +108,15 @@ export default function GestorLayout({ children }: PropsWithChildren) {
         { name: 'Configuración', href: '#', active: false, icon: Settings },
     ];
 
+    // Filter out nav items the user lacks permission to see.
+    const visibleNavItems = navItems.filter((item) => {
+        const required = (item as { permission?: string }).permission;
+        return !required || permissions.includes(required);
+    });
+
     const NavLinks = ({ onClick }: { onClick?: () => void }) => (
         <ul className="space-y-1 px-3">
-            {navItems.map((item) => (
+            {visibleNavItems.map((item) => (
                 <li key={item.name}>
                     <Link
                         href={item.href}

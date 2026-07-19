@@ -12,14 +12,14 @@ class RolesAndPermissionsSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_seeder_creates_exactly_30_permissions()
+    public function test_seeder_creates_exactly_31_permissions()
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
         $this->assertSame(
-            30,
+            31,
             Permission::count(),
-            'RolesAndPermissionsSeeder MUST create exactly 30 permissions (26 existing + 4 new cursos).'
+            'RolesAndPermissionsSeeder MUST create exactly 31 permissions (30 existing + 1 new tutoriado).'
         );
     }
 
@@ -108,6 +108,7 @@ class RolesAndPermissionsSeederTest extends TestCase
             'gestionar_cursos',
             'ver_eventos', 'crear_eventos', 'editar_eventos', 'eliminar_eventos',
             'ver_dashboard', 'gestionar_cargos',
+            'gestionar_tutoriado',
         ];
 
         foreach ($expected as $perm) {
@@ -205,16 +206,59 @@ class RolesAndPermissionsSeederTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
 
         $this->assertSame(
-            30,
+            31,
             Permission::count(),
             'Re-running the seeder MUST be idempotent (no duplicate permissions).'
         );
 
         $pastor = Role::findByName('admin');
         $this->assertSame(
-            22,
+            23,
             $pastor->permissions()->count(),
-            'Re-running the seeder MUST NOT duplicate role-permission assignments (admin has 22 perms after eventos module).'
+            'Re-running the seeder MUST NOT duplicate role-permission assignments (admin has 23 perms after tutoriado module).'
+        );
+    }
+
+    public function test_seeder_includes_gestionar_tutoriado_permission()
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $this->assertTrue(
+            Permission::where('name', 'gestionar_tutoriado')->exists(),
+            "Permission 'gestionar_tutoriado' MUST exist after seeding."
+        );
+    }
+
+    public function test_admin_has_gestionar_tutoriado()
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $admin = Role::findByName('admin');
+        $this->assertTrue(
+            $admin->hasPermissionTo('gestionar_tutoriado'),
+            "admin MUST have permission 'gestionar_tutoriado'."
+        );
+    }
+
+    public function test_profesor_does_not_have_gestionar_tutoriado()
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $profesor = Role::findByName('profesor');
+        $this->assertFalse(
+            $profesor->hasPermissionTo('gestionar_tutoriado'),
+            "profesor MUST NOT have permission 'gestionar_tutoriado'."
+        );
+    }
+
+    public function test_estudiante_does_not_have_gestionar_tutoriado()
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $estudiante = Role::findByName('estudiante');
+        $this->assertFalse(
+            $estudiante->hasPermissionTo('gestionar_tutoriado'),
+            "estudiante MUST NOT have permission 'gestionar_tutoriado'."
         );
     }
 }

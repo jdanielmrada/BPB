@@ -14,8 +14,9 @@ class RolesAndPermissionsSeeder extends Seeder
         // Reset cached roles and permissions
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // Create permissions (26 existing + 4 cursos = 30 total).
-        // The 4 new cursos perms gate course/edition management UI and routes.
+        // Create permissions (30 existing + 1 tutoriado = 31 total).
+        // gestionar_tutoriado gates the /gestor/tutoriado dashboard and the
+        // "Tutoriado" nav item in GestorLayout.
         $permissions = [
             // Personas (4)
             'ver_personas', 'crear_personas', 'editar_personas', 'eliminar_personas',
@@ -35,6 +36,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'ver_eventos', 'crear_eventos', 'editar_eventos', 'eliminar_eventos',
             // System administration (5)
             'gestionar_roles', 'gestionar_cargos', 'gestionar_usuarios', 'alternar_acceso', 'ver_dashboard',
+            // Tutoriado (1) — gates the /gestor/tutoriado dashboard and history panel
+            'gestionar_tutoriado',
         ];
 
         foreach ($permissions as $permission) {
@@ -59,6 +62,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'ver_eventos', 'crear_eventos', 'editar_eventos', 'eliminar_eventos',
             'ver_dashboard',
             'gestionar_cargos',
+            'gestionar_tutoriado',
         ]);
 
         $profesor = Role::firstOrCreate(['name' => 'profesor']);

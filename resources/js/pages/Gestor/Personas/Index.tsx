@@ -3,7 +3,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import GestorLayout from '@/layouts/GestorLayout';
 import { 
     Search, Plus, Edit, Trash2, CheckCircle, XCircle, 
-    ChevronDown, ChevronUp, Briefcase, Calendar, User, Users, Heart,
+    ChevronDown, ChevronUp, Briefcase, Calendar, User, UserCheck, Users, Heart,
     Shield, Key, X, Lock
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ interface Pastor {
     id: number;
     nombres: string;
     apellidos: string;
+    cargo: string | null;
 }
 
 interface MiembroFamilia {
@@ -46,6 +47,17 @@ interface AppUser {
     roles: SpatieRole[];
 }
 
+interface TutoriadoHistorialItem {
+    id: number;
+    tutor_anterior_id: number | null;
+    tutor_nuevo_id: number | null;
+    fecha_cambio: string;
+    cambiado_por: { id: number; name: string } | null;
+    motivo: string | null;
+    tutor_anterior?: { id: number; nombres: string; apellidos: string } | null;
+    tutor_nuevo?: { id: number; nombres: string; apellidos: string } | null;
+}
+
 interface Persona {
     id: number;
     nombres: string;
@@ -62,6 +74,7 @@ interface Persona {
     pastor: Pastor | null;
     familias: Familia[];
     user: AppUser | null;
+    historial_tutoriado?: TutoriadoHistorialItem[];
 }
 
 interface PaginationProps {
@@ -491,6 +504,84 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                     </div>
                                 </div>
 
+                                {/* Tutoriado */}
+                                <div>
+                                    <span className="font-semibold text-gray-700 block mb-1.5 flex items-center gap-1">
+                                        <UserCheck className="h-3.5 w-3.5 text-green-600" />
+                                        Tutoriado
+                                    </span>
+                                    <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 space-y-2 text-gray-600">
+                                        {persona.pastor ? (
+                                            <>
+                                                <div className="flex items-center justify-between">
+                                                    <div>
+                                                        <p className="text-sm font-medium text-gray-700">
+                                                            {persona.pastor.nombres} {persona.pastor.apellidos}
+                                                        </p>
+                                                        {persona.pastor.cargo && (
+                                                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 mt-0.5">
+                                                                {persona.pastor.cargo}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                {persona.historial_tutoriado && persona.historial_tutoriado.length > 0 && (() => {
+                                                    const lastAssignment = persona.historial_tutoriado.find(h => h.tutor_nuevo_id === persona.pastor?.id);
+                                                    if (lastAssignment) {
+                                                        const days = Math.floor((Date.now() - new Date(lastAssignment.fecha_cambio).getTime()) / (1000*60*60*24));
+                                                        const months = Math.floor(days / 30);
+                                                        const remainingDays = days % 30;
+                                                        return (
+                                                            <p className="text-xs text-gray-500">
+                                                                🕒 {months > 0 ? `${months} meses, ` : ''}{remainingDays} días con este tutor
+                                                            </p>
+                                                        );
+                                                    }
+                                                    return null;
+                                                })()}
+                                            </>
+                                        ) : (
+                                            <p className="text-sm text-gray-500 italic">Sin tutor asignado</p>
+                                        )}
+
+                                        {persona.historial_tutoriado && persona.historial_tutoriado.length > 0 && (
+                                            <div className="mt-2 pt-2 border-t border-slate-200">
+                                                <p className="text-xs font-semibold text-gray-600 mb-1">Historial de cambios</p>
+                                                <div className="overflow-x-auto">
+                                                    <table className="w-full text-[10px] text-gray-600">
+                                                        <thead>
+                                                            <tr className="text-left text-gray-500">
+                                                                <th className="pb-1 pr-2">Fecha</th>
+                                                                <th className="pb-1 pr-2">Anterior</th>
+                                                                <th className="pb-1 pr-2">Nuevo</th>
+                                                                <th className="pb-1">Por</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {persona.historial_tutoriado.slice(0, 5).map((h) => (
+                                                                <tr key={h.id} className="border-t border-slate-100">
+                                                                    <td className="py-1 pr-2 whitespace-nowrap">
+                                                                        {new Date(h.fecha_cambio).toLocaleDateString('es-DO')}
+                                                                    </td>
+                                                                    <td className="py-1 pr-2">
+                                                                        {h.tutor_anterior ? `${h.tutor_anterior.nombres} ${h.tutor_anterior.apellidos}` : '—'}
+                                                                    </td>
+                                                                    <td className="py-1 pr-2">
+                                                                        {h.tutor_nuevo ? `${h.tutor_nuevo.nombres} ${h.tutor_nuevo.apellidos}` : '—'}
+                                                                    </td>
+                                                                    <td className="py-1">
+                                                                        {h.cambiado_por?.name || 'Sistema'}
+                                                                    </td>
+                                                                </tr>
+                                                            ))}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
                                 {/* Acceso al Sistema */}
                                 {persona.user && (
                                     <div>
@@ -763,6 +854,80 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                                                 </div>
                                                             ) : (
                                                                 <p className="italic text-gray-400 text-center py-2">Sin mentor asignado</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Tutoriado */}
+                                                    <div className="bg-white p-4 rounded-xl border border-gray-200/60 shadow-sm flex flex-col gap-3">
+                                                        <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+                                                            <UserCheck className="h-4 w-4 text-green-600" />
+                                                            <h4 className="font-semibold text-gray-800 text-sm">Tutoriado</h4>
+                                                        </div>
+                                                        <div className="text-xs text-gray-600 flex-1 space-y-2">
+                                                            {persona.pastor ? (
+                                                                <div className="space-y-1">
+                                                                    <div className="flex items-center justify-between">
+                                                                        <p className="font-semibold text-gray-900">{persona.pastor.nombres} {persona.pastor.apellidos}</p>
+                                                                    </div>
+                                                                    {persona.pastor.cargo && (
+                                                                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                                            {persona.pastor.cargo}
+                                                                        </span>
+                                                                    )}
+                                                                    {persona.historial_tutoriado && persona.historial_tutoriado.length > 0 && (() => {
+                                                                        const lastAssignment = persona.historial_tutoriado.find(h => h.tutor_nuevo_id === persona.pastor?.id);
+                                                                        if (lastAssignment) {
+                                                                            const days = Math.floor((Date.now() - new Date(lastAssignment.fecha_cambio).getTime()) / (1000*60*60*24));
+                                                                            const months = Math.floor(days / 30);
+                                                                            const remainingDays = days % 30;
+                                                                            return (
+                                                                                <p className="text-[11px] text-gray-500">
+                                                                                    🕒 {months > 0 ? `${months} meses, ` : ''}{remainingDays} días con este tutor
+                                                                                </p>
+                                                                            );
+                                                                        }
+                                                                        return null;
+                                                                    })()}
+                                                                </div>
+                                                            ) : (
+                                                                <p className="italic text-gray-400 text-center py-2">Sin tutor asignado</p>
+                                                            )}
+
+                                                            {persona.historial_tutoriado && persona.historial_tutoriado.length > 0 && (
+                                                                <div className="pt-2 mt-2 border-t border-gray-100">
+                                                                    <p className="font-bold text-gray-800 border-b border-gray-100 pb-0.5 text-[11px] mb-1">Historial de cambios</p>
+                                                                    <div className="overflow-x-auto">
+                                                                        <table className="w-full text-[10px] text-gray-600">
+                                                                            <thead>
+                                                                                <tr className="text-left text-gray-500">
+                                                                                    <th className="pb-1 pr-2">Fecha</th>
+                                                                                    <th className="pb-1 pr-2">Anterior</th>
+                                                                                    <th className="pb-1 pr-2">Nuevo</th>
+                                                                                    <th className="pb-1">Por</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                {persona.historial_tutoriado.slice(0, 5).map((h) => (
+                                                                                    <tr key={h.id} className="border-t border-slate-100">
+                                                                                        <td className="py-1 pr-2 whitespace-nowrap">
+                                                                                            {new Date(h.fecha_cambio).toLocaleDateString('es-DO')}
+                                                                                        </td>
+                                                                                        <td className="py-1 pr-2">
+                                                                                            {h.tutor_anterior ? `${h.tutor_anterior.nombres} ${h.tutor_anterior.apellidos}` : '—'}
+                                                                                        </td>
+                                                                                        <td className="py-1 pr-2">
+                                                                                            {h.tutor_nuevo ? `${h.tutor_nuevo.nombres} ${h.tutor_nuevo.apellidos}` : '—'}
+                                                                                        </td>
+                                                                                        <td className="py-1">
+                                                                                            {h.cambiado_por?.name || 'Sistema'}
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                ))}
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                </div>
                                                             )}
                                                         </div>
                                                     </div>
