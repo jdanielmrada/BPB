@@ -44,6 +44,9 @@ use App\Http\Controllers\Gestor\RoleController;
 use App\Http\Controllers\Gestor\NivelController;
 use App\Http\Controllers\Gestor\ModuloController;
 use App\Http\Controllers\Gestor\MinisterioController;
+use App\Http\Controllers\Gestor\CursoController;
+use App\Http\Controllers\Gestor\CursoEdicionController;
+use App\Http\Controllers\Gestor\CursoEdicionEstudianteController;
 
 Route::get('/gestor/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/gestor/login', [LoginController::class, 'login']);
@@ -210,5 +213,39 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->middleware('can:gestionar_modulos')->name('modulos.update');
         Route::delete('/modulos/{modulo}', [ModuloController::class, 'destroy'])
             ->middleware('can:gestionar_modulos')->name('modulos.destroy');
+
+        // AFI — Cursos (CRUD). Toda la gestión bajo gestionar_cursos.
+        Route::get('/cursos', [CursoController::class, 'index'])
+            ->middleware('can:gestionar_cursos')->name('cursos.index');
+        Route::get('/cursos/create', [CursoController::class, 'create'])
+            ->middleware('can:gestionar_cursos')->name('cursos.create');
+        Route::post('/cursos', [CursoController::class, 'store'])
+            ->middleware('can:gestionar_cursos')->name('cursos.store');
+        Route::get('/cursos/{curso}', [CursoController::class, 'show'])
+            ->middleware('can:gestionar_cursos')->name('cursos.show');
+        Route::get('/cursos/{curso}/edit', [CursoController::class, 'edit'])
+            ->middleware('can:gestionar_cursos')->name('cursos.edit');
+        Route::put('/cursos/{curso}', [CursoController::class, 'update'])
+            ->middleware('can:gestionar_cursos')->name('cursos.update');
+        Route::delete('/cursos/{curso}', [CursoController::class, 'destroy'])
+            ->middleware('can:gestionar_cursos')->name('cursos.destroy');
+
+        // AFI — Ediciones anidadas bajo Cursos.
+        Route::get('/cursos/{curso}/ediciones/create', [CursoEdicionController::class, 'create'])
+            ->middleware('can:gestionar_cursos')->name('cursos.ediciones.create');
+        Route::post('/cursos/{curso}/ediciones', [CursoEdicionController::class, 'store'])
+            ->middleware('can:gestionar_cursos')->name('cursos.ediciones.store');
+        Route::get('/cursos/{curso}/ediciones/{edicion}/edit', [CursoEdicionController::class, 'edit'])
+            ->middleware('can:gestionar_cursos')->name('cursos.ediciones.edit');
+        Route::put('/cursos/{curso}/ediciones/{edicion}', [CursoEdicionController::class, 'update'])
+            ->middleware('can:gestionar_cursos')->name('cursos.ediciones.update');
+        Route::delete('/cursos/{curso}/ediciones/{edicion}', [CursoEdicionController::class, 'destroy'])
+            ->middleware('can:gestionar_cursos')->name('cursos.ediciones.destroy');
+
+        // AFI — Inscripción en ediciones (pivot curso_edicion_estudiante).
+        Route::post('/cursos/{curso}/ediciones/{edicion}/enroll', [CursoEdicionEstudianteController::class, 'enroll'])
+            ->middleware('can:gestionar_cursos')->name('cursos.ediciones.enroll');
+        Route::delete('/cursos/{curso}/ediciones/{edicion}/estudiantes/{persona}', [CursoEdicionEstudianteController::class, 'unenroll'])
+            ->middleware('can:gestionar_cursos')->name('cursos.ediciones.unenroll');
     });
 });
