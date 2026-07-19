@@ -21,9 +21,15 @@ Granular Spatie permission enforcement across all `gestor.*` routes with superad
 | `crear_familias` | `gestor.familias.create`, `.store` |
 | `editar_familias` | `gestor.familias.edit`, `.update` |
 | `eliminar_familias` | `gestor.familias.destroy` |
+| `ver_ministerios` | `gestor.ministerios.index`, `.show` |
+| `crear_ministerios` | `gestor.ministerios.create`, `.store` |
+| `editar_ministerios` | `gestor.ministerios.edit`, `.update` |
+| `eliminar_ministerios` | `gestor.ministerios.destroy` |
 | `ver_afi` | `gestor.cohortes.index`, `.show` |
 | `inscribir_estudiante` | `gestor.afi-estudiantes.*` |
 | `evaluar_proyecto` | `gestor.proyectos.*` |
+| `gestionar_niveles` | `gestor.niveles.*` |
+| `gestionar_modulos` | `gestor.modulos.*` |
 
 Auth routes (`login`, `logout`, `password.cambiar`, `password.update`) and public routes (`/`, `/afi`, `/eventos`) SHALL NOT require permissions.
 
@@ -32,7 +38,7 @@ Auth routes (`login`, `logout`, `password.cambiar`, `password.update`) and publi
 | Role | Permissions |
 |---|---|
 | superadmin | All 26 (bypass via `Gate::before`, no explicit assignment needed) |
-| admin | `ver_personas`, `crear_personas`, `editar_personas`, `ver_familias`, `crear_familias`, `editar_familias`, `eliminar_familias`, `ver_ministerios`, `ver_afi`, `ver_eventos`, `ver_dashboard`, `gestionar_cargos`, `inscribir_estudiante`, `evaluar_proyecto` |
+| admin | `ver_personas`, `crear_personas`, `editar_personas`, `ver_familias`, `crear_familias`, `editar_familias`, `eliminar_familias`, `ver_ministerios`, `crear_ministerios`, `editar_ministerios`, `eliminar_ministerios`, `ver_afi`, `inscribir_estudiante`, `evaluar_proyecto`, `gestionar_niveles`, `gestionar_modulos`, `ver_eventos`, `ver_dashboard`, `gestionar_cargos` |
 | profesor | `ver_personas`, `ver_familias`, `ver_afi`, `ver_eventos`, `ver_dashboard` |
 | estudiante | `ver_afi`, `ver_eventos` |
 
@@ -83,6 +89,53 @@ Every gestor route listed in the Permission-to-Route Map SHALL require its mappe
 
 ---
 
+### Requirement: Niveles and Módulos Route Protection
+
+The Permission-to-Route Map SHALL include these new entries:
+
+| Permission | Routes Protected |
+|---|---|
+| `gestionar_niveles` | `gestor.niveles.*` |
+| `gestionar_modulos` | `gestor.modulos.*` |
+
+All `gestor.niveles.*` routes SHALL require `can:gestionar_niveles`. All `gestor.modulos.*` routes SHALL require `can:gestionar_modulos`.
+
+#### Scenario: gestionar_niveles gates nivel routes
+
+- GIVEN a user without `gestionar_niveles`
+- WHEN the user requests any `gestor.niveles.*` route
+- THEN the response SHALL be HTTP 403
+
+#### Scenario: gestionar_modulos gates módulo routes
+
+- GIVEN a user without `gestionar_modulos`
+- WHEN the user requests any `gestor.modulos.*` route
+- THEN the response SHALL be HTTP 403
+
+#### Scenario: Superadmin bypasses new route checks
+
+- GIVEN a user with role `superadmin`
+- WHEN the user requests any `gestor.niveles.*` or `gestor.modulos.*` route
+- THEN access SHALL be granted via `Gate::before`
+
+### Requirement: Persona Search Route Authorization
+
+The persona search endpoint `GET /gestor/personas/search` SHALL require gestor authentication but SHALL NOT require a specific permission — any authenticated gestor user MAY access it.
+
+#### Scenario: Any authenticated gestor user can search
+
+- GIVEN a user with role `estudiante` (has basic gestor access)
+- WHEN the user requests `GET /gestor/personas/search?q=Juan`
+- THEN the response SHALL be HTTP 200
+
+#### Scenario: Unauthenticated request is rejected
+
+- GIVEN no authenticated session
+- WHEN the user requests the search endpoint
+- THEN the response SHALL redirect to login or return HTTP 401
+
+---
+
 ### Requirement: AFI Route Permission Mapping
 
 The Permission-to-Route Map SHALL include these entries:
@@ -92,8 +145,11 @@ The Permission-to-Route Map SHALL include these entries:
 | `ver_afi` | `gestor.cohortes.index`, `.show` |
 | `inscribir_estudiante` | `gestor.afi-estudiantes.*` |
 | `evaluar_proyecto` | `gestor.proyectos.*` |
+| `gestionar_niveles` | `gestor.niveles.*` |
+| `gestionar_modulos` | `gestor.modulos.*` |
 
-`ver_afi` (already seeded and assigned) now SHALL grant read-only access to cohortes. `inscribir_estudiante` and `evaluar_proyecto` (already seeded, previously unassigned) now SHALL protect their respective route groups.
+`ver_afi` (already seeded and assigned) now SHALL grant read-only access to cohortes. `inscribir_estudiante` and `evaluar_proyecto` (already seeded, previously unassigned) now SHALL protect their respective route groups. `gestionar_niveles` and `gestionar_modulos` SHALL protect their respective route groups and SHALL be assigned to the `admin` role.
+(Previously: AFI mapping had 3 entries; gestionar_niveles and gestionar_modulos did not exist)
 
 #### Scenario: ver_afi grants read-only cohortes access
 
@@ -114,47 +170,71 @@ The Permission-to-Route Map SHALL include these entries:
 - WHEN the user requests any `gestor.proyectos.*` route
 - THEN the response SHALL be HTTP 403
 
+#### Scenario: gestionar_niveles gates level routes
+
+- GIVEN a user without `gestionar_niveles`
+- WHEN the user requests any `gestor.niveles.*` route
+- THEN the response SHALL be HTTP 403
+
+#### Scenario: gestionar_modulos gates module routes
+
+- GIVEN a user without `gestionar_modulos`
+- WHEN the user requests any `gestor.modulos.*` route
+- THEN the response SHALL be HTTP 403
+
 #### Scenario: Superadmin bypasses all new AFI route checks
 
 - GIVEN a user with role `superadmin`
-- WHEN the user requests any new AFI route (`gestor.cohortes.*`, `gestor.afi-estudiantes.*`, `gestor.proyectos.*`)
+- WHEN the user requests any new AFI route (`gestor.cohortes.*`, `gestor.afi-estudiantes.*`, `gestor.proyectos.*`, `gestor.niveles.*`, `gestor.modulos.*`)
 - THEN access SHALL be granted via `Gate::before` regardless of explicit permission assignments
 
 ---
 
 ### Requirement: Permission Seeder Integrity
 
-The `RolesAndPermissionsSeeder` SHALL create exactly 26 permissions and assign them to roles per the Role-Permission Assignments table. The `superadmin` role SHALL receive zero explicit permissions (bypass via `Gate::before`). `admin` SHALL additionally receive `inscribir_estudiante` and `evaluar_proyecto`. The seeder SHALL be idempotent via `firstOrCreate`.
-(Previously: 24 permissions; admin lacked inscribir_estudiante and evaluar_proyecto)
+The `RolesAndPermissionsSeeder` SHALL create exactly 26 permissions (no new permissions added — ministerio permissions already exist) and assign them to roles per the Role-Permission Assignments table. The `superadmin` role SHALL receive zero explicit permissions (bypass via `Gate::before`). `admin` SHALL additionally receive `crear_ministerios`, `editar_ministerios`, and `eliminar_ministerios` in addition to its existing 16 permissions. The seeder SHALL be idempotent via `firstOrCreate`.
+(Previously: admin had 16 permissions (from niveles/modulos module); ahora admin tiene 19 con las 3 nuevas de ministerio)
 
 #### Scenario: Fresh seed creates all 26 permissions
 
 - **GIVEN** an empty or reset database
 - **WHEN** `php artisan db:seed --class=RolesAndPermissionsSeeder` runs
 - **THEN** the `permissions` table SHALL contain exactly 26 records
-- **AND** `admin` SHALL have `inscribir_estudiante` and `evaluar_proyecto` in addition to its existing 12 permissions
-- **AND** `profesor` SHALL retain `ver_afi` (now grants read-only cohortes access)
-- **AND** the `superadmin` role SHALL have zero explicit permission assignments
+- **AND** admin SHALL have `ver_ministerios`, `crear_ministerios`, `editar_ministerios`, `eliminar_ministerios` as part of its 19 permissions
+- **AND** `superadmin` SHALL have zero explicit permission assignments
 
 #### Scenario: Re-running seeder is idempotent
 
-- **GIVEN** all 24 permissions already exist
+- **GIVEN** all permissions already exist
 - **WHEN** the seeder runs again
 - **THEN** no duplicate permissions or role assignments SHALL be created
+
+#### Scenario: Fresh seed grants admin full ministerio access
+
+- **GIVEN** an empty or reset database
+- **WHEN** `php artisan db:seed --class=RolesAndPermissionsSeeder` runs
+- **THEN** admin SHALL have `ver_ministerios`, `crear_ministerios`, `editar_ministerios`, `eliminar_ministerios`
+- **AND** admin SHALL have exactly 19 permissions total
+
+#### Scenario: Re-running seeder preserves admin ministerio perms
+
+- **GIVEN** admin already has all 4 ministerio permissions
+- **WHEN** the seeder runs again
+- **THEN** no duplicate assignments SHALL be created
+- **AND** admin SHALL still have exactly 19 permissions
 
 ---
 
 ### Requirement: Role CRUD Permission Scope
 
-The `gestor.roles.*` routes SHALL be protected by `gestionar_roles` permission. The `RoleForm` component SHALL display ALL 26 permissions grouped in categories including an "AFI" category. No "No sembrado" badges SHALL appear after seeder execution.
-(Previously: 24 permissions, 6 categories, no AFI category)
+The `gestor.roles.*` routes SHALL be protected by `gestionar_roles` permission. The `RoleForm` component SHALL display all permissions grouped in categories including an "AFI" category. The AFI category SHALL contain: `ver_afi`, `inscribir_estudiante`, `evaluar_proyecto`, `gestionar_niveles`, `gestionar_modulos`. No "No sembrado" badges SHALL appear after seeder execution.
+(Previously: AFI category had 3 permissions: ver_afi, inscribir_estudiante, evaluar_proyecto)
 
-#### Scenario: Role creation form shows all 26 permissions
+#### Scenario: Role creation form shows all permissions
 
 - **GIVEN** superadmin accesses `GET /gestor/roles/create`
 - **WHEN** the RoleForm renders
-- **THEN** all 26 permissions SHALL be grouped in 7 categories
-- **AND** the "AFI" category SHALL contain: `ver_afi`, `inscribir_estudiante`, `evaluar_proyecto`
+- **THEN** the "AFI" category SHALL contain: `ver_afi`, `inscribir_estudiante`, `evaluar_proyecto`, `gestionar_niveles`, `gestionar_modulos`
 - **AND** no permission SHALL display the "No sembrado" badge
 
 #### Scenario: Role controller requires gestionar_roles
@@ -302,4 +382,34 @@ All `gestor.familias.*` routes SHALL enforce the permission-to-route mapping def
 
 - **GIVEN** a user with role `superadmin`
 - **WHEN** the user requests any `gestor.familias.*` route
+- **THEN** access SHALL be granted via `Gate::before` regardless of explicit permission assignments
+
+---
+
+### Requirement: Ministerio Route Authorization
+
+All `gestor.ministerios.*` routes SHALL enforce the permission-to-route mapping defined above. Admin SHALL have full access (all 4 permissions); profesor and estudiante SHALL receive HTTP 403 for all ministerio routes.
+
+#### Scenario: Admin has full ministerio access
+
+- **GIVEN** a user with role `admin`
+- **WHEN** the user requests any `gestor.ministerios.*` route
+- **THEN** the response SHALL be HTTP 200
+
+#### Scenario: Profesor receives 403 on all ministerio routes
+
+- **GIVEN** a user with role `profesor`
+- **WHEN** the user requests any `gestor.ministerios.*` route
+- **THEN** the response SHALL be HTTP 403
+
+#### Scenario: Estudiante receives 403 on all ministerio routes
+
+- **GIVEN** a user with role `estudiante`
+- **WHEN** the user requests any `gestor.ministerios.*` route
+- **THEN** the response SHALL be HTTP 403
+
+#### Scenario: Superadmin bypasses all ministerio permission checks
+
+- **GIVEN** a user with role `superadmin`
+- **WHEN** the user requests any `gestor.ministerios.*` route
 - **THEN** access SHALL be granted via `Gate::before` regardless of explicit permission assignments
