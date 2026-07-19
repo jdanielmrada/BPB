@@ -31,13 +31,19 @@ class AdminUserSeeder extends Seeder
             ]
         );
 
-        // 2. Create the user credentials and link it to the persona
+        // 2. Create the user credentials and link it to the persona.
+        // The root admin is the only user that bypasses ForcePasswordChange
+        // (the migration default `debe_cambiar_password = true` is excluded
+        // for admin@bpb.com), has activo always true, and holds superadmin
+        // for Gate::before universal bypass.
         $user = User::firstOrCreate(
             ['email' => 'admin@bpb.com'],
             [
                 'name' => 'Administrador BPB',
                 'password' => Hash::make('password'),
                 'persona_id' => $persona->id,
+                'activo' => true,
+                'debe_cambiar_password' => false,
             ]
         );
 
