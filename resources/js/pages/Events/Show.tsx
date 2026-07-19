@@ -15,6 +15,7 @@ import type { EventModel } from '@/types';
 interface Props {
     event: EventModel;
     related: EventModel[];
+    cancelled?: boolean;
 }
 
 const categoryColors: Record<string, string> = {
@@ -26,7 +27,7 @@ const categoryColors: Record<string, string> = {
     worship: 'bg-bpb-blush/25 text-bpb-blush-dark border-bpb-blush/40',
 };
 
-export default function EventShow({ event, related }: Props) {
+export default function EventShow({ event, related, cancelled = false }: Props) {
     const { t } = useTranslation(['events', 'common']);
     const { props } = usePage();
     const locale = (props.locale ?? 'es') as 'es' | 'en';
@@ -36,6 +37,12 @@ export default function EventShow({ event, related }: Props) {
             <Head title={`${locale === 'en' ? event.name_en : event.name_es} | ${t('events:meta.title')}`}>
                 <meta name="description" content={(locale === 'en' ? event.excerpt_en : event.excerpt_es) ?? undefined} />
             </Head>
+
+            {cancelled && (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                    <p className="text-red-700 font-medium">Este evento ha sido cancelado</p>
+                </div>
+            )}
 
             {/* Hero */}
             <section data-nav-theme="light" className="relative isolate overflow-hidden bg-bpb-gradient-hero pt-28 pb-16 text-[var(--hero-text)] md:pt-36 transition-colors duration-300">

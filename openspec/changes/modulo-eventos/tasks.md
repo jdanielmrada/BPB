@@ -104,23 +104,23 @@ Chain strategy: stacked-to-main
 
 ## Phase 4: Navigation, Permissions, Public Views
 
-- [ ] **T016** — Add "Eventos" nav item to `GestorLayout` sidebar between "Ministerios" and "Roles y Permisos" (line 103), using `Calendar` icon (Lucide), link to `route('gestor.eventos.index')`. Gate visibility by `ver_eventos` permission.  
+- [x] **T016** — Add "Eventos" nav item to `GestorLayout` sidebar between "Ministerios" and "Roles y Permisos" (line 103), using `Calendar` icon (Lucide), link to `route('gestor.eventos.index')`. Gate visibility by `ver_eventos` permission.  
   **Files**: `resources/js/layouts/GestorLayout.tsx` (modify)  
   **Acceptance**: Admin sees Eventos nav; active state highlights on any `gestor.eventos.*` route; positioned correctly in nav array.
 
-- [ ] **T017** — Assign `crear_eventos`, `editar_eventos`, `eliminar_eventos` to admin role in `RolesAndPermissionsSeeder` (admin from 19 → 22 permissions).  
+- [x] **T017** — Assign `crear_eventos`, `editar_eventos`, `eliminar_eventos` to admin role in `RolesAndPermissionsSeeder` (admin from 19 → 22 permissions).  
   **Files**: `database/seeders/RolesAndPermissionsSeeder.php` (modify)  
   **Acceptance**: `php artisan db:seed --class=RolesAndPermissionsSeeder` assigns the 3 perms to admin; idempotent on re-run.
 
-- [ ] **T018** — Update `RolesAndPermissionsSeederTest` assertion: admin count changes from 19 to 22.  
+- [x] **T018** — Update `RolesAndPermissionsSeederTest` assertion: admin count changes from 19 to 22.  
   **Files**: `tests/Feature/RolesAndPermissionsSeederTest.php` (modify)  
   **Acceptance**: Test passes after fresh seed; assert admin has exactly 22 permissions.
 
-- [ ] **T019** — Update public `Events/Index.tsx` for paginated data: receive paginated `events` prop (with `.data`), render "Cargar más eventos" button when `current_page < last_page`, append results preserving active filters.  
+- [x] **T019** — Update public `Events/Index.tsx` for paginated data: receive paginated `events` prop (with `.data`), render "Cargar más eventos" button when `current_page < last_page`, append results preserving active filters.  
   **Files**: `resources/js/pages/Events/Index.tsx` (modify)  
   **Acceptance**: Button visible when more pages exist; click loads next page and appends to grid; filters preserved across page loads; no button when all events shown.
 
-- [ ] **T020** — Update public `Events/Show.tsx`: render "Evento cancelado" prominent banner for soft-deleted events; exclude cancelled events from "Eventos relacionados" sidebar.  
+- [x] **T020** — Update public `Events/Show.tsx`: render "Evento cancelado" prominent banner for soft-deleted events; exclude cancelled events from "Eventos relacionados" sidebar.  
   **Files**: `resources/js/pages/Events/Show.tsx` (modify), `resources/js/components/events/EventCard.tsx` (modify — add cancelled badge support)  
   **Acceptance**: Cancelled event page shows banner + content; related events section excludes cancelled; cancelled card shows badge in listings.
 

@@ -56,7 +56,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'ver_afi', 'inscribir_estudiante', 'evaluar_proyecto',
             'gestionar_niveles', 'gestionar_modulos',
             'gestionar_cursos',
-            'ver_eventos',
+            'ver_eventos', 'crear_eventos', 'editar_eventos', 'eliminar_eventos',
             'ver_dashboard',
             'gestionar_cargos',
         ]);

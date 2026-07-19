@@ -20,7 +20,13 @@ interface Filters {
 }
 
 interface Props {
-    events: EventModel[];
+    events: {
+        data: EventModel[];
+        next_page_url: string | null;
+        prev_page_url: string | null;
+        current_page: number;
+        last_page: number;
+    };
     filters: Filters;
 }
 
@@ -145,7 +151,7 @@ export default function EventsIndex({ events, filters }: Props) {
             {/* Events grid */}
             <section data-nav-theme="light" className="py-12 lg:py-16">
                 <div className="container mx-auto px-4 lg:px-8">
-                    {events.length > 0 ? (
+                    {events.data.length > 0 ? (
                         <motion.div
                             key={`${filters.category}-${filters.status}-${filters.q}`}
                             variants={staggerContainer}
@@ -153,7 +159,7 @@ export default function EventsIndex({ events, filters }: Props) {
                             animate="show"
                             className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
                         >
-                            {events.map((event, i) => (
+                            {events.data.map((event, i) => (
                                 <EventCard key={event.id} event={event} index={i} />
                             ))}
                         </motion.div>
@@ -167,6 +173,14 @@ export default function EventsIndex({ events, filters }: Props) {
                             <h3 className="font-display text-2xl font-bold">{t('events:empty.title')}</h3>
                             <p className="mt-2 text-muted-foreground">{t('events:empty.body')}</p>
                         </motion.div>
+                    )}
+
+                    {events.next_page_url && (
+                        <div className="text-center mt-8">
+                            <Button onClick={() => router.get(events.next_page_url!, {}, { preserveState: true, preserveScroll: true })}>
+                                Cargar más eventos
+                            </Button>
+                        </div>
                     )}
                 </div>
             </section>
