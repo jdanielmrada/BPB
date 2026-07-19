@@ -9,7 +9,7 @@ class Familia extends Model
 {
     use HasHistory;
 
-    protected $fillable = ['nombre'];
+    protected $fillable = ['nombre', 'direccion', 'telefono', 'notas'];
 
     public function personas()
     {

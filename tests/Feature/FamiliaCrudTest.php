@@ -183,6 +183,43 @@ class FamiliaCrudTest extends TestCase
         $response->assertSessionHasErrors('nombre');
     }
 
+    public function test_store_persists_direccion_telefono_notas()
+    {
+        $response = $this->actingAs($this->adminUser())
+            ->post('/gestor/familias', [
+                'nombre' => 'Familia Rodríguez',
+                'direccion' => 'Calle Mayor 45, Sector Centro',
+                'telefono' => '809-555-9876',
+                'notas' => 'Familia pastoral con 3 hijos.',
+                'miembros' => [],
+            ]);
+
+        $response->assertRedirect(route('gestor.familias.index'));
+        $this->assertDatabaseHas('familias', [
+            'nombre' => 'Familia Rodríguez',
+            'direccion' => 'Calle Mayor 45, Sector Centro',
+            'telefono' => '809-555-9876',
+            'notas' => 'Familia pastoral con 3 hijos.',
+        ]);
+    }
+
+    public function test_store_accepts_null_for_optional_fields()
+    {
+        $response = $this->actingAs($this->adminUser())
+            ->post('/gestor/familias', [
+                'nombre' => 'Sin Datos Extra',
+                // direccion, telefono, notas omitted
+            ]);
+
+        $response->assertRedirect(route('gestor.familias.index'));
+        $this->assertDatabaseHas('familias', [
+            'nombre' => 'Sin Datos Extra',
+            'direccion' => null,
+            'telefono' => null,
+            'notas' => null,
+        ]);
+    }
+
     // =========================================================
     //  Show
     // =========================================================
@@ -292,6 +329,55 @@ class FamiliaCrudTest extends TestCase
             'familia_id' => $familia->id,
             'persona_id' => $personaA->id,
             'rol' => 'tutor',
+        ]);
+    }
+
+    public function test_update_persists_direccion_telefono_notas()
+    {
+        $familia = Familia::create(['nombre' => 'Familia Test']);
+
+        $this->actingAs($this->adminUser())
+            ->put("/gestor/familias/{$familia->id}", [
+                'nombre' => 'Familia Actualizada',
+                'direccion' => 'Av. Libertad 789, Sector Norte',
+                'telefono' => '829-111-2222',
+                'notas' => 'Actualizado en revisión anual.',
+            ])
+            ->assertRedirect(route('gestor.familias.index'));
+
+        $this->assertDatabaseHas('familias', [
+            'id' => $familia->id,
+            'nombre' => 'Familia Actualizada',
+            'direccion' => 'Av. Libertad 789, Sector Norte',
+            'telefono' => '829-111-2222',
+            'notas' => 'Actualizado en revisión anual.',
+        ]);
+    }
+
+    public function test_update_clears_optional_fields_when_submitted_as_null()
+    {
+        $familia = Familia::create([
+            'nombre' => 'Con Datos',
+            'direccion' => 'Calle Vieja',
+            'telefono' => '809-000-0000',
+            'notas' => 'Notas anteriores',
+        ]);
+
+        $this->actingAs($this->adminUser())
+            ->put("/gestor/familias/{$familia->id}", [
+                'nombre' => 'Sin Datos',
+                'direccion' => '',
+                'telefono' => '',
+                'notas' => '',
+            ])
+            ->assertRedirect(route('gestor.familias.index'));
+
+        $this->assertDatabaseHas('familias', [
+            'id' => $familia->id,
+            'nombre' => 'Sin Datos',
+            'direccion' => null,
+            'telefono' => null,
+            'notas' => null,
         ]);
     }
 

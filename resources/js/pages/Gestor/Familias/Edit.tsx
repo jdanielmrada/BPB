@@ -10,6 +10,9 @@ import MemberSelector, { PersonaLite, SelectedMember } from './Partials/MemberSe
 interface FamiliaEdit {
     id: number;
     nombre: string;
+    direccion: string | null;
+    telefono: string | null;
+    notas: string | null;
     personas: {
         id: number;
         nombres: string;
@@ -33,9 +36,15 @@ export default function Edit({ familia, personas }: EditProps) {
 
     const { data, setData, put, processing, errors } = useForm<{
         nombre: string;
+        direccion: string;
+        telefono: string;
+        notas: string;
         miembros: SelectedMember[];
     }>({
         nombre: familia.nombre || '',
+        direccion: familia.direccion || '',
+        telefono: familia.telefono || '',
+        notas: familia.notas || '',
         miembros: initialMiembros,
     });
 
@@ -43,6 +52,9 @@ export default function Edit({ familia, personas }: EditProps) {
         e.preventDefault();
         const payload = {
             nombre: data.nombre,
+            direccion: data.direccion || null,
+            telefono: data.telefono || null,
+            notas: data.notas || null,
             miembros: data.miembros.map((m) => ({
                 persona_id: m.persona_id,
                 rol: m.rol,
@@ -87,6 +99,46 @@ export default function Edit({ familia, personas }: EditProps) {
                                 className={errors.nombre ? 'border-red-500' : ''}
                             />
                             {errors.nombre && <p className="text-red-500 text-sm">{errors.nombre}</p>}
+                        </div>
+
+                        {/* Dirección */}
+                        <div className="space-y-2">
+                            <Label htmlFor="direccion">Dirección</Label>
+                            <Input
+                                id="direccion"
+                                value={data.direccion}
+                                onChange={(e) => setData('direccion', e.target.value)}
+                                placeholder="Ej. Calle Principal #123, Sector Los Pinos"
+                                className={errors.direccion ? 'border-red-500' : ''}
+                            />
+                            {errors.direccion && <p className="text-red-500 text-sm">{errors.direccion}</p>}
+                        </div>
+
+                        {/* Teléfono */}
+                        <div className="space-y-2">
+                            <Label htmlFor="telefono">Teléfono de contacto</Label>
+                            <Input
+                                id="telefono"
+                                value={data.telefono}
+                                onChange={(e) => setData('telefono', e.target.value)}
+                                placeholder="Ej. 809-555-1234"
+                                className={errors.telefono ? 'border-red-500' : ''}
+                            />
+                            {errors.telefono && <p className="text-red-500 text-sm">{errors.telefono}</p>}
+                        </div>
+
+                        {/* Notas */}
+                        <div className="space-y-2">
+                            <Label htmlFor="notas">Notas</Label>
+                            <textarea
+                                id="notas"
+                                value={data.notas}
+                                onChange={(e) => setData('notas', e.target.value)}
+                                placeholder="Observaciones o notas adicionales sobre la familia..."
+                                className={`w-full rounded-lg border px-3 py-2 text-sm shadow-sm transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500 ${errors.notas ? 'border-red-500' : 'border-gray-300'}`}
+                                rows={3}
+                            />
+                            {errors.notas && <p className="text-red-500 text-sm">{errors.notas}</p>}
                         </div>
 
                         {/* Miembros */}

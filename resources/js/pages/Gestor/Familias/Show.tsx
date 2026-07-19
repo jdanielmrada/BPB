@@ -23,6 +23,9 @@ interface Miembro {
 interface FamiliaShow {
     id: number;
     nombre: string;
+    direccion: string | null;
+    telefono: string | null;
+    notas: string | null;
     personas: Miembro[];
 }
 
@@ -165,26 +168,35 @@ export default function Show({ familia }: { familia: FamiliaShow }) {
                     </div>
                 </div>
 
-                {/* Placeholder sections — direccion / telefono / notas (not yet in schema) */}
+                {/* Contact info: dirección / teléfono / notas */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {[
-                        { icon: Home, label: 'Dirección', note: 'Aún no disponible' },
-                        { icon: Phone, label: 'Teléfono de contacto', note: 'Aún no disponible' },
-                        { icon: FileText, label: 'Notas', note: 'Aún no disponible' },
-                    ].map((placeholder) => (
-                        <div
-                            key={placeholder.label}
-                            className="bg-slate-50 rounded-xl border border-dashed border-slate-200 p-5"
-                        >
-                            <div className="flex items-center gap-2 mb-2">
-                                <placeholder.icon className="h-4 w-4 text-slate-400" />
-                                <h4 className="text-sm font-semibold text-slate-600">
-                                    {placeholder.label}
-                                </h4>
-                            </div>
-                            <p className="text-xs text-slate-400 italic">{placeholder.note}</p>
+                    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+                        <div className="flex items-center gap-2 mb-2">
+                            <Home className="h-4 w-4 text-blue-500" />
+                            <h4 className="text-sm font-semibold text-gray-700">Dirección</h4>
                         </div>
-                    ))}
+                        <p className="text-sm text-gray-600">
+                            {familia.direccion || <span className="italic text-gray-400">No registrada</span>}
+                        </p>
+                    </div>
+                    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+                        <div className="flex items-center gap-2 mb-2">
+                            <Phone className="h-4 w-4 text-blue-500" />
+                            <h4 className="text-sm font-semibold text-gray-700">Teléfono de contacto</h4>
+                        </div>
+                        <p className="text-sm text-gray-600">
+                            {familia.telefono || <span className="italic text-gray-400">No registrado</span>}
+                        </p>
+                    </div>
+                    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+                        <div className="flex items-center gap-2 mb-2">
+                            <FileText className="h-4 w-4 text-blue-500" />
+                            <h4 className="text-sm font-semibold text-gray-700">Notas</h4>
+                        </div>
+                        <p className="text-sm text-gray-600 whitespace-pre-line">
+                            {familia.notas || <span className="italic text-gray-400">Sin notas</span>}
+                        </p>
+                    </div>
                 </div>
             </div>
         </GestorLayout>

@@ -42,6 +42,9 @@ class FamiliaController extends Controller
     {
         $validated = $request->validate([
             'nombre' => 'required|string|max:255',
+            'direccion' => 'nullable|string|max:500',
+            'telefono' => 'nullable|string|max:50',
+            'notas' => 'nullable|string',
             'miembros' => 'nullable|array',
             'miembros.*.persona_id' => 'required_with:miembros|integer|exists:personas,id',
             'miembros.*.rol' => 'required_with:miembros|string|in:padre,madre,hijo,conyuge,tutor,otro',
@@ -49,6 +52,9 @@ class FamiliaController extends Controller
 
         $familia = Familia::create([
             'nombre' => $validated['nombre'],
+            'direccion' => $validated['direccion'] ?? null,
+            'telefono' => $validated['telefono'] ?? null,
+            'notas' => $validated['notas'] ?? null,
         ]);
 
         $miembros = $validated['miembros'] ?? [];
@@ -87,12 +93,20 @@ class FamiliaController extends Controller
     {
         $validated = $request->validate([
             'nombre' => 'required|string|max:255',
+            'direccion' => 'nullable|string|max:500',
+            'telefono' => 'nullable|string|max:50',
+            'notas' => 'nullable|string',
             'miembros' => 'nullable|array',
             'miembros.*.persona_id' => 'required_with:miembros|integer|exists:personas,id',
             'miembros.*.rol' => 'required_with:miembros|string|in:padre,madre,hijo,conyuge,tutor,otro',
         ]);
 
-        $familia->update(['nombre' => $validated['nombre']]);
+        $familia->update([
+            'nombre' => $validated['nombre'],
+            'direccion' => $validated['direccion'] ?? null,
+            'telefono' => $validated['telefono'] ?? null,
+            'notas' => $validated['notas'] ?? null,
+        ]);
 
         $miembros = $validated['miembros'] ?? [];
         $syncPayload = [];
