@@ -11,7 +11,16 @@ class PersonaController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Persona::query()->with(['pastor', 'familias.personas', 'user.roles']);
+        $query = Persona::query()->with([
+            'pastor',
+            'familias.personas',
+            'user.roles',
+            'historialTutoriado' => function ($q) {
+                $q->with(['tutorAnterior', 'tutorNuevo', 'cambiadoPor'])
+                    ->orderByDesc('fecha_cambio')
+                    ->limit(5);
+            },
+        ]);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -108,6 +117,23 @@ class PersonaController extends Controller
 
         if (!$validated['bautismo_agua']) {
             $validated['fecha_bautismo_agua'] = null;
+        }
+
+        // Auto-record tutoriado history when pastor_id changes.
+        // Done BEFORE the update so getOriginal() still reflects the stored value
+        // and the diff between old and new is correctly captured.
+        $oldPastorId = $persona->getOriginal('pastor_id');
+        $newPastorId = $validated['pastor_id'] ?? null;
+
+        if ($oldPastorId !== $newPastorId) {
+            \App\Models\TutoriadoHistorial::create([
+                'persona_id' => $persona->id,
+                'tutor_anterior_id' => $oldPastorId,
+                'tutor_nuevo_id' => $newPastorId,
+                'fecha_cambio' => now(),
+                'cambiado_por' => auth()->id(),
+                'motivo' => $request->input('tutor_motivo'),
+            ]);
         }
 
         $persona->update($validated);

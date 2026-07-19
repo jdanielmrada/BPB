@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Traits\HasHistory;
 
 class Persona extends Model
@@ -72,6 +73,11 @@ class Persona extends Model
     public function historiales()
     {
         return $this->hasMany(Historial::class, 'persona_id');
+    }
+
+    public function historialTutoriado(): HasMany
+    {
+        return $this->hasMany(TutoriadoHistorial::class, 'persona_id');
     }
 
     public function getNombreCompletoAttribute()

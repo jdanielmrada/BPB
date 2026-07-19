@@ -48,6 +48,7 @@ use App\Http\Controllers\Gestor\EventoController;
 use App\Http\Controllers\Gestor\CursoController;
 use App\Http\Controllers\Gestor\CursoEdicionController;
 use App\Http\Controllers\Gestor\CursoEdicionEstudianteController;
+use App\Http\Controllers\Gestor\TutoriadoController;
 
 Route::get('/gestor/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/gestor/login', [LoginController::class, 'login']);
@@ -60,6 +61,10 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
         Route::get('/dashboard', function () {
             return inertia('Gestor/Dashboard');
         })->middleware('can:ver_dashboard')->name('dashboard');
+
+        // Tutoriado — Dashboard y estadísticas de asignación pastoral.
+        Route::get('/tutoriado', [TutoriadoController::class, 'dashboard'])
+            ->middleware('can:gestionar_tutoriado')->name('tutoriado.dashboard');
 
         // Cambio obligatorio de contraseña — no requiere permiso explícito
         // para que un usuario no pueda quedar bloqueado por falta de permisos.
