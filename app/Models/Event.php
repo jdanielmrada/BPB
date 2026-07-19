@@ -5,10 +5,12 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Event extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'events';
 
@@ -36,6 +38,7 @@ class Event extends Model
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
         'is_featured' => 'boolean',
+        'deleted_at' => 'datetime',
     ];
 
     public function name(string $locale): string
@@ -63,5 +66,11 @@ class Event extends Model
             return 'past';
         }
         return 'ongoing';
+    }
+
+    public function ministerios(): BelongsToMany
+    {
+        return $this->belongsToMany(Ministerio::class, 'event_ministerio')
+            ->withTimestamps();
     }
 }

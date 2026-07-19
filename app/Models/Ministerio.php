@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Traits\HasHistory;
 
 class Ministerio extends Model
@@ -20,6 +21,12 @@ class Ministerio extends Model
     {
         return $this->belongsToMany(Persona::class, 'ministerio_persona')
             ->withPivot('rol')
+            ->withTimestamps();
+    }
+
+    public function eventos(): BelongsToMany
+    {
+        return $this->belongsToMany(Event::class, 'event_ministerio')
             ->withTimestamps();
     }
 }
