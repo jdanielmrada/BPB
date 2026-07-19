@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AfiCourse extends Model
 {
@@ -30,6 +31,17 @@ class AfiCourse extends Model
     public function level(): BelongsTo
     {
         return $this->belongsTo(AfiLevel::class, 'afi_level_id');
+    }
+
+    /**
+     * Editions (runnable instances) of this course. Used by the
+     * cursos index to count editions per course and by the
+     * destroy action to refuse deletion of a course that still
+     * has editions attached.
+     */
+    public function ediciones(): HasMany
+    {
+        return $this->hasMany(CursoEdicion::class, 'afi_course_id');
     }
 
     public function name(string $locale): string
