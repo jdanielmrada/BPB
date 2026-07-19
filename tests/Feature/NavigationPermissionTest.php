@@ -106,4 +106,55 @@ class NavigationPermissionTest extends TestCase
             ->getJson('/gestor/personas/search?q=')
             ->assertOk();
     }
+
+    // =========================================================
+    //  Cursos AFI (modulo-cursos-afi) — gestionar_cursos gate
+    // =========================================================
+
+    public function test_admin_can_view_cursos_index(): void
+    {
+        $this->actingAs($this->userAs('admin'))
+            ->get('/gestor/cursos')
+            ->assertOk();
+    }
+
+    public function test_profesor_cannot_view_cursos_index(): void
+    {
+        $this->actingAs($this->userAs('profesor'))
+            ->get('/gestor/cursos')
+            ->assertForbidden();
+    }
+
+    public function test_estudiante_cannot_view_cursos_index(): void
+    {
+        $this->actingAs($this->userAs('estudiante'))
+            ->get('/gestor/cursos')
+            ->assertForbidden();
+    }
+
+    public function test_superadmin_bypasses_cursos_via_gate_before(): void
+    {
+        $superadmin = $this->userAs('superadmin');
+        $this->actingAs($superadmin)
+            ->get('/gestor/cursos')
+            ->assertOk();
+    }
+
+    public function test_admin_has_gestionar_cursos(): void
+    {
+        $admin = $this->userAs('admin');
+        $this->assertTrue($admin->can('gestionar_cursos'));
+    }
+
+    public function test_profesor_lacks_gestionar_cursos(): void
+    {
+        $profesor = $this->userAs('profesor');
+        $this->assertFalse($profesor->can('gestionar_cursos'));
+    }
+
+    public function test_estudiante_lacks_gestionar_cursos(): void
+    {
+        $estudiante = $this->userAs('estudiante');
+        $this->assertFalse($estudiante->can('gestionar_cursos'));
+    }
 }
