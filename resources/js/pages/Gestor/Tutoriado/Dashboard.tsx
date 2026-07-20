@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import GestorLayout from '@/layouts/GestorLayout';
-import { Users, UserCheck, UserX, BarChart3, User } from 'lucide-react';
+import { Users, UserCheck, UserX, BarChart3, User, UserPlus, Loader2 } from 'lucide-react';
 import StatDetailModal, { StatDetailType } from './Partials/StatDetailModal';
+import AssignTutorModal, { PastorOption } from './Partials/AssignTutorModal';
 
 interface StatCard {
     label: string;
@@ -38,13 +39,59 @@ interface DashboardProps {
     };
     topTutores: TopTutor[];
     sinTutorList: PersonaSinTutor[];
+    pastores: PastorOption[];
 }
 
-export default function Dashboard({ stats, topTutores, sinTutorList }: DashboardProps) {
+export default function Dashboard({ stats, topTutores, sinTutorList, pastores }: DashboardProps) {
     const [detailModal, setDetailModal] = useState<{
         type: StatDetailType;
         title: string;
     } | null>(null);
+    const [assignModalOpen, setAssignModalOpen] = useState(false);
+    const [assigningPersonaId, setAssigningPersonaId] = useState<number | null>(null);
+    const [inlineError, setInlineError] = useState<string | null>(null);
+
+    const handleInlineAssign = async (personaId: number, tutorId: string) => {
+        if (!tutorId) return;
+        setAssigningPersonaId(personaId);
+        setInlineError(null);
+        try {
+            const response = await fetch(route('gestor.tutoriado.assign'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN':
+                        (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null)
+                            ?.content ?? '',
+                },
+                body: JSON.stringify({
+                    persona_id: personaId,
+                    tutor_id: Number(tutorId),
+                }),
+            });
+            if (!response.ok) {
+                let message = `Error ${response.status}: no se pudo asignar el tutor.`;
+                try {
+                    const data = await response.json();
+                    if (data && typeof data.message === 'string') {
+                        message = data.message;
+                    } else if (data && data.errors) {
+                        const first = Object.values(data.errors).flat()[0];
+                        if (typeof first === 'string') message = first;
+                    }
+                } catch {
+                    // keep generic message
+                }
+                throw new Error(message);
+            }
+            router.reload();
+        } catch (err) {
+            setInlineError((err as Error).message || 'Error desconocido al asignar.');
+        } finally {
+            setAssigningPersonaId(null);
+        }
+    };
 
     const statCards: StatCard[] = [
         { label: 'Total Personas', value: stats.totalPersonas, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50', type: 'total', modalTitle: 'Todas las Personas' },
@@ -140,10 +187,38 @@ export default function Dashboard({ stats, topTutores, sinTutorList }: Dashboard
 
                 {/* Personas sin tutor */}
                 <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                    <div className="flex items-center gap-2 mb-4">
-                        <UserX className="h-5 w-5 text-amber-500" />
-                        <h2 className="text-lg font-semibold text-gray-800">Personas sin tutor asignado</h2>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <UserX className="h-5 w-5 text-amber-500 shrink-0" />
+                            <h2 className="text-lg font-semibold text-gray-800 truncate">
+                                Personas sin tutor asignado
+                            </h2>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setAssignModalOpen(true)}
+                            disabled={pastores.length === 0}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0"
+                            title={pastores.length === 0 ? 'No hay tutores disponibles' : 'Asignar tutor en lote'}
+                        >
+                            <UserPlus className="h-3.5 w-3.5" />
+                            Asignar Tutor
+                        </button>
                     </div>
+
+                    {inlineError && (
+                        <div className="mb-3 flex items-start gap-2 p-2.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-md">
+                            <span className="font-medium">Error:</span>
+                            <span>{inlineError}</span>
+                            <button
+                                type="button"
+                                onClick={() => setInlineError(null)}
+                                className="ml-auto text-red-500 hover:text-red-700 text-xs font-medium"
+                            >
+                                ×
+                            </button>
+                        </div>
+                    )}
 
                     {sinTutorList.length === 0 ? (
                         <div className="flex items-center justify-center py-12 text-gray-500 bg-green-50 rounded-lg border border-dashed border-green-200">
@@ -156,30 +231,63 @@ export default function Dashboard({ stats, topTutores, sinTutorList }: Dashboard
                                     <tr>
                                         <th className="px-3 py-2 font-medium">Nombre</th>
                                         <th className="px-3 py-2 font-medium">Cargo</th>
+                                        <th className="px-3 py-2 font-medium text-right">Asignar</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {sinTutorList.map((p) => (
-                                        <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50">
-                                            <td className="px-3 py-2">
-                                                <div className="flex items-center gap-2">
-                                                    <User className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-                                                    <span className="text-sm font-medium text-gray-800">
-                                                        {p.nombres} {p.apellidos}
-                                                    </span>
-                                                </div>
-                                            </td>
-                                            <td className="px-3 py-2">
-                                                {p.cargo ? (
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                                        {p.cargo}
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-xs text-gray-400 italic">Ninguno</span>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
+                                    {sinTutorList.map((p) => {
+                                        const isRowLoading = assigningPersonaId === p.id;
+                                        return (
+                                            <tr key={p.id} className="border-b border-gray-50 hover:bg-gray-50">
+                                                <td className="px-3 py-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <User className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+                                                        <span className="text-sm font-medium text-gray-800">
+                                                            {p.nombres} {p.apellidos}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-3 py-2">
+                                                    {p.cargo ? (
+                                                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                                            {p.cargo}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-xs text-gray-400 italic">Ninguno</span>
+                                                    )}
+                                                </td>
+                                                <td className="px-3 py-2">
+                                                    <div className="flex items-center justify-end gap-1.5">
+                                                        {isRowLoading && (
+                                                            <Loader2 className="h-3.5 w-3.5 text-indigo-500 animate-spin shrink-0" />
+                                                        )}
+                                                        <select
+                                                            aria-label={`Asignar tutor a ${p.nombres} ${p.apellidos}`}
+                                                            disabled={isRowLoading || pastores.length === 0}
+                                                            defaultValue=""
+                                                            onChange={(e) => {
+                                                                const v = e.target.value;
+                                                                // Reset the select so the same value can be re-picked.
+                                                                e.currentTarget.value = '';
+                                                                if (v) handleInlineAssign(p.id, v);
+                                                            }}
+                                                            className="text-xs border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed max-w-[160px]"
+                                                        >
+                                                            <option value="" disabled>
+                                                                {pastores.length === 0 ? 'Sin tutores' : 'Seleccionar…'}
+                                                            </option>
+                                                            {pastores.map((t) => (
+                                                                <option key={t.id} value={t.id}>
+                                                                    {t.nombres} {t.apellidos}
+                                                                    {t.cargo ? ` — ${t.cargo}` : ''}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
@@ -190,14 +298,14 @@ export default function Dashboard({ stats, topTutores, sinTutorList }: Dashboard
             {/* Quick link back to Personas */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex items-center justify-between">
                 <div>
-                    <p className="text-sm font-medium text-gray-800">Gestionar asignaciones pastorales</p>
+                    <p className="text-sm font-medium text-gray-800">Gestionar personas</p>
                     <p className="text-xs text-gray-500">
-                        Para asignar o cambiar tutores de una persona, ábrela desde el directorio.
+                        Para editar datos personales o cambiar el tutor de una persona que ya tiene uno asignado, ábrela desde el directorio.
                     </p>
                 </div>
                 <Link
                     href={route('gestor.personas.index')}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-md transition-colors"
                 >
                     <Users className="h-4 w-4" />
                     Ir a Personas
@@ -212,6 +320,13 @@ export default function Dashboard({ stats, topTutores, sinTutorList }: Dashboard
                     onClose={() => setDetailModal(null)}
                 />
             )}
+
+            <AssignTutorModal
+                pastores={pastores}
+                open={assignModalOpen}
+                onClose={() => setAssignModalOpen(false)}
+                onAssigned={() => router.reload()}
+            />
         </GestorLayout>
     );
 }
