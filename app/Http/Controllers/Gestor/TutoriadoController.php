@@ -30,6 +30,15 @@ class TutoriadoController extends Controller
             ->orderBy('nombres')
             ->get(['id', 'nombres', 'apellidos', 'cargo']);
 
+        // Pastores eligible as tutors: any persona whose cargo is in the
+        // cargos_mentores whitelist (Pastor / Líder / Estudiante). Used by
+        // the inline <select> dropdowns in PR 3 and by the AssignTutorModal
+        // tutor picker.
+        $cargosPermitidos = DB::table('cargos_mentores')->pluck('cargo')->all();
+        $pastores = Persona::whereIn('cargo', $cargosPermitidos)
+            ->orderBy('nombres')
+            ->get(['id', 'nombres', 'apellidos', 'cargo']);
+
         return Inertia::render('Gestor/Tutoriado/Dashboard', [
             'stats' => [
                 'totalPersonas' => $totalPersonas,
@@ -39,6 +48,7 @@ class TutoriadoController extends Controller
             ],
             'topTutores' => $topTutores,
             'sinTutorList' => $sinTutorList,
+            'pastores' => $pastores,
         ]);
     }
 
