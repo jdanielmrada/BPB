@@ -29,6 +29,13 @@ class AfiStudent extends Model
         'is_featured' => 'boolean',
     ];
 
+    protected $appends = ['full_name'];
+
+    public function getFullNameAttribute(): string
+    {
+        return $this->persona?->nombre_completo ?? $this->persona?->nombres . ' ' . $this->persona?->apellidos ?? 'Sin nombre';
+    }
+
     public function level(): BelongsTo
     {
         return $this->belongsTo(AfiLevel::class, 'afi_level_id');

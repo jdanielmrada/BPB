@@ -15,7 +15,7 @@ class AfiController extends Controller
             ->orderBy('order')
             ->get();
 
-        $featuredStudents = AfiStudent::with('level')
+        $featuredStudents = AfiStudent::with(['level', 'persona'])
             ->where('is_featured', true)
             ->inRandomOrder()
             ->limit(6)
@@ -44,7 +44,7 @@ class AfiController extends Controller
 
     public function students(): Response
     {
-        $students = AfiStudent::with('level')
+        $students = AfiStudent::with(['level', 'persona'])
             ->where('is_featured', true)
             ->orderByDesc('joined_at')
             ->get();
