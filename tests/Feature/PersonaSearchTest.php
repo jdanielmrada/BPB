@@ -138,8 +138,41 @@ class PersonaSearchTest extends TestCase
 
         $response->assertOk();
         $response->assertJsonStructure([
-            '*' => ['id', 'nombres', 'apellidos'],
+            '*' => ['id', 'nombres', 'apellidos', 'pastor_id'],
         ]);
         $this->assertSame($persona->id, $response->json()[0]['id']);
+    }
+
+    // =========================================================
+    //  pastor_id (tutoriado — AssignTutorModal contract)
+    // =========================================================
+
+    public function test_search_response_includes_pastor_id_when_assigned(): void
+    {
+        $tutor = $this->makePersona('Carlos', 'Ramírez');
+        $persona = $this->makePersona('Juan', 'Pérez');
+        $persona->update(['pastor_id' => $tutor->id]);
+
+        $response = $this->actingAs($this->authUser())
+            ->getJson('/gestor/personas/search?q=Juan');
+
+        $response->assertOk();
+        $response->assertJsonFragment([
+            'id' => $persona->id,
+            'pastor_id' => $tutor->id,
+        ]);
+    }
+
+    public function test_search_response_includes_null_pastor_id_when_unassigned(): void
+    {
+        $this->makePersona('Juan', 'Pérez');
+
+        $response = $this->actingAs($this->authUser())
+            ->getJson('/gestor/personas/search?q=Juan');
+
+        $response->assertOk();
+        $row = $response->json()[0];
+        $this->assertArrayHasKey('pastor_id', $row);
+        $this->assertNull($row['pastor_id']);
     }
 }

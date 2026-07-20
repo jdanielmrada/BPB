@@ -175,7 +175,11 @@ class PersonaController extends Controller
             })
             ->orderBy('nombres')
             ->limit(20)
-            ->get(['id', 'nombres', 'apellidos']);
+            // `pastor_id` is needed by the AssignTutorModal (PR 3 of the
+            // tutoriado-interactivo chain) to detect reasignaciones and
+            // toggle the required motivo textarea. Safe to expose — it's
+            // already implicit in any persona row in the directorio.
+            ->get(['id', 'nombres', 'apellidos', 'pastor_id']);
 
         return response()->json($results);
     }
