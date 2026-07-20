@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import GestorLayout from '@/layouts/GestorLayout';
 import { Users, UserCheck, UserX, BarChart3, User } from 'lucide-react';
+import StatDetailModal, { StatDetailType } from './Partials/StatDetailModal';
 
 interface StatCard {
     label: string;
@@ -9,6 +10,8 @@ interface StatCard {
     icon: typeof Users;
     color: string;
     bg: string;
+    type: StatDetailType;
+    modalTitle: string;
 }
 
 interface TopTutor {
@@ -38,11 +41,16 @@ interface DashboardProps {
 }
 
 export default function Dashboard({ stats, topTutores, sinTutorList }: DashboardProps) {
+    const [detailModal, setDetailModal] = useState<{
+        type: StatDetailType;
+        title: string;
+    } | null>(null);
+
     const statCards: StatCard[] = [
-        { label: 'Total Personas', value: stats.totalPersonas, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
-        { label: 'Con Tutor', value: stats.conTutor, icon: UserCheck, color: 'text-green-600', bg: 'bg-green-50' },
-        { label: 'Sin Tutor', value: stats.sinTutor, icon: UserX, color: 'text-amber-600', bg: 'bg-amber-50' },
-        { label: 'Tutores Activos', value: stats.tutoresActivos, icon: Users, color: 'text-purple-600', bg: 'bg-purple-50' },
+        { label: 'Total Personas', value: stats.totalPersonas, icon: Users, color: 'text-blue-600', bg: 'bg-blue-50', type: 'total', modalTitle: 'Todas las Personas' },
+        { label: 'Con Tutor', value: stats.conTutor, icon: UserCheck, color: 'text-green-600', bg: 'bg-green-50', type: 'con-tutor', modalTitle: 'Personas con Tutor' },
+        { label: 'Sin Tutor', value: stats.sinTutor, icon: UserX, color: 'text-amber-600', bg: 'bg-amber-50', type: 'sin-tutor', modalTitle: 'Personas sin Tutor' },
+        { label: 'Tutores Activos', value: stats.tutoresActivos, icon: Users, color: 'text-purple-600', bg: 'bg-purple-50', type: 'tutores-activos', modalTitle: 'Tutores Activos' },
     ];
 
     const maxDisciples = topTutores.length > 0
@@ -63,7 +71,13 @@ export default function Dashboard({ stats, topTutores, sinTutorList }: Dashboard
             {/* Stats Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                 {statCards.map((card) => (
-                    <div key={card.label} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-center">
+                    <button
+                        key={card.label}
+                        type="button"
+                        onClick={() => setDetailModal({ type: card.type, title: card.modalTitle })}
+                        className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex items-center cursor-pointer hover:shadow-md hover:border-gray-200 transition-all text-left w-full"
+                        aria-label={`Ver detalle de ${card.label}`}
+                    >
                         <div className={`p-3 rounded-lg ${card.bg} ${card.color} mr-4`}>
                             <card.icon className="h-6 w-6" />
                         </div>
@@ -71,7 +85,7 @@ export default function Dashboard({ stats, topTutores, sinTutorList }: Dashboard
                             <p className="text-sm font-medium text-gray-500">{card.label}</p>
                             <h3 className="text-2xl font-bold text-gray-900">{card.value.toLocaleString()}</h3>
                         </div>
-                    </div>
+                    </button>
                 ))}
             </div>
 
@@ -189,6 +203,15 @@ export default function Dashboard({ stats, topTutores, sinTutorList }: Dashboard
                     Ir a Personas
                 </Link>
             </div>
+
+            {detailModal && (
+                <StatDetailModal
+                    type={detailModal.type}
+                    title={detailModal.title}
+                    open={true}
+                    onClose={() => setDetailModal(null)}
+                />
+            )}
         </GestorLayout>
     );
 }
