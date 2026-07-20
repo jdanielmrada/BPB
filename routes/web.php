@@ -72,6 +72,12 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->where('type', 'total|con-tutor|sin-tutor|tutores-activos')
             ->name('tutoriado.detalle');
 
+        // Asignación pastoral — single (inline dropdown) y batch (modal).
+        Route::post('/tutoriado/assign', [TutoriadoController::class, 'assign'])
+            ->middleware('can:gestionar_tutoriado')->name('tutoriado.assign');
+        Route::post('/tutoriado/batch-assign', [TutoriadoController::class, 'batchAssign'])
+            ->middleware('can:gestionar_tutoriado')->name('tutoriado.batch-assign');
+
         // Cambio obligatorio de contraseña — no requiere permiso explícito
         // para que un usuario no pueda quedar bloqueado por falta de permisos.
         Route::get('/cambiar-contrasena', [PasswordForceChangeController::class, 'showChangeForm'])->name('password.cambiar');

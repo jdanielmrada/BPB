@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Gestor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Persona;
+use App\Models\TutoriadoHistorial;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -101,5 +104,98 @@ class TutoriadoController extends Controller
             });
 
         return response()->json($personas);
+    }
+
+    /**
+     * Assign a single persona to a tutor.
+     *
+     * Records the change in tutoriado_historial following the same
+     * pattern as PersonaController@update (lines 160-169): the diff
+     * between the original and new pastor_id is captured, and a new
+     * historial row is created with auth user as cambiado_por.
+     * No-op when the tutor is unchanged (no historial row written).
+     */
+    public function assign(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'persona_id' => 'required|integer|exists:personas,id',
+            'tutor_id' => 'required|integer|exists:personas,id',
+        ]);
+
+        $persona = Persona::findOrFail($validated['persona_id']);
+        $oldPastorId = $persona->getOriginal('pastor_id');
+        $newPastorId = $validated['tutor_id'];
+
+        DB::transaction(function () use ($persona, $oldPastorId, $newPastorId) {
+            if ($oldPastorId !== $newPastorId) {
+                TutoriadoHistorial::create([
+                    'persona_id' => $persona->id,
+                    'tutor_anterior_id' => $oldPastorId,
+                    'tutor_nuevo_id' => $newPastorId,
+                    'fecha_cambio' => now(),
+                    'cambiado_por' => auth()->id(),
+                ]);
+            }
+            $persona->update(['pastor_id' => $newPastorId]);
+        });
+
+        return response()->json(['success' => true]);
+    }
+
+    /**
+     * Batch assign multiple personas to a single tutor.
+     *
+     * Used by the AssignTutorModal (PR 3). All updates run in a single
+     * transaction; if any selected persona already has a tutor, motivo
+     * is required (server-side gate against race conditions — the
+     * client also blocks this but cannot be trusted).
+     */
+    public function batchAssign(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'persona_ids' => 'required|array|min:1',
+            'persona_ids.*' => 'integer|exists:personas,id',
+            'tutor_id' => 'required|integer|exists:personas,id',
+            'motivo' => 'nullable|string|max:500',
+        ]);
+
+        $personas = Persona::whereIn('id', $validated['persona_ids'])->get();
+        $motivo = $validated['motivo'] ?? null;
+
+        // If any selected persona already has a tutor, motivo becomes required.
+        // This is the server-side guard against race conditions (two users
+        // assigning the same persona simultaneously) — the client also blocks
+        // submit, but the server is the authoritative gate.
+        $hasExistingTutors = $personas->whereNotNull('pastor_id')->isNotEmpty();
+        if ($hasExistingTutors && trim((string) $motivo) === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'El motivo es obligatorio cuando se reasignan personas que ya tienen tutor.',
+            ], 422);
+        }
+
+        DB::transaction(function () use ($personas, $validated, $motivo) {
+            $newPastorId = $validated['tutor_id'];
+            foreach ($personas as $persona) {
+                $oldPastorId = $persona->getOriginal('pastor_id');
+                if ($oldPastorId !== $newPastorId) {
+                    TutoriadoHistorial::create([
+                        'persona_id' => $persona->id,
+                        'tutor_anterior_id' => $oldPastorId,
+                        'tutor_nuevo_id' => $newPastorId,
+                        'fecha_cambio' => now(),
+                        'cambiado_por' => auth()->id(),
+                        'motivo' => $motivo,
+                    ]);
+                }
+                $persona->update(['pastor_id' => $newPastorId]);
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'assigned' => $personas->count(),
+            'skipped' => 0,
+        ]);
     }
 }
