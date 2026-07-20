@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\AfiLevel;
+use App\Models\AfiStudent;
 use App\Models\Event;
+use App\Models\Familia;
+use App\Models\Persona;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,9 +25,17 @@ class HomeController extends Controller
             ->orderBy('order')
             ->get();
 
+        $stats = [
+            'members' => Persona::count(),
+            'levels' => AfiLevel::count(),
+            'events' => Event::where('starts_at', '>=', now())->count(),
+            'families' => Familia::count(),
+        ];
+
         return Inertia::render('Home', [
             'levels' => $levels,
             'featuredEvents' => $featuredEvents,
+            'stats' => $stats,
         ]);
     }
 }

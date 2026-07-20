@@ -18,6 +18,12 @@ import { cn } from '@/lib/utils';
 interface HomeProps {
     levels: AfiLevelModel[];
     featuredEvents: EventModel[];
+    stats: {
+        members: number;
+        levels: number;
+        events: number;
+        families: number;
+    };
 }
 
 const slidesData = [
@@ -50,7 +56,7 @@ const floatingVerses = [
     { es: "Fiel es el que os llama", en: "Faithful is He who calls you", className: "bottom-[18%] right-[8%] text-bpb-yellow-dark" },
 ];
 
-export default function Home({ levels, featuredEvents }: HomeProps) {
+export default function Home({ levels, featuredEvents, stats }: HomeProps) {
     const { t } = useTranslation(['home', 'common']);
     const { props } = usePage<SharedData>();
     const locale = (props.locale ?? 'es') as 'es' | 'en';
@@ -219,7 +225,7 @@ export default function Home({ levels, featuredEvents }: HomeProps) {
             </section>
 
             {/* ===== STATS ===== */}
-            <Stats />
+            <Stats stats={stats} />
 
             {/* ===== ABOUT PREVIEW ===== */}
             <section data-nav-theme="light" className="py-20 lg:py-28">
