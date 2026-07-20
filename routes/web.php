@@ -66,6 +66,12 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
         Route::get('/tutoriado', [TutoriadoController::class, 'dashboard'])
             ->middleware('can:gestionar_tutoriado')->name('tutoriado.dashboard');
 
+        // Detalle de estadísticas (drilldown por categoría: total/con-tutor/sin-tutor/tutores-activos).
+        Route::get('/tutoriado/detalle/{type}', [TutoriadoController::class, 'detalle'])
+            ->middleware('can:gestionar_tutoriado')
+            ->where('type', 'total|con-tutor|sin-tutor|tutores-activos')
+            ->name('tutoriado.detalle');
+
         // Cambio obligatorio de contraseña — no requiere permiso explícito
         // para que un usuario no pueda quedar bloqueado por falta de permisos.
         Route::get('/cambiar-contrasena', [PasswordForceChangeController::class, 'showChangeForm'])->name('password.cambiar');
@@ -77,6 +83,8 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
         // model ID and 404 on route model binding.
         Route::get('/personas/search', [PersonaController::class, 'search'])
             ->name('personas.search');
+        Route::get('/personas/cedula-check', [PersonaController::class, 'cedulaCheck'])
+            ->name('personas.cedula-check');
         Route::get('/personas', [PersonaController::class, 'index'])
             ->middleware('can:ver_personas')->name('personas.index');
         Route::get('/personas/create', [PersonaController::class, 'create'])
