@@ -49,6 +49,7 @@ use App\Http\Controllers\Gestor\CursoController;
 use App\Http\Controllers\Gestor\CursoEdicionController;
 use App\Http\Controllers\Gestor\CursoEdicionEstudianteController;
 use App\Http\Controllers\Gestor\TutoriadoController;
+use App\Http\Controllers\Gestor\SiteSettingController;
 
 Route::get('/gestor/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/gestor/login', [LoginController::class, 'login']);
@@ -77,6 +78,12 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->middleware('can:gestionar_tutoriado')->name('tutoriado.assign');
         Route::post('/tutoriado/batch-assign', [TutoriadoController::class, 'batchAssign'])
             ->middleware('can:gestionar_tutoriado')->name('tutoriado.batch-assign');
+
+        // Configuración del sitio — datos de iglesia, redes, horarios.
+        Route::get('/settings', [SiteSettingController::class, 'edit'])
+            ->middleware('can:gestionar_cargos')->name('settings.edit');
+        Route::put('/settings', [SiteSettingController::class, 'update'])
+            ->middleware('can:gestionar_cargos')->name('settings.update');
 
         // Cambio obligatorio de contraseña — no requiere permiso explícito
         // para que un usuario no pueda quedar bloqueado por falta de permisos.

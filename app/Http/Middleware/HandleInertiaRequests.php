@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use App\Models\SiteSetting;
 use Spatie\Permission\Models\Permission;
 
 class HandleInertiaRequests extends Middleware
@@ -50,6 +51,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'locale' => app()->getLocale(),
             'availableLocales' => ['es', 'en'],
+            'site_settings' => SiteSetting::cached(),
         ]);
     }
 

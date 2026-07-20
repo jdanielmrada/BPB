@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { Clock, Facebook, Instagram, Mail, MapPin, Phone, Send, Youtube } from 'lucide-react';
 import { useState } from 'react';
@@ -14,6 +14,8 @@ import { fadeInUp, staggerContainer, viewportOnce } from '@/lib/motion';
 
 export default function Contact() {
     const { t } = useTranslation('contact');
+    const { props } = usePage();
+    const site = (props as any).site_settings as Record<string, string> | undefined;
     const [sending, setSending] = useState(false);
     const [sent, setSent] = useState(false);
     const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
@@ -87,24 +89,24 @@ export default function Contact() {
                                     <ul className="space-y-3 text-sm text-foreground/80 dark:text-white/80">
                                         <li className="flex items-center gap-3">
                                             <Clock className="h-4 w-4 text-bpb-yellow-dark dark:text-bpb-yellow" />
-                                            <span>{(t('info.address') === 'Dirección') ? 'Domingo · 9:00 AM y 11:00 AM' : 'Sunday · 9:00 AM & 11:00 AM'}</span>
+                                            <span>{site?.['schedule.sunday'] || (t('info.address') === 'Dirección' ? 'Domingo · 9:00 AM y 11:00 AM' : 'Sunday · 9:00 AM & 11:00 AM')}</span>
                                         </li>
                                         <li className="flex items-center gap-3">
                                             <Clock className="h-4 w-4 text-bpb-yellow-dark dark:text-bpb-yellow" />
-                                            <span>{(t('info.address') === 'Dirección') ? 'Miércoles · 7:30 PM' : 'Wednesday · 7:30 PM'}</span>
+                                            <span>{site?.['schedule.wednesday'] || (t('info.address') === 'Dirección' ? 'Miércoles · 7:30 PM' : 'Wednesday · 7:30 PM')}</span>
                                         </li>
                                         <li className="flex items-center gap-3">
                                             <Clock className="h-4 w-4 text-bpb-yellow-dark dark:text-bpb-yellow" />
-                                            <span>{(t('info.address') === 'Dirección') ? 'Viernes · 7:30 PM (jóvenes)' : 'Friday · 7:30 PM (youth)'}</span>
+                                            <span>{site?.['schedule.friday'] || (t('info.address') === 'Dirección' ? 'Viernes · 7:30 PM (jóvenes)' : 'Friday · 7:30 PM (youth)')}</span>
                                         </li>
                                     </ul>
                                 </CardContent>
                             </Card>
 
                             {[
-                                { Icon: MapPin, label: t('info.address'), value: t('info.addressValue') },
-                                { Icon: Phone, label: t('info.phone'), value: t('info.phoneValue') },
-                                { Icon: Mail, label: t('info.email'), value: t('info.emailValue') },
+                                { Icon: MapPin, label: t('info.address'), value: site?.['church.address'] || t('info.addressValue') },
+                                { Icon: Phone, label: t('info.phone'), value: site?.['church.phone'] || t('info.phoneValue') },
+                                { Icon: Mail, label: t('info.email'), value: site?.['church.email'] || t('info.emailValue') },
                             ].map(({ Icon, label, value }) => (
                                 <motion.div key={label} variants={fadeInUp} className="flex items-start gap-4">
                                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bpb-yellow/15 text-bpb-yellow-dark">
@@ -123,13 +125,15 @@ export default function Contact() {
                                 </h3>
                                 <div className="flex items-center gap-3">
                                     {[
-                                        { Icon: Instagram, label: t('social.instagram') },
-                                        { Icon: Facebook, label: t('social.facebook') },
-                                        { Icon: Youtube, label: t('social.youtube') },
-                                    ].map(({ Icon, label }) => (
+                                        { Icon: Instagram, label: t('social.instagram'), url: site?.['social.instagram'] || '#' },
+                                        { Icon: Facebook, label: t('social.facebook'), url: site?.['social.facebook'] || '#' },
+                                        { Icon: Youtube, label: t('social.youtube'), url: site?.['social.youtube'] || '#' },
+                                    ].map(({ Icon, label, url }) => (
                                         <a
                                             key={label}
-                                            href="#"
+                                            href={url}
+                                            target={url !== '#' ? '_blank' : undefined}
+                                            rel={url !== '#' ? 'noreferrer' : undefined}
                                             aria-label={label}
                                             className="flex h-11 w-11 items-center justify-center rounded-full border border-border/60 bg-card text-foreground transition hover:border-bpb-green/50 hover:bg-bpb-green/5 hover:text-bpb-green-dark"
                                         >

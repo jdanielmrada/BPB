@@ -105,7 +105,7 @@ export default function GestorLayout({ children }: PropsWithChildren) {
         { name: 'Ministerios', href: route('gestor.ministerios.index'), active: route().current('gestor.ministerios.*'), icon: Church },
         { name: 'Eventos', href: route('gestor.eventos.index'), active: route().current('gestor.eventos.*'), icon: Calendar },
         { name: 'Roles y Permisos', href: route('gestor.roles.index'), active: route().current('gestor.roles.*'), icon: Shield },
-        { name: 'Configuración', href: '#', active: false, icon: Settings },
+        { name: 'Configuración', href: route('gestor.settings.edit'), active: route().current('gestor.settings.*'), icon: Settings },
     ];
 
     // Filter out nav items the user lacks permission to see.

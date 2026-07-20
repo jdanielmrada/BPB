@@ -8,6 +8,7 @@ export function Footer() {
     const { t } = useTranslation(['footer', 'nav', 'common']);
     const { props } = usePage();
     const locale = (props.locale ?? 'es') as 'es' | 'en';
+    const site = (props as any).site_settings as Record<string, string> | undefined;
 
     return (
         <footer className="relative overflow-hidden bg-background text-foreground dark:bg-bpb-gradient-dark dark:text-white transition-colors duration-300">
@@ -23,7 +24,7 @@ export function Footer() {
                         <p className="mb-6 max-w-xs text-sm leading-relaxed text-foreground/70 dark:text-white/70">{t('description')}</p>
                         <div className="flex items-center gap-3">
                             <a
-                                href="https://instagram.com"
+                                href={site?.['social.instagram'] || '#'}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground/5 ring-1 ring-foreground/10 text-foreground dark:bg-white/5 dark:ring-white/10 dark:text-white transition hover:bg-bpb-yellow/10 dark:hover:bg-bpb-yellow/10 hover:ring-bpb-yellow/50 dark:hover:ring-bpb-yellow/50"
@@ -32,7 +33,7 @@ export function Footer() {
                                 <Instagram className="h-4 w-4" />
                             </a>
                             <a
-                                href="https://facebook.com"
+                                href={site?.['social.facebook'] || '#'}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground/5 ring-1 ring-foreground/10 text-foreground dark:bg-white/5 dark:ring-white/10 dark:text-white transition hover:bg-bpb-yellow/10 dark:hover:bg-bpb-yellow/10 hover:ring-bpb-yellow/50 dark:hover:ring-bpb-yellow/50"
@@ -41,7 +42,7 @@ export function Footer() {
                                 <Facebook className="h-4 w-4" />
                             </a>
                             <a
-                                href="https://youtube.com"
+                                href={site?.['social.youtube'] || '#'}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground/5 ring-1 ring-foreground/10 text-foreground dark:bg-white/5 dark:ring-white/10 dark:text-white transition hover:bg-bpb-yellow/10 dark:hover:bg-bpb-yellow/10 hover:ring-bpb-yellow/50 dark:hover:ring-bpb-yellow/50"
@@ -74,15 +75,15 @@ export function Footer() {
                         <ul className="space-y-3 text-sm text-foreground/70 dark:text-white/70">
                             <li className="flex items-start gap-2">
                                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-bpb-yellow-dark dark:text-bpb-yellow" />
-                                <span>{t('address')}</span>
+                                <span>{site?.['church.address'] || t('address')}</span>
                             </li>
                             <li className="flex items-center gap-2">
                                 <Phone className="h-4 w-4 shrink-0 text-bpb-yellow-dark dark:text-bpb-yellow" />
-                                <a href="tel:+18090000000" className="transition hover:text-foreground dark:hover:text-white">{t('phone')}</a>
+                                <a href={`tel:${site?.['church.phone'] || ''}`} className="transition hover:text-foreground dark:hover:text-white">{site?.['church.phone'] || t('phone')}</a>
                             </li>
                             <li className="flex items-center gap-2">
                                 <Mail className="h-4 w-4 shrink-0 text-bpb-yellow-dark dark:text-bpb-yellow" />
-                                <a href="mailto:contacto@bpb.do" className="transition hover:text-foreground dark:hover:text-white">{t('email')}</a>
+                                <a href={`mailto:${site?.['church.email'] || ''}`} className="transition hover:text-foreground dark:hover:text-white">{site?.['church.email'] || t('email')}</a>
                             </li>
                         </ul>
                     </div>
@@ -93,9 +94,9 @@ export function Footer() {
                             {t('schedule.title')}
                         </h3>
                         <ul className="space-y-3 text-sm text-foreground/70 dark:text-white/70">
-                            <li>{t('schedule.sunday')}</li>
-                            <li>{t('schedule.wednesday')}</li>
-                            <li>{t('schedule.friday')}</li>
+                            <li>{site?.['schedule.sunday'] || t('schedule.sunday')}</li>
+                            <li>{site?.['schedule.wednesday'] || t('schedule.wednesday')}</li>
+                            <li>{site?.['schedule.friday'] || t('schedule.friday')}</li>
                         </ul>
                         <div className="mt-6 md:hidden">
                             <LanguageSwitcher />
