@@ -152,7 +152,7 @@ export default function AfiLevel({ level, otherLevels }: Props) {
                                         <span className={cn('mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full', level.color_token === 'green' ? 'bg-level-green/15 text-level-green-dark' : level.color_token === 'yellow' ? 'bg-level-yellow/20 text-level-yellow-dark' : 'bg-level-black/15 text-level-black-dark')}>
                                             <Check className="h-4 w-4" />
                                         </span>
-                                        <p className="text-sm leading-relaxed md:text-base">{objective.replace(/^[•\-]\s*/, '')}</p>
+                                        <p className="text-sm leading-relaxed md:text-base">{objective.replace(/^[•-]\s*/, '')}</p>
                                     </motion.li>
                                 ))}
                             </motion.ul>
