@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -7,23 +7,24 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { SectionTitle } from '@/components/public/SectionTitle';
-import { CtaSection } from '@/components/public/CtaSection';
+import AfiWhatsAppModal from '@/components/afi/AfiWhatsAppModal';
 import { AfiTimeline } from '@/components/afi/AfiTimeline';
 import { StudentGrid } from '@/components/afi/StudentCard';
 import { CourseGrid } from '@/components/afi/CourseCard';
 import { fadeInUp, staggerContainer, viewportOnce } from '@/lib/motion';
-import type { AfiLevelModel, AfiStudentModel } from '@/types';
+import type { AfiCourseModel, AfiLevelModel, AfiStudentModel } from '@/types';
 
 interface Props {
     levels: AfiLevelModel[];
     featuredStudents: AfiStudentModel[];
+    featuredCourses: AfiCourseModel[];
 }
 
-export default function AfiIndex({ levels, featuredStudents }: Props) {
+export default function AfiIndex({ levels, featuredStudents, featuredCourses }: Props) {
     const { t } = useTranslation('afi');
-
-    // Featured courses: take first 6 from all levels
-    const featuredCourses = levels.flatMap((l) => l.courses ?? []).slice(0, 6);
+    const { props } = usePage();
+    const site = (props as any).site_settings as Record<string, string> | undefined;
+    const whatsapp = site?.['whatsapp.number'] || null;
 
     return (
         <PublicLayout>
@@ -111,6 +112,19 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
                         subtitle={t('courses.subtitle')}
                     />
                     <CourseGrid courses={featuredCourses} />
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={viewportOnce}
+                        transition={{ delay: 0.3 }}
+                        className="mt-12 text-center"
+                    >
+                        <Button asChild size="lg" variant="outline" className="rounded-full px-8">
+                            <Link href={route('afi.courses')}>
+                                {t('courses.viewAll')} →
+                            </Link>
+                        </Button>
+                    </motion.div>
                 </div>
             </section>
 
@@ -142,12 +156,24 @@ export default function AfiIndex({ levels, featuredStudents }: Props) {
             )}
 
             {/* CTA */}
-            <CtaSection
-                title={t('cta.title')}
-                body={t('cta.body')}
-                primary={{ label: t('cta.primaryCta'), href: route('contact') }}
-                secondary={{ label: t('cta.secondaryCta'), href: route('contact') }}
-            />
+            <section data-nav-theme="light" className="bg-bpb-cream py-20">
+                <div className="container mx-auto px-4 lg:px-8 text-center">
+                    <h2 className="font-display text-2xl font-bold md:text-3xl">{t('cta.title')}</h2>
+                    <p className="mt-4 max-w-xl mx-auto text-muted-foreground">{t('cta.body')}</p>
+                    <div className="mt-8 flex flex-wrap justify-center gap-4">
+                        <AfiWhatsAppModal
+                            whatsapp={whatsapp}
+                            contextType="AFI"
+                            contextName="Escuela de Formación"
+                            triggerLabel={t('cta.primaryCta')}
+                            triggerClassName="rounded-full bg-[#25D366] px-10 h-14 text-base font-semibold text-white shadow-lg shadow-[#25D366]/30 hover:bg-[#128C7E]"
+                        />
+                        <Button asChild size="lg" variant="outline" className="rounded-full px-8 h-14">
+                            <Link href={route('afi.index')}>{t('cta.secondaryCta')}</Link>
+                        </Button>
+                    </div>
+                </div>
+            </section>
         </PublicLayout>
     );
 }

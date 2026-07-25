@@ -23,5 +23,10 @@ class CargosMentores extends Model
      */
     protected $fillable = [
         'cargo',
+        'es_profesor',
+    ];
+
+    protected $casts = [
+        'es_profesor' => 'boolean',
     ];
 }

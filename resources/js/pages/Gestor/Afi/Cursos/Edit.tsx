@@ -12,6 +12,12 @@ interface Level {
     name_en: string;
 }
 
+interface Profesor {
+    id: number;
+    nombres: string;
+    apellidos: string;
+}
+
 interface Curso {
     id: number;
     name_es: string;
@@ -21,9 +27,10 @@ interface Curso {
     order: number;
     duration_hours: number | null;
     afi_level_id: number | null;
+    profesor_id: number | null;
 }
 
-export default function Edit({ curso, levels }: { curso: Curso; levels: Level[] }) {
+export default function Edit({ curso, levels, profesores }: { curso: Curso; levels: Level[]; profesores: Profesor[] }) {
     const { data, setData, put, processing, errors } = useForm<{
         name_es: string;
         name_en: string;
@@ -32,6 +39,7 @@ export default function Edit({ curso, levels }: { curso: Curso; levels: Level[] 
         order: string;
         duration_hours: string;
         afi_level_id: string;
+        profesor_id: string;
     }>({
         name_es: curso.name_es,
         name_en: curso.name_en,
@@ -40,6 +48,7 @@ export default function Edit({ curso, levels }: { curso: Curso; levels: Level[] 
         order: curso.order != null ? String(curso.order) : '',
         duration_hours: curso.duration_hours != null ? String(curso.duration_hours) : '',
         afi_level_id: curso.afi_level_id != null ? String(curso.afi_level_id) : '',
+        profesor_id: curso.profesor_id != null ? String(curso.profesor_id) : '',
     });
 
     const submit = (e: React.FormEvent) => {
@@ -111,6 +120,24 @@ export default function Edit({ curso, levels }: { curso: Curso; levels: Level[] 
                                 ))}
                             </select>
                             {errors.afi_level_id && <p className="text-red-500 text-sm">{errors.afi_level_id}</p>}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="profesor_id">Profesor</Label>
+                            <select
+                                id="profesor_id"
+                                value={data.profesor_id}
+                                onChange={(e) => setData('profesor_id', e.target.value)}
+                                className={`flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm ${
+                                    errors.profesor_id ? 'border-red-500' : 'border-input'
+                                }`}
+                            >
+                                <option value="">Sin profesor asignado</option>
+                                {profesores.map((p) => (
+                                    <option key={p.id} value={p.id}>{p.nombres} {p.apellidos}</option>
+                                ))}
+                            </select>
+                            {errors.profesor_id && <p className="text-red-500 text-sm">{errors.profesor_id}</p>}
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

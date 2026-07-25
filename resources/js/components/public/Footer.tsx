@@ -1,8 +1,23 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Facebook, Instagram, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-
 import { LanguageSwitcher } from '@/components/public/LanguageSwitcher';
+
+function TikTokIcon({ className }: { className?: string }) {
+    return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+        </svg>
+    );
+}
+
+function WhatsAppIcon({ className }: { className?: string }) {
+    return (
+        <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+        </svg>
+    );
+}
 
 export function Footer() {
     const { t } = useTranslation(['footer', 'nav', 'common']);
@@ -50,6 +65,24 @@ export function Footer() {
                             >
                                 <Youtube className="h-4 w-4" />
                             </a>
+                            <a
+                                href={site?.['social.tiktok'] || '#'}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground/5 ring-1 ring-foreground/10 text-foreground dark:bg-white/5 dark:ring-white/10 dark:text-white transition hover:bg-bpb-yellow/10 dark:hover:bg-bpb-yellow/10 hover:ring-bpb-yellow/50 dark:hover:ring-bpb-yellow/50"
+                                aria-label="TikTok"
+                            >
+                                <TikTokIcon className="h-4 w-4" />
+                            </a>
+                            <a
+                                href={site?.['social.whatsapp'] || '#'}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground/5 ring-1 ring-foreground/10 text-foreground dark:bg-white/5 dark:ring-white/10 dark:text-white transition hover:bg-bpb-yellow/10 dark:hover:bg-bpb-yellow/10 hover:ring-bpb-yellow/50 dark:hover:ring-bpb-yellow/50"
+                                aria-label="WhatsApp"
+                            >
+                                <WhatsAppIcon className="h-4 w-4" />
+                            </a>
                         </div>
                     </div>
 
@@ -61,6 +94,9 @@ export function Footer() {
                         <ul className="space-y-3 text-sm text-foreground/70 dark:text-white/70">
                             <li><Link href={route('home')} className="transition hover:text-foreground dark:hover:text-white">{t('nav:home')}</Link></li>
                             <li><Link href={route('about')} className="transition hover:text-foreground dark:hover:text-white">{t('nav:about')}</Link></li>
+                            <li><Link href={route('mision-vision')} className="transition hover:text-foreground dark:hover:text-white">{t('nav:misionVision')}</Link></li>
+                            <li><Link href={route('pastores')} className="transition hover:text-foreground dark:hover:text-white">{t('nav:pastores')}</Link></li>
+                            <li><Link href={route('ministerios')} className="transition hover:text-foreground dark:hover:text-white">{t('nav:ministerios')}</Link></li>
                             <li><Link href={route('afi.index')} className="transition hover:text-foreground dark:hover:text-white">{t('nav:afi')}</Link></li>
                             <li><Link href={route('events.index')} className="transition hover:text-foreground dark:hover:text-white">{t('nav:events')}</Link></li>
                             <li><Link href={route('contact')} className="transition hover:text-foreground dark:hover:text-white">{t('nav:contact')}</Link></li>

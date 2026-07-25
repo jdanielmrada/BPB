@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { SectionTitle } from '@/components/public/SectionTitle';
 import { CourseGrid } from '@/components/afi/CourseCard';
-import { CtaSection } from '@/components/public/CtaSection';
+import AfiWhatsAppModal from '@/components/afi/AfiWhatsAppModal';
 import { fadeInUp, staggerContainer, viewportOnce } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { AfiLevelModel } from '@/types';
@@ -52,6 +52,8 @@ export default function AfiLevel({ level, otherLevels }: Props) {
     const { t } = useTranslation('afi');
     const { props } = usePage();
     const locale = (props.locale ?? 'es') as 'es' | 'en';
+    const site = (props as any).site_settings as Record<string, string> | undefined;
+    const whatsapp = site?.['whatsapp.number'] || null;
 
     const colors = colorClasses[level.color_token];
 
@@ -70,13 +72,13 @@ export default function AfiLevel({ level, otherLevels }: Props) {
                         initial={{ opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 0.4 }}
-                        className="mb-6 flex items-center gap-2 text-sm text-muted-foreground"
+                        className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
                     >
                         <Link href={route('afi.index')} className="transition hover:text-foreground">
                             AFI
                         </Link>
                         <span>/</span>
-                        <span className="font-semibold text-foreground">{locale === 'en' ? level.name_en : level.name_es}</span>
+                        <span className="font-semibold text-foreground truncate">{locale === 'en' ? level.name_en : level.name_es}</span>
                     </motion.nav>
 
                     <motion.div
@@ -94,7 +96,7 @@ export default function AfiLevel({ level, otherLevels }: Props) {
                                 {level.duration_weeks} {t('level.weeks')}
                             </span>
                         </motion.div>
-                        <motion.h1 variants={fadeInUp} className={cn('font-display text-5xl font-bold leading-[0.95] tracking-tight md:text-6xl lg:text-7xl', colors.text)}>
+                        <motion.h1 variants={fadeInUp} className={cn('font-display text-5xl font-bold leading-[0.95] tracking-tight md:text-6xl lg:text-7xl break-words', colors.text)}>
                             {locale === 'en' ? level.name_en : level.name_es}
                         </motion.h1>
                         <motion.p variants={fadeInUp} className="mt-3 text-lg font-medium uppercase tracking-wide text-muted-foreground">
@@ -104,12 +106,13 @@ export default function AfiLevel({ level, otherLevels }: Props) {
                             {locale === 'en' ? level.description_en : level.description_es}
                         </motion.p>
                         <motion.div variants={fadeInUp} className="mt-8 flex flex-wrap gap-3">
-                            <Button asChild size="lg" className="rounded-full bg-foreground px-8 text-background hover:opacity-90">
-                                <Link href={route('contact')}>
-                                    {t('cta.primaryCta')}
-                                    <ArrowRight className="h-4 w-4" />
-                                </Link>
-                            </Button>
+                            <AfiWhatsAppModal
+                                whatsapp={whatsapp}
+                                contextType="Nivel AFI"
+                                contextName={locale === 'en' ? level.name_en : level.name_es}
+                                triggerLabel={t('cta.primaryCta')}
+                                triggerClassName="rounded-full bg-foreground px-8 text-background hover:opacity-90"
+                            />
                             <Button asChild size="lg" variant="outline" className="rounded-full px-8">
                                 <Link href={route('afi.index')}>
                                     <ArrowLeft className="h-4 w-4" />
@@ -202,11 +205,21 @@ export default function AfiLevel({ level, otherLevels }: Props) {
                 </section>
             )}
 
-            <CtaSection
-                title={t('cta.title')}
-                body={t('cta.body')}
-                primary={{ label: t('cta.primaryCta'), href: route('contact') }}
-            />
+            <section data-nav-theme="light" className="bg-bpb-cream py-20">
+                <div className="container mx-auto px-4 lg:px-8 text-center">
+                    <h2 className="font-display text-2xl font-bold md:text-3xl">{t('cta.title')}</h2>
+                    <p className="mt-4 max-w-xl mx-auto text-muted-foreground">{t('cta.body')}</p>
+                    <div className="mt-8 flex justify-center">
+                        <AfiWhatsAppModal
+                            whatsapp={whatsapp}
+                            contextType="Nivel AFI"
+                            contextName={locale === 'en' ? level.name_en : level.name_es}
+                            triggerLabel={t('cta.primaryCta')}
+                            triggerClassName="rounded-full bg-[#25D366] px-10 h-14 text-base font-semibold text-white shadow-lg shadow-[#25D366]/30 hover:bg-[#128C7E]"
+                        />
+                    </div>
+                </div>
+            </section>
         </PublicLayout>
     );
 }

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Gestor;
 use App\Http\Controllers\Controller;
 use App\Models\AfiCourse;
 use App\Models\AfiLevel;
+use App\Models\CargosMentores;
+use App\Models\Persona;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -21,6 +23,7 @@ class CursoController extends Controller
     {
         $query = AfiCourse::query()
             ->with('level')
+            ->with('profesor')
             ->withCount('ediciones');
 
         if ($request->filled('search')) {
@@ -62,8 +65,14 @@ class CursoController extends Controller
             ->select('id', 'name_es', 'name_en')
             ->get();
 
+        $profesores = Persona::whereIn('cargo', CargosMentores::where('es_profesor', true)->pluck('cargo'))
+            ->orderBy('nombres')
+            ->select('id', 'nombres', 'apellidos')
+            ->get();
+
         return Inertia::render('Gestor/Afi/Cursos/Create', [
             'levels' => $levels,
+            'profesores' => $profesores,
         ]);
     }
 
@@ -77,6 +86,8 @@ class CursoController extends Controller
             'order' => 'nullable|integer|min:0',
             'duration_hours' => 'nullable|integer|min:1',
             'afi_level_id' => 'nullable|integer|exists:afi_levels,id',
+            'requiere_nivel_id' => 'nullable|integer|exists:afi_levels,id',
+            'profesor_id' => 'nullable|integer|exists:personas,id',
         ]);
 
         AfiCourse::create($validated);
@@ -89,6 +100,8 @@ class CursoController extends Controller
     {
         $curso->load([
             'level',
+            'profesor',
+            'requiereNivel',
             'ediciones.profesor',
         ]);
         $curso->ediciones->loadCount('estudiantes');
@@ -104,9 +117,15 @@ class CursoController extends Controller
             ->select('id', 'name_es', 'name_en')
             ->get();
 
+        $profesores = Persona::whereIn('cargo', CargosMentores::where('es_profesor', true)->pluck('cargo'))
+            ->orderBy('nombres')
+            ->select('id', 'nombres', 'apellidos')
+            ->get();
+
         return Inertia::render('Gestor/Afi/Cursos/Edit', [
             'curso' => $curso,
             'levels' => $levels,
+            'profesores' => $profesores,
         ]);
     }
 
@@ -120,6 +139,8 @@ class CursoController extends Controller
             'order' => 'nullable|integer|min:0',
             'duration_hours' => 'nullable|integer|min:1',
             'afi_level_id' => 'nullable|integer|exists:afi_levels,id',
+            'requiere_nivel_id' => 'nullable|integer|exists:afi_levels,id',
+            'profesor_id' => 'nullable|integer|exists:personas,id',
         ]);
 
         $curso->update($validated);

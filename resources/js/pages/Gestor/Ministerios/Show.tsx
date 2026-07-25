@@ -29,11 +29,8 @@ interface MinisterioShow {
 }
 
 const ROL_COLORS: Record<string, string> = {
-    servidor: 'bg-blue-100 text-blue-800 border-blue-200',
-    coordinador: 'bg-purple-100 text-purple-800 border-purple-200',
-    colaborador: 'bg-green-100 text-green-800 border-green-200',
-    lider: 'bg-amber-100 text-amber-800 border-amber-200',
-    otro: 'bg-slate-100 text-slate-800 border-slate-200',
+    administrador: 'bg-amber-100 text-amber-800 border-amber-200',
+    miembro: 'bg-blue-100 text-blue-800 border-blue-200',
 };
 
 export default function Show({ ministerio }: { ministerio: MinisterioShow }) {
@@ -72,7 +69,7 @@ export default function Show({ ministerio }: { ministerio: MinisterioShow }) {
                             {ministerio.nombre}
                         </h1>
                         <p className="text-sm text-gray-500">
-                            {servidorCount} servidor{servidorCount === 1 ? '' : 'es'}
+                            {servidorCount} miembro{servidorCount === 1 ? '' : 's'}
                         </p>
                     </div>
                     <div className="flex gap-2">
@@ -124,7 +121,7 @@ export default function Show({ ministerio }: { ministerio: MinisterioShow }) {
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
                     <h3 className="text-base font-semibold text-gray-900 flex items-center gap-2 mb-4">
                         <Crown className="h-4 w-4 text-amber-500" />
-                        Líder del ministerio
+                        Administrador del ministerio
                     </h3>
                     {ministerio.lider ? (
                         <div className="flex items-center gap-3">
@@ -135,12 +132,12 @@ export default function Show({ ministerio }: { ministerio: MinisterioShow }) {
                                 <p className="font-medium text-gray-900">
                                     {ministerio.lider.nombres} {ministerio.lider.apellidos}
                                 </p>
-                                <p className="text-xs text-gray-500">Líder registrado</p>
+                                <p className="text-xs text-gray-500">Administrador</p>
                             </div>
                         </div>
                     ) : (
                         <p className="text-sm text-gray-400 italic">
-                            Este ministerio aún no tiene un líder asignado.
+                            Este ministerio aún no tiene un administrador asignado.
                         </p>
                     )}
                 </div>
@@ -150,7 +147,7 @@ export default function Show({ ministerio }: { ministerio: MinisterioShow }) {
                     <div className="px-6 py-4 border-b bg-gray-50">
                         <h3 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                             <Users className="h-4 w-4 text-blue-500" />
-                            Servidores del ministerio
+                            Miembros del ministerio
                         </h3>
                     </div>
                     <div className="overflow-x-auto">
@@ -183,7 +180,7 @@ export default function Show({ ministerio }: { ministerio: MinisterioShow }) {
                                 ) : (
                                     <tr>
                                         <td colSpan={2} className="px-6 py-8 text-center text-gray-400 italic">
-                                            Este ministerio aún no tiene servidores asignados.
+                                            Este ministerio aún no tiene miembros asignados.
                                         </td>
                                     </tr>
                                 )}

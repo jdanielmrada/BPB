@@ -3,12 +3,17 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import GestorLayout from '@/layouts/GestorLayout';
 import { 
     Search, Plus, Edit, Trash2, CheckCircle, XCircle, 
-    ChevronDown, ChevronUp, Briefcase, Calendar, User, UserCheck, Users, Heart,
-    Shield, Key, X, Lock
+    ChevronDown, ChevronUp, Briefcase, Calendar, UserCheck, Users, Heart,
+    Shield, Key, X, Lock, Church, GraduationCap, RotateCcw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import MentoriaModal from './Partials/MentoriaModal';
+import DiscipuladoModal from './Partials/DiscipuladoModal';
+import AfiModal from './Partials/AfiModal';
+import MinisteriosModal from './Partials/MinisteriosModal';
+import ProfesorModal from './Partials/ProfesorModal';
 
 interface Pastor {
     id: number;
@@ -47,7 +52,7 @@ interface AppUser {
     roles: SpatieRole[];
 }
 
-interface TutoriadoHistorialItem {
+interface DiscipuladoHistorialItem {
     id: number;
     tutor_anterior_id: number | null;
     tutor_nuevo_id: number | null;
@@ -74,7 +79,11 @@ interface Persona {
     pastor: Pastor | null;
     familias: Familia[];
     user: AppUser | null;
-    historial_tutoriado?: TutoriadoHistorialItem[];
+    historial_discipulado?: DiscipuladoHistorialItem[];
+    ministerios_activos?: Array<{ id: number; nombre: string; pivot?: { rol: string; leaved_at: string | null } }>;
+    afi_inscripciones?: Array<{ id: number; level: { name_es: string; color_token: string | null } | null; cohorte: { nombre: string } | null; joined_at: string; is_premium: boolean }>;
+    cohortes_profesor?: Array<{ id: number; nombre: string; level: { name_es: string; color_token: string | null } | null; activa: boolean; seccion: string | null; estudiantes_count: number }>;
+    discipulos_count?: number;
 }
 
 interface PaginationProps {
@@ -92,6 +101,11 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
     // Anyone with `gestionar_cargos` (including superadmin via Gate::before) sees
     // the cargo assignment action.
     const canManageCargos = currentUser?.permissions?.includes('gestionar_cargos') ?? false;
+    const canViewDiscipulado = currentUser?.permissions?.includes('gestionar_discipulado') ?? false;
+    const canViewMinisterios = currentUser?.permissions?.includes('ver_ministerios') ?? false;
+    const canViewAfi = currentUser?.permissions?.includes('ver_afi') ?? false;
+    // Solo el superadmin root (admin@bpb.com) puede resetear contraseñas de otros usuarios
+    const isSuperAdmin = auth?.user?.email === 'admin@bpb.com' || auth?.user?.roles?.some((r: any) => r.name === 'superadmin');
 
     const [search, setSearch] = useState(filters.search || '');
     const [expandedPersonaId, setExpandedPersonaId] = useState<number | null>(null);
@@ -112,6 +126,17 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
     // Modal de Confirmación Estilizado de Habilitar/Deshabilitar (Un solo clic)
     const [isToggleConfirmModalOpen, setIsToggleConfirmModalOpen] = useState(false);
     const [selectedPersonaForToggle, setSelectedPersonaForToggle] = useState<Persona | null>(null);
+
+    const [mentoriaModalPersona, setMentoriaModalPersona] = useState<{ id: number; nombre: string } | null>(null);
+    const [discipuladoModalPersona, setDiscipuladoModalPersona] = useState<{ id: number; nombre: string } | null>(null);
+    const [afiModalPersona, setAfiModalPersona] = useState<{ id: number; nombre: string } | null>(null);
+    const [ministeriosModalPersona, setMinisteriosModalPersona] = useState<{ id: number; nombre: string } | null>(null);
+    const [profesorModalPersona, setProfesorModalPersona] = useState<{ id: number; nombre: string } | null>(null);
+    const [resetPwPersona, setResetPwPersona] = useState<Persona | null>(null);
+    const [resetPw, setResetPw] = useState('');
+    const [resetPwConfirm, setResetPwConfirm] = useState('');
+    const [resetPwProcessing, setResetPwProcessing] = useState(false);
+    const [resetPwError, setResetPwError] = useState<string | null>(null);
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -364,7 +389,7 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                 <p className="text-sm text-gray-500">{persona.email || 'Sin email'}</p>
                                 <p className="text-sm text-gray-500">{persona.telefono || 'Sin teléfono'}</p>
                             </div>
-                            <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
+                            <div className="flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
                                 {canManageCargos && !(persona.email === 'admin@bpb.com' || (persona.user && persona.user.email === 'admin@bpb.com')) && (
                                     <Button 
                                         variant="outline" 
@@ -376,9 +401,20 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                         <Shield className="h-4 w-4" />
                                     </Button>
                                 )}
+                                {isSuperAdmin && persona.user && (
+                                <Button 
+                                    variant="outline" 
+                                    size="icon" 
+                                    title="Resetear Contraseña"
+                                    onClick={() => { setResetPwPersona(persona); setResetPw(''); setResetPwConfirm(''); setResetPwError(null); }}
+                                    className="h-8 w-8 text-orange-600 border-orange-200 hover:bg-orange-50"
+                                >
+                                    <RotateCcw className="h-4 w-4" />
+                                </Button>
+                                )}
                                 {persona.user ? (
-                                    persona.user.activo ? (
-                                        !(persona.user.email === 'admin@bpb.com') ? (
+                                    <>
+                                        {persona.user.activo && persona.user.email !== 'admin@bpb.com' && (
                                             <Button 
                                                 variant="outline" 
                                                 size="icon" 
@@ -388,28 +424,17 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                             >
                                                 <Lock className="h-4 w-4" />
                                             </Button>
-                                        ) : (
-                                            <Button 
-                                                variant="outline" 
-                                                size="icon" 
-                                                title="Gestionar Acceso"
-                                                onClick={() => openAccessModal(persona)}
-                                                className="h-8 w-8 text-blue-600 border-blue-200 hover:bg-blue-50"
-                                            >
-                                                <Key className="h-4 w-4" />
-                                            </Button>
-                                        )
-                                    ) : (
+                                        )}
                                         <Button 
                                             variant="outline" 
                                             size="icon" 
-                                            title="Habilitar Acceso"
-                                            onClick={() => openToggleConfirmModal(persona)}
-                                            className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
+                                            title="Gestionar Acceso y Contraseña"
+                                            onClick={() => openAccessModal(persona)}
+                                            className="h-8 w-8 text-blue-600 border-blue-200 hover:bg-blue-50"
                                         >
                                             <Key className="h-4 w-4" />
                                         </Button>
-                                    )
+                                    </>
                                 ) : (
                                     <Button 
                                         variant="outline" 
@@ -489,26 +514,145 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                     </div>
                                 </div>
 
-                                {/* Mentor */}
+                                {/* Profesor */}
                                 <div>
                                     <span className="font-semibold text-gray-700 block mb-1.5 flex items-center gap-1">
-                                        <User className="h-3.5 w-3.5 text-purple-500" />
-                                        Mentor / Pastor
+                                        <Briefcase className="h-3.5 w-3.5 text-amber-600" />
+                                        Profesor
                                     </span>
                                     <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-gray-600">
-                                        {persona.pastor ? (
-                                            <p className="font-medium text-gray-800">{persona.pastor.nombres} {persona.pastor.apellidos}</p>
+                                        {persona.cohortes_profesor && persona.cohortes_profesor.length > 0 ? (
+                                            (() => {
+                                                const c = persona.cohortes_profesor[0];
+                                                return (
+                                                    <div className="space-y-1">
+                                                        <p className="text-xs font-medium text-gray-700">{c.nombre}</p>
+                                                        <p className="text-[10px] text-gray-400">{c.level?.name_es}{c.seccion ? ` · Sección ${c.seccion}` : ''}</p>
+                                                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${c.activa ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                                                            {c.activa ? 'Activo' : 'Histórico'}
+                                                        </span>
+                                                    </div>
+                                                );
+                                            })()
                                         ) : (
-                                            <p className="italic text-gray-400 text-center">Sin mentor asignado</p>
+                                            <p className="text-xs text-gray-400 italic text-center">Sin cohortes asignadas</p>
                                         )}
                                     </div>
+                                    {canViewAfi && (
+                                    <button
+                                        onClick={() => setProfesorModalPersona({ id: persona.id, nombre: `${persona.nombres} ${persona.apellidos}` })}
+                                        className="mt-2 text-xs text-amber-600 hover:text-amber-800 font-medium flex items-center gap-1"
+                                    >
+                                        Ver más →
+                                    </button>
+                                    )}
                                 </div>
 
-                                {/* Tutoriado */}
+                                {/* AFI */}
+                                <div>
+                                    <span className="font-semibold text-gray-700 block mb-1.5 flex items-center gap-1">
+                                        <GraduationCap className="h-3.5 w-3.5 text-indigo-600" />
+                                        AFI
+                                    </span>
+                                    <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-gray-600">
+                                        {persona.afi_inscripciones && persona.afi_inscripciones.length > 0 ? (
+                                            (() => {
+                                                const afi = persona.afi_inscripciones[0];
+                                                const nivelColor = afi.level?.color_token;
+                                                return (
+                                                    <div className="space-y-1">
+                                                        <div className="flex items-center justify-between text-xs">
+                                                            <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                                                nivelColor === 'green' ? 'bg-bpb-green/15 text-bpb-green-dark' :
+                                                                nivelColor === 'yellow' ? 'bg-bpb-yellow/20 text-bpb-yellow-dark' :
+                                                                'bg-gray-100 text-gray-700'
+                                                            }`}>
+                                                                {afi.level?.name_es ?? 'AFI'}
+                                                            </span>
+                                                            {afi.is_premium && <span className="text-amber-500" title="Premium">★</span>}
+                                                        </div>
+                                                        <p className="text-xs text-gray-500">{afi.cohorte?.nombre}</p>
+                                                        <p className="text-[10px] text-gray-400">Desde {new Date(afi.joined_at).toLocaleDateString('es-DO')}</p>
+                                                    </div>
+                                                );
+                                            })()
+                                        ) : (
+                                            <p className="text-xs text-gray-400 italic text-center">Sin inscripción en AFI</p>
+                                        )}
+                                    </div>
+                                    {canViewAfi && (
+                                        <button onClick={() => setAfiModalPersona({ id: persona.id, nombre: `${persona.nombres} ${persona.apellidos}` })}
+                                            className="mt-2 text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1">
+                                            Ver más →
+                                        </button>
+                                    )}
+                                </div>
+
+                                {/* Ministerios */}
+                                <div>
+                                    <span className="font-semibold text-gray-700 block mb-1.5 flex items-center gap-1">
+                                        <Church className="h-3.5 w-3.5 text-blue-600" />
+                                        Ministerios
+                                    </span>
+                                    <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-gray-600">
+                                        {persona.ministerios_activos && persona.ministerios_activos.length > 0 ? (
+                                            <div className="space-y-1.5">
+                                                {persona.ministerios_activos.map((m: any) => (
+                                                    <div key={m.id} className="flex items-center justify-between text-xs">
+                                                        <span className="font-medium text-gray-700">{m.nombre}</span>
+                                                        <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                                                            m.pivot?.rol === 'administrador'
+                                                                ? 'bg-amber-100 text-amber-700'
+                                                                : 'bg-blue-100 text-blue-700'
+                                                        }`}>
+                                                            {m.pivot?.rol === 'administrador' ? 'Admin' : 'Miembro'}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <p className="text-xs text-gray-400 italic text-center">Sin ministerios activos</p>
+                                        )}
+                                    </div>
+                                    {canViewMinisterios && (
+                                        <button
+                                            onClick={() => setMinisteriosModalPersona({ id: persona.id, nombre: `${persona.nombres} ${persona.apellidos}` })}
+                                            className="mt-2 text-xs text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1"
+                                        >
+                                            Ver más →
+                                        </button>
+                                    )}
+                                </div>
+
+                                {/* Mentoría — a cuántos tutorea esta persona */}
+                                <div>
+                                    <span className="font-semibold text-gray-700 block mb-1.5 flex items-center gap-1">
+                                        <Users className="h-3.5 w-3.5 text-purple-500" />
+                                        Mentoría / Liderazgo
+                                    </span>
+                                    <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-gray-600 text-center">
+                                        <p className="text-lg font-bold text-purple-700">
+                                            {persona.discipulos_count ?? 0}
+                                        </p>
+                                        <p className="text-xs text-gray-500">
+                                            persona{(persona.discipulos_count ?? 0) === 1 ? '' : 's'} a cargo
+                                        </p>
+                                    </div>
+                                    {canViewDiscipulado && (
+                                        <button
+                                            onClick={() => setMentoriaModalPersona({ id: persona.id, nombre: `${persona.nombres} ${persona.apellidos}` })}
+                                            className="mt-2 text-xs text-purple-600 hover:text-purple-800 font-medium flex items-center gap-1"
+                                        >
+                                            Ver más →
+                                        </button>
+                                    )}
+                                </div>
+
+                                {/* Discipulado — tutor actual o último que tuvo */}
                                 <div>
                                     <span className="font-semibold text-gray-700 block mb-1.5 flex items-center gap-1">
                                         <UserCheck className="h-3.5 w-3.5 text-green-600" />
-                                        Tutoriado
+                                        Discipulado
                                     </span>
                                     <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 space-y-2 text-gray-600">
                                         {persona.pastor ? (
@@ -525,8 +669,8 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                                         )}
                                                     </div>
                                                 </div>
-                                                {persona.historial_tutoriado && persona.historial_tutoriado.length > 0 && (() => {
-                                                    const lastAssignment = persona.historial_tutoriado.find(h => h.tutor_nuevo_id === persona.pastor?.id);
+                                                {persona.historial_discipulado && persona.historial_discipulado.length > 0 && (() => {
+                                                    const lastAssignment = persona.historial_discipulado.find(h => h.tutor_nuevo_id === persona.pastor?.id);
                                                     if (lastAssignment) {
                                                         const days = Math.floor((Date.now() - new Date(lastAssignment.fecha_cambio).getTime()) / (1000*60*60*24));
                                                         const months = Math.floor(days / 30);
@@ -540,11 +684,28 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                                     return null;
                                                 })()}
                                             </>
+                                        ) : persona.historial_discipulado && persona.historial_discipulado.length > 0 ? (
+                                            (() => {
+                                                const ultimoTutor = persona.historial_discipulado[0]?.tutor_nuevo;
+                                                return (
+                                                    <div>
+                                                        <p className="text-xs text-gray-400 mb-1">Sin tutor actual</p>
+                                                        {ultimoTutor ? (
+                                                            <p className="text-sm font-medium text-gray-400 line-through decoration-gray-300">
+                                                                {ultimoTutor.nombres} {ultimoTutor.apellidos}
+                                                            </p>
+                                                        ) : (
+                                                            <p className="text-sm text-gray-400 italic">Sin historial</p>
+                                                        )}
+                                                        <p className="text-[10px] text-gray-400 mt-0.5">Último tutor registrado</p>
+                                                    </div>
+                                                );
+                                            })()
                                         ) : (
                                             <p className="text-sm text-gray-500 italic">Sin tutor asignado</p>
                                         )}
 
-                                        {persona.historial_tutoriado && persona.historial_tutoriado.length > 0 && (
+                                        {persona.historial_discipulado && persona.historial_discipulado.length > 0 && (
                                             <div className="mt-2 pt-2 border-t border-slate-200">
                                                 <p className="text-xs font-semibold text-gray-600 mb-1">Historial de cambios</p>
                                                 <div className="overflow-x-auto">
@@ -558,7 +719,7 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            {persona.historial_tutoriado.slice(0, 5).map((h) => (
+                                                            {persona.historial_discipulado.slice(0, 5).map((h) => (
                                                                 <tr key={h.id} className="border-t border-slate-100">
                                                                     <td className="py-1 pr-2 whitespace-nowrap">
                                                                         {new Date(h.fecha_cambio).toLocaleDateString('es-DO')}
@@ -578,6 +739,14 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                                     </table>
                                                 </div>
                                             </div>
+                                        )}
+                                        {canViewDiscipulado && (
+                                            <button
+                                                onClick={() => setDiscipuladoModalPersona({ id: persona.id, nombre: `${persona.nombres} ${persona.apellidos}` })}
+                                                className="mt-2 text-xs text-green-600 hover:text-green-800 font-medium flex items-center gap-1 w-full justify-center"
+                                            >
+                                                Ver más →
+                                            </button>
                                         )}
                                     </div>
                                 </div>
@@ -722,6 +891,17 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                                         <Shield className="h-4 w-4" />
                                                     </Button>
                                                 )}
+                                                {isSuperAdmin && persona.user && (
+                                                <Button 
+                                                    variant="ghost" 
+                                                    size="icon" 
+                                                    title="Resetear Contraseña"
+                                                    onClick={() => { setResetPwPersona(persona); setResetPw(''); setResetPwConfirm(''); setResetPwError(null); }}
+                                                    className="h-8 w-8 text-orange-600 hover:text-orange-800 hover:bg-orange-50"
+                                                >
+                                                    <RotateCcw className="h-4 w-4" />
+                                                </Button>
+                                                )}
                                                 {persona.user ? (
                                                     persona.user.activo ? (
                                                         !(persona.user.email === 'admin@bpb.com') ? (
@@ -840,29 +1020,148 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                                         </div>
                                                     </div>
 
-                                                    {/* Mentor */}
+
+                                                    {/* Profesor */}
                                                     <div className="bg-white p-4 rounded-xl border border-gray-200/60 shadow-sm flex flex-col gap-3">
                                                         <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
-                                                            <User className="h-4 w-4 text-purple-500" />
-                                                            <h4 className="font-semibold text-gray-800 text-sm">Mentoría / Liderazgo</h4>
+                                                            <Briefcase className="h-4 w-4 text-amber-600" />
+                                                            <h4 className="font-semibold text-gray-800 text-sm">Profesor</h4>
                                                         </div>
-                                                        <div className="text-xs text-gray-600 flex-1 flex flex-col justify-center">
-                                                            {persona.pastor ? (
-                                                                <div className="space-y-1">
-                                                                    <p className="font-semibold text-gray-900 text-sm">{persona.pastor.nombres} {persona.pastor.apellidos}</p>
-                                                                    <p className="text-[10px] text-gray-400">Pastor Mentor Principal</p>
-                                                                </div>
+                                                        <div className="text-xs text-gray-600 flex-1">
+                                                            {persona.cohortes_profesor && persona.cohortes_profesor.length > 0 ? (
+                                                                (() => {
+                                                                    const c = persona.cohortes_profesor[0];
+                                                                    return (
+                                                                        <div className="space-y-1.5">
+                                                                            <p className="font-medium text-gray-700">{c.nombre}</p>
+                                                                            <p className="text-gray-400">{c.level?.name_es}{c.seccion ? ` · Sección ${c.seccion}` : ''}</p>
+                                                                            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${c.activa ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                                                                                {c.activa ? 'Activo' : 'Histórico'}
+                                                                            </span>
+                                                                        </div>
+                                                                    );
+                                                                })()
                                                             ) : (
-                                                                <p className="italic text-gray-400 text-center py-2">Sin mentor asignado</p>
+                                                                <p className="italic text-gray-400 text-center py-2">Sin cohortes asignadas</p>
                                                             )}
                                                         </div>
+                                                        {canViewAfi && (
+                                                        <button
+                                                            onClick={() => setProfesorModalPersona({ id: persona.id, nombre: `${persona.nombres} ${persona.apellidos}` })}
+                                                            className="text-xs text-amber-600 hover:text-amber-800 font-medium flex items-center gap-1 mt-1"
+                                                        >
+                                                            Ver más →
+                                                        </button>
+                                                        )}
                                                     </div>
 
-                                                    {/* Tutoriado */}
+                                                    {/* AFI */}
+                                                    <div className="bg-white p-4 rounded-xl border border-gray-200/60 shadow-sm flex flex-col gap-3">
+                                                        <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+                                                            <GraduationCap className="h-4 w-4 text-indigo-600" />
+                                                            <h4 className="font-semibold text-gray-800 text-sm">AFI — Escuela de Formación</h4>
+                                                        </div>
+                                                        <div className="text-xs text-gray-600 flex-1">
+                                                            {persona.afi_inscripciones && persona.afi_inscripciones.length > 0 ? (
+                                                                (() => {
+                                                                    const afi = persona.afi_inscripciones[0];
+                                                                    const nivelColor = afi.level?.color_token;
+                                                                    return (
+                                                                        <div className="space-y-2">
+                                                                            <div className="flex items-center justify-between">
+                                                                                <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                                                                    nivelColor === 'green' ? 'bg-bpb-green/15 text-bpb-green-dark' :
+                                                                                    nivelColor === 'yellow' ? 'bg-bpb-yellow/20 text-bpb-yellow-dark' :
+                                                                                    'bg-gray-100 text-gray-700'
+                                                                                }`}>
+                                                                                    {afi.level?.name_es ?? 'AFI'}
+                                                                                </span>
+                                                                                {afi.is_premium && <span className="text-amber-500 text-xs">★ Premium</span>}
+                                                                            </div>
+                                                                            <p className="font-medium text-gray-700">{afi.cohorte?.nombre}</p>
+                                                                            <p className="text-gray-400">Ingreso: {new Date(afi.joined_at).toLocaleDateString('es-DO')}</p>
+                                                                        </div>
+                                                                    );
+                                                                })()
+                                                            ) : (
+                                                                <p className="italic text-gray-400 text-center py-2">Sin inscripción en AFI</p>
+                                                            )}
+                                                        </div>
+                                                        {canViewAfi && (
+                                                            <button
+                                                                onClick={() => setAfiModalPersona({ id: persona.id, nombre: `${persona.nombres} ${persona.apellidos}` })}
+                                                                className="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1 mt-1"
+                                                            >
+                                                                Ver más →
+                                                            </button>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Ministerios */}
+                                                    <div className="bg-white p-4 rounded-xl border border-gray-200/60 shadow-sm flex flex-col gap-3">
+                                                        <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+                                                            <Church className="h-4 w-4 text-blue-600" />
+                                                            <h4 className="font-semibold text-gray-800 text-sm">Ministerios</h4>
+                                                        </div>
+                                                        <div className="text-xs text-gray-600 flex-1">
+                                                            {persona.ministerios_activos && persona.ministerios_activos.length > 0 ? (
+                                                                <div className="space-y-2">
+                                                                    {persona.ministerios_activos.map((m: any) => (
+                                                                        <div key={m.id} className="flex items-center justify-between">
+                                                                            <span className="font-medium text-gray-700 text-xs">{m.nombre}</span>
+                                                                            <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                                                                                m.pivot?.rol === 'administrador'
+                                                                                    ? 'bg-amber-100 text-amber-700'
+                                                                                    : 'bg-blue-100 text-blue-700'
+                                                                            }`}>
+                                                                                {m.pivot?.rol === 'administrador' ? 'Admin' : 'Miembro'}
+                                                                            </span>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            ) : (
+                                                                <p className="italic text-gray-400 text-center py-2">Sin ministerios activos</p>
+                                                            )}
+                                                        </div>
+                                                        {canViewMinisterios && (
+                                                            <button
+                                                                onClick={() => setMinisteriosModalPersona({ id: persona.id, nombre: `${persona.nombres} ${persona.apellidos}` })}
+                                                                className="text-xs text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1 mt-1"
+                                                            >
+                                                                Ver más →
+                                                            </button>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Mentoría — a cuántos tutorea */}
+                                                    <div className="bg-white p-4 rounded-xl border border-gray-200/60 shadow-sm flex flex-col gap-3">
+                                                        <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+                                                            <Users className="h-4 w-4 text-purple-500" />
+                                                            <h4 className="font-semibold text-gray-800 text-sm">Mentoría / Liderazgo</h4>
+                                                        </div>
+                                                        <div className="text-xs text-gray-600 flex-1 flex flex-col justify-center items-center">
+                                                            <p className="text-2xl font-bold text-purple-700">
+                                                                {persona.discipulos_count ?? 0}
+                                                            </p>
+                                                            <p className="text-[10px] text-gray-400">
+                                                                persona{(persona.discipulos_count ?? 0) === 1 ? '' : 's'} a cargo
+                                                            </p>
+                                                        </div>
+                                                        {canViewDiscipulado && (
+                                                            <button
+                                                                onClick={() => setMentoriaModalPersona({ id: persona.id, nombre: `${persona.nombres} ${persona.apellidos}` })}
+                                                                className="text-xs text-purple-600 hover:text-purple-800 font-medium flex items-center gap-1"
+                                                            >
+                                                                Ver más →
+                                                            </button>
+                                                        )}
+                                                    </div>
+
+                                                    {/* Discipulado — tutor actual o último que tuvo */}
                                                     <div className="bg-white p-4 rounded-xl border border-gray-200/60 shadow-sm flex flex-col gap-3">
                                                         <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
                                                             <UserCheck className="h-4 w-4 text-green-600" />
-                                                            <h4 className="font-semibold text-gray-800 text-sm">Tutoriado</h4>
+                                                            <h4 className="font-semibold text-gray-800 text-sm">Discipulado</h4>
                                                         </div>
                                                         <div className="text-xs text-gray-600 flex-1 space-y-2">
                                                             {persona.pastor ? (
@@ -875,8 +1174,8 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                                                             {persona.pastor.cargo}
                                                                         </span>
                                                                     )}
-                                                                    {persona.historial_tutoriado && persona.historial_tutoriado.length > 0 && (() => {
-                                                                        const lastAssignment = persona.historial_tutoriado.find(h => h.tutor_nuevo_id === persona.pastor?.id);
+                                                                    {persona.historial_discipulado && persona.historial_discipulado.length > 0 && (() => {
+                                                                        const lastAssignment = persona.historial_discipulado.find(h => h.tutor_nuevo_id === persona.pastor?.id);
                                                                         if (lastAssignment) {
                                                                             const days = Math.floor((Date.now() - new Date(lastAssignment.fecha_cambio).getTime()) / (1000*60*60*24));
                                                                             const months = Math.floor(days / 30);
@@ -890,11 +1189,28 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                                                         return null;
                                                                     })()}
                                                                 </div>
+                                                            ) : persona.historial_discipulado && persona.historial_discipulado.length > 0 ? (
+                                                                (() => {
+                                                                    const ultimoTutor = persona.historial_discipulado[0]?.tutor_nuevo;
+                                                                    return (
+                                                                        <div className="space-y-1">
+                                                                            <p className="text-xs text-gray-400">Sin tutor actual</p>
+                                                                            {ultimoTutor ? (
+                                                                                <p className="font-semibold text-gray-400 line-through decoration-gray-300">
+                                                                                    {ultimoTutor.nombres} {ultimoTutor.apellidos}
+                                                                                </p>
+                                                                            ) : (
+                                                                                <p className="text-gray-400 italic">Sin historial</p>
+                                                                            )}
+                                                                            <p className="text-[10px] text-gray-400">Último tutor registrado</p>
+                                                                        </div>
+                                                                    );
+                                                                })()
                                                             ) : (
                                                                 <p className="italic text-gray-400 text-center py-2">Sin tutor asignado</p>
                                                             )}
 
-                                                            {persona.historial_tutoriado && persona.historial_tutoriado.length > 0 && (
+                                                            {persona.historial_discipulado && persona.historial_discipulado.length > 0 && (
                                                                 <div className="pt-2 mt-2 border-t border-gray-100">
                                                                     <p className="font-bold text-gray-800 border-b border-gray-100 pb-0.5 text-[11px] mb-1">Historial de cambios</p>
                                                                     <div className="overflow-x-auto">
@@ -908,7 +1224,7 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                                                                 </tr>
                                                                             </thead>
                                                                             <tbody>
-                                                                                {persona.historial_tutoriado.slice(0, 5).map((h) => (
+                                                                                {persona.historial_discipulado.slice(0, 5).map((h) => (
                                                                                     <tr key={h.id} className="border-t border-slate-100">
                                                                                         <td className="py-1 pr-2 whitespace-nowrap">
                                                                                             {new Date(h.fecha_cambio).toLocaleDateString('es-DO')}
@@ -928,6 +1244,14 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                                                         </table>
                                                                     </div>
                                                                 </div>
+                                                            )}
+                                                            {canViewDiscipulado && (
+                                                                <button
+                                                                    onClick={() => setDiscipuladoModalPersona({ id: persona.id, nombre: `${persona.nombres} ${persona.apellidos}` })}
+                                                                    className="text-xs text-green-600 hover:text-green-800 font-medium flex items-center gap-1 w-full justify-center mt-1"
+                                                                >
+                                                                    Ver más →
+                                                                </button>
                                                             )}
                                                         </div>
                                                     </div>
@@ -1150,7 +1474,7 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                 {/* Selector de Roles del Sistema (Spatie) */}
                                 <div className="space-y-2 pt-2 border-t border-gray-100">
                                     <Label className="text-gray-700 font-semibold text-sm">Roles de Sistema (Permisos)</Label>
-                                    <div className="grid grid-cols-2 gap-2 mt-1">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
                                         {roles.map(role => (
                                             <label 
                                                 key={role.id} 
@@ -1296,6 +1620,99 @@ export default function Index({ personas, filters, roles, cargos }: { personas: 
                                     Cancelar
                                 </Button>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Modales de detalle */}
+            <AfiModal
+                isOpen={afiModalPersona !== null}
+                onClose={() => setAfiModalPersona(null)}
+                personaId={afiModalPersona?.id ?? 0}
+                personaNombre={afiModalPersona?.nombre ?? ''}
+            />
+            <MinisteriosModal
+                isOpen={ministeriosModalPersona !== null}
+                onClose={() => setMinisteriosModalPersona(null)}
+                personaId={ministeriosModalPersona?.id ?? 0}
+                personaNombre={ministeriosModalPersona?.nombre ?? ''}
+            />
+            <MentoriaModal
+                isOpen={mentoriaModalPersona !== null}
+                onClose={() => setMentoriaModalPersona(null)}
+                personaId={mentoriaModalPersona?.id ?? 0}
+                personaNombre={mentoriaModalPersona?.nombre ?? ''}
+            />
+            <DiscipuladoModal
+                isOpen={discipuladoModalPersona !== null}
+                onClose={() => setDiscipuladoModalPersona(null)}
+                personaId={discipuladoModalPersona?.id ?? 0}
+                personaNombre={discipuladoModalPersona?.nombre ?? ''}
+            />
+            <ProfesorModal
+                isOpen={profesorModalPersona !== null}
+                onClose={() => setProfesorModalPersona(null)}
+                personaId={profesorModalPersona?.id ?? 0}
+                personaNombre={profesorModalPersona?.nombre ?? ''}
+            />
+            {/* Modal: Resetear contraseña */}
+            {resetPwPersona && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={() => setResetPwPersona(null)}>
+                    <div className="relative w-full max-w-sm rounded-2xl bg-white shadow-2xl" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+                            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                                <RotateCcw className="h-5 w-5 text-orange-500" />
+                                Resetear Contraseña
+                            </h3>
+                            <button onClick={() => setResetPwPersona(null)} className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100">
+                                <X className="h-5 w-5" />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <p className="text-xs text-gray-500">
+                                Nueva contraseña para <strong>{resetPwPersona.nombres} {resetPwPersona.apellidos}</strong>
+                            </p>
+                            {resetPwError && <p className="text-red-500 text-xs font-medium">{resetPwError}</p>}
+                            <div className="space-y-2">
+                                <Label>Nueva contraseña</Label>
+                                <Input type="password" value={resetPw} onChange={e => setResetPw(e.target.value)} required minLength={8} placeholder="Mínimo 8 caracteres" />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Confirmar</Label>
+                                <Input type="password" value={resetPwConfirm} onChange={e => setResetPwConfirm(e.target.value)} required minLength={8} />
+                            </div>
+                            <Button
+                                type="button"
+                                disabled={resetPwProcessing}
+                                onClick={() => {
+                                    if (resetPw !== resetPwConfirm) { setResetPwError('Las contraseñas no coinciden.'); return; }
+                                    if (resetPw.length < 8) { setResetPwError('Mínimo 8 caracteres.'); return; }
+                                    setResetPwProcessing(true);
+                                    setResetPwError(null);
+                                    router.post(route('gestor.personas.reset-password', resetPwPersona.id), {
+                                        password: resetPw,
+                                        password_confirmation: resetPwConfirm,
+                                    }, {
+                                        preserveState: true,
+                                        preserveScroll: true,
+                                        onSuccess: () => {
+                                            setResetPwPersona(null);
+                                            setResetPw('');
+                                            setResetPwConfirm('');
+                                        },
+                                        onError: (err: any) => {
+                                            setResetPwError(err.password || 'Error al cambiar contraseña.');
+                                        },
+                                        onFinish: () => {
+                                            setResetPwProcessing(false);
+                                        },
+                                    });
+                                }}
+                                className="w-full h-11 bg-orange-600 hover:bg-orange-700 text-white"
+                            >
+                                {resetPwProcessing ? 'Cambiando...' : 'Resetear Contraseña'}
+                            </Button>
                         </div>
                     </div>
                 </div>

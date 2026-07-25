@@ -1,0 +1,74 @@
+{
+    "meta": {
+        "title": "Misión y Visión | BPB",
+        "description": "Conocé nuestra misión, visión y valores como iglesia Bendecidos para Bendecir."
+    },
+    "hero": {
+        "eyebrow": "Nuestra Identidad",
+        "title": "Misión y Visión",
+        "subtitle": "Lo que creemos, hacia dónde vamos, y los valores que nos guían como comunidad de fe."
+    },
+    "verse": {
+        "text": "Porque yo sé muy bien los planes que tengo para ustedes —afirma el Señor—, planes de bienestar y no de calamidad, a fin de darles un futuro y una esperanza.",
+        "ref": "Jeremías 29:11"
+    },
+    "vision": {
+        "eyebrow": "Nuestra Visión",
+        "label": "Visión",
+        "title": "Ser una iglesia que bendice a las naciones",
+        "body": "En BPB soñamos con ser una comunidad de fe que trasciende fronteras, llevando el mensaje de esperanza y transformación a cada rincón de nuestra ciudad, nuestro país y más allá. Creemos que cada persona tiene un propósito divino y trabajamos para que todos lo descubran.",
+        "body2": "Nuestra visión es formar discípulos comprometidos que impacten sus familias, trabajos y comunidades, siendo agentes de cambio guiados por los principios del Reino de Dios."
+    },
+    "mission": {
+        "eyebrow": "Nuestra Misión",
+        "title": "Bendecidos para Bendecir",
+        "subtitle": "Vivimos nuestra misión a través de cuatro pilares fundamentales que guían cada área de nuestra iglesia.",
+        "steps": {
+            "evangelism": {
+                "title": "Evangelizar",
+                "desc": "Compartir las buenas nuevas de Jesucristo con pasión y autenticidad, alcanzando a quienes aún no le conocen."
+            },
+            "affirmation": {
+                "title": "Afirmar",
+                "desc": "Fortalecer la fe de cada creyente mediante enseñanza sólida, discipulado intencional y comunidad auténtica."
+            },
+            "formation": {
+                "title": "Formar",
+                "desc": "Desarrollar líderes íntegros a través de nuestra escuela AFI, equipándolos para el servicio y el ministerio."
+            },
+            "integration": {
+                "title": "Integrar",
+                "desc": "Conectar a cada persona en una familia espiritual donde crecer, servir y pertenecer activamente."
+            }
+        }
+    },
+    "values": {
+        "eyebrow": "Nuestros Valores",
+        "title": "Lo que nos define",
+        "subtitle": "Estos cuatro pilares son el fundamento de todo lo que hacemos como iglesia.",
+        "items": {
+            "bible": {
+                "title": "La Palabra",
+                "body": "Creemos que la Biblia es la autoridad final para nuestra fe y conducta. Nos guía, nos corrige y nos transforma."
+            },
+            "worship": {
+                "title": "Adoración",
+                "body": "Vivimos para glorificar a Dios en todo lo que hacemos. La adoración no es un momento, es un estilo de vida."
+            },
+            "family": {
+                "title": "Familia",
+                "body": "Valoramos la familia como el primer ministerio. Fortalecemos hogares para impactar generaciones."
+            },
+            "unity": {
+                "title": "Unidad",
+                "body": "Caminamos juntos en amor, sirviéndonos unos a otros. La diversidad de dones enriquece nuestro llamado."
+            }
+        }
+    },
+    "cta": {
+        "title": "¿Querés ser parte?",
+        "body": "Te invitamos a conocer más sobre nuestra escuela de formación AFI y descubrir tu propósito.",
+        "primaryCta": "Ver Escuela AFI",
+        "secondaryCta": "Contactanos"
+    }
+}

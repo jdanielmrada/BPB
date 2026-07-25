@@ -1,0 +1,23 @@
+{
+    "meta": {
+        "title": "Our Pastors | BPB",
+        "description": "Meet our pastors and spiritual leaders at BPB."
+    },
+    "hero": {
+        "eyebrow": "Leadership",
+        "title": "Our Pastors",
+        "subtitle": "Men and women committed to guiding, teaching, and shepherding our congregation with love and dedication."
+    },
+    "grid": {
+        "eyebrow": "Pastoral Team",
+        "title": "Meet those who lead us",
+        "subtitle": "Each of our pastors has a unique calling and a heart ready to serve.",
+        "empty": "We will soon introduce our pastoral team. Come back soon!"
+    },
+    "cta": {
+        "title": "Do you have a prayer need?",
+        "body": "Our pastors are available to support you. Don't hesitate to reach out.",
+        "primaryCta": "Contact us",
+        "secondaryCta": "See Ministries"
+    }
+}

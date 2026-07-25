@@ -13,6 +13,7 @@ import {
     ChevronLeft,
     ChevronRight,
     Users,
+    LayoutGrid,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -180,14 +181,22 @@ export default function Index({
                     </p>
                 </div>
 
-                {canCreate && (
-                    <Link href={route('gestor.eventos.create')}>
-                        <Button className="flex items-center gap-2">
-                            <Plus className="h-4 w-4" />
-                            <span className="hidden sm:inline">Nuevo Evento</span>
+                <div className="flex items-center gap-2">
+                    <Link href={route('gestor.eventos.horario')}>
+                        <Button variant="outline" className="flex items-center gap-2">
+                            <LayoutGrid className="h-4 w-4" />
+                            <span className="hidden sm:inline">Ver Horario</span>
                         </Button>
                     </Link>
-                )}
+                    {canCreate && (
+                        <Link href={route('gestor.eventos.create')}>
+                            <Button className="flex items-center gap-2">
+                                <Plus className="h-4 w-4" />
+                                <span className="hidden sm:inline">Nuevo Evento</span>
+                            </Button>
+                        </Link>
+                    )}
+                </div>
             </div>
 
             {/* Filters */}

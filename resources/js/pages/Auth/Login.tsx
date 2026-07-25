@@ -39,10 +39,10 @@ export default function Login() {
                         <motion.div
                             initial={{ scale: 0.9 }}
                             animate={{ scale: 1 }}
-                            className="inline-flex h-20 w-20 items-center justify-center rounded-2xl bg-card shadow-md ring-1 ring-border/10 mb-4"
+                            className="inline-flex h-20 w-auto min-w-[80px] items-center justify-center rounded-2xl bg-card shadow-md ring-1 ring-border/10 mb-4 px-4"
                         >
-                            <img src="/images/logo-bpb-dark.png" alt="BPB" className="h-12 w-12 object-contain dark:hidden" />
-                            <img src="/images/logo-bpb-white.png" alt="BPB" className="h-12 w-12 object-contain hidden dark:block" />
+                            <img src="/images/letras bpb negras.png" alt="BPB" className="h-12 w-auto object-contain dark:hidden" />
+                            <img src="/images/logo-bpb-white.png" alt="BPB" className="h-12 w-auto object-contain hidden dark:block" />
                         </motion.div>
                         <h1 className="font-display text-3xl font-bold tracking-tight text-foreground">
                             Gestor BPB

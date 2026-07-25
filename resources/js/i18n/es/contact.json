@@ -1,31 +1,35 @@
 {
     "meta": {
         "title": "Contacto | BPB",
-        "description": "Ponte en contacto con la iglesia BPB. Estamos para servirte."
+        "description": "Chateá con nosotros por WhatsApp. Estamos para servirte."
     },
     "hero": {
         "eyebrow": "Hablemos",
         "title": "Contáctanos",
-        "subtitle": "Estamos para escucharte. Escríbenos y te responderemos lo antes posible."
+        "subtitle": "Estamos a un mensaje de distancia. Escribinos por WhatsApp y te respondemos rápido."
+    },
+    "whatsapp": {
+        "title": "Chateá con nosotros",
+        "subtitle": "Escribinos por WhatsApp, es la forma más rápida de contactarnos.",
+        "cta": "Enviar mensaje por WhatsApp",
+        "responseTime": "Respondemos en menos de 24 horas",
+        "numberLabel": "Nuestro WhatsApp"
+    },
+    "modal": {
+        "title": "¿Cómo podemos ayudarte?",
+        "name": "Tu nombre (opcional)",
+        "namePlaceholder": "Ej. María González",
+        "message": "Mensaje",
+        "messagePlaceholder": "Contanos en qué podemos ayudarte...",
+        "send": "Enviar por WhatsApp",
+        "selectSubject": "Seleccioná un asunto"
     },
     "info": {
         "address": "Dirección",
-        "addressValue": "Maracay, Estado Aragua, Venezuela",
         "phone": "Teléfono",
-        "phoneValue": "+1 (809) 000-0000",
-        "email": "Correo",
-        "emailValue": "contacto@bpb.do",
-        "schedule": "Horarios"
-    },
-    "form": {
-        "name": "Nombre completo",
-        "email": "Correo electrónico",
-        "phone": "Teléfono (opcional)",
-        "subject": "Asunto",
-        "message": "Mensaje",
-        "submit": "Enviar mensaje",
-        "success": "¡Gracias! Tu mensaje ha sido enviado. Te contactaremos pronto.",
-        "sending": "Enviando..."
+        "schedule": "Horarios",
+        "contact": "Contacto",
+        "location": "¿Dónde estamos?"
     },
     "social": {
         "title": "Síguenos",

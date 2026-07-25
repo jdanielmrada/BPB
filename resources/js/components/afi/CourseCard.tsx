@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { Clock } from 'lucide-react';
+import { Clock, Lock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
@@ -31,20 +31,43 @@ const colorMap: Record<string, { ring: string; shadow: string; numBg: string; nu
 
 export function CourseCard({ course, index = 0, levelColorToken = 'green' }: { course: AfiCourseModel; index?: number; levelColorToken?: string }) {
     const { props } = usePage();
+    const { t } = useTranslation('afi');
     const locale = (props.locale ?? 'es') as 'es' | 'en';
     const colors = colorMap[levelColorToken] ?? colorMap.green;
 
+    const hasRequirement = !!(course as any).requiere_nivel_id;
+    const requiereNivel = (course as any).requiere_nivel ?? null;
+
     return (
         <motion.div variants={fadeInUp} whileHover={{ y: -4 }} className="h-full">
-            <Card className={cn('group h-full border-border/60 bg-card transition-all hover:shadow-lg', colors.ring, colors.shadow)}>
+            <Card className={cn(
+                'group h-full border-border/60 bg-card transition-all hover:shadow-lg',
+                colors.ring,
+                colors.shadow,
+                hasRequirement && 'opacity-75'
+            )}>
                 <CardContent className="flex h-full flex-col p-6">
-                    <div className={cn('mb-3 flex h-10 w-10 items-center justify-center rounded-lg transition', colors.numBg, colors.numText)}>
-                        <span className="font-display text-lg font-bold">{index + 1}</span>
+                    <div className="flex items-start justify-between">
+                        <div className={cn('mb-3 flex h-10 w-10 items-center justify-center rounded-lg transition', colors.numBg, colors.numText)}>
+                            <span className="font-display text-lg font-bold">{index + 1}</span>
+                        </div>
+                        {hasRequirement && (
+                            <div className="flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:bg-amber-950/30 dark:text-amber-400">
+                                <Lock className="h-3 w-3" />
+                                {t ? t('courses.locked') : 'Bloqueado'}
+                            </div>
+                        )}
                     </div>
                     <h4 className="font-display text-lg font-bold leading-tight">{locale === 'en' ? course.name_en : course.name_es}</h4>
                     <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
                         {locale === 'en' ? course.summary_en : course.summary_es}
                     </p>
+                    {hasRequirement && requiereNivel && (
+                        <p className="mt-3 text-xs text-amber-600 dark:text-amber-400">
+                            {locale === 'es' ? 'Requiere completar' : 'Requires completing'}:{' '}
+                            <strong>{locale === 'en' ? requiereNivel.name_en : requiereNivel.name_es}</strong>
+                        </p>
+                    )}
                     {course.duration_hours && (
                         <div className="mt-4 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                             <Clock className="h-3.5 w-3.5" />

@@ -22,7 +22,7 @@ class CursoEdicionController extends Controller
 {
     public function create(Curso $curso)
     {
-        $cargos = CargosMentores::pluck('cargo');
+        $cargos = CargosMentores::where('es_profesor', true)->pluck('cargo');
         $profesores = Persona::whereIn('cargo', $cargos)
             ->orderBy('nombres')
             ->select('id', 'nombres', 'apellidos')
@@ -53,7 +53,7 @@ class CursoEdicionController extends Controller
 
     public function edit(Curso $curso, CursoEdicion $edicion)
     {
-        $cargos = CargosMentores::pluck('cargo');
+        $cargos = CargosMentores::where('es_profesor', true)->pluck('cargo');
         $profesores = Persona::whereIn('cargo', $cargos)
             ->orderBy('nombres')
             ->select('id', 'nombres', 'apellidos')

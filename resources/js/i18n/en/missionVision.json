@@ -1,0 +1,74 @@
+{
+    "meta": {
+        "title": "Mission & Vision | BPB",
+        "description": "Discover our mission, vision, and values as Blessed to Bless church."
+    },
+    "hero": {
+        "eyebrow": "Our Identity",
+        "title": "Mission & Vision",
+        "subtitle": "What we believe, where we're headed, and the values that guide us as a community of faith."
+    },
+    "verse": {
+        "text": "For I know the plans I have for you —declares the Lord—, plans to prosper you and not to harm you, plans to give you hope and a future.",
+        "ref": "Jeremiah 29:11"
+    },
+    "vision": {
+        "eyebrow": "Our Vision",
+        "label": "Vision",
+        "title": "To be a church that blesses the nations",
+        "body": "At BPB we dream of being a faith community that transcends borders, bringing the message of hope and transformation to every corner of our city, our country, and beyond. We believe every person has a divine purpose and we work so that everyone may discover it.",
+        "body2": "Our vision is to form committed disciples who impact their families, workplaces, and communities, becoming agents of change guided by the principles of God's Kingdom."
+    },
+    "mission": {
+        "eyebrow": "Our Mission",
+        "title": "Blessed to Bless",
+        "subtitle": "We live out our mission through four foundational pillars that guide every area of our church.",
+        "steps": {
+            "evangelism": {
+                "title": "Evangelize",
+                "desc": "Share the good news of Jesus Christ with passion and authenticity, reaching those who do not yet know Him."
+            },
+            "affirmation": {
+                "title": "Affirm",
+                "desc": "Strengthen every believer's faith through solid teaching, intentional discipleship, and authentic community."
+            },
+            "formation": {
+                "title": "Form",
+                "desc": "Develop wholehearted leaders through our AFI school, equipping them for service and ministry."
+            },
+            "integration": {
+                "title": "Integrate",
+                "desc": "Connect every person into a spiritual family where they can grow, serve, and actively belong."
+            }
+        }
+    },
+    "values": {
+        "eyebrow": "Our Values",
+        "title": "What defines us",
+        "subtitle": "These four pillars are the foundation of everything we do as a church.",
+        "items": {
+            "bible": {
+                "title": "The Word",
+                "body": "We believe the Bible is the final authority for our faith and conduct. It guides, corrects, and transforms us."
+            },
+            "worship": {
+                "title": "Worship",
+                "body": "We live to glorify God in everything we do. Worship is not a moment — it's a lifestyle."
+            },
+            "family": {
+                "title": "Family",
+                "body": "We value family as the first ministry. We strengthen homes to impact generations."
+            },
+            "unity": {
+                "title": "Unity",
+                "body": "We walk together in love, serving one another. Diversity of gifts enriches our calling."
+            }
+        }
+    },
+    "cta": {
+        "title": "Want to be part?",
+        "body": "We invite you to learn more about our AFI school and discover your purpose.",
+        "primaryCta": "See AFI School",
+        "secondaryCta": "Contact us"
+    }
+}

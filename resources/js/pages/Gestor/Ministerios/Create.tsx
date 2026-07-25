@@ -56,7 +56,7 @@ export default function Create({ personas }: CreateProps) {
                             Nuevo Ministerio
                         </h1>
                         <p className="text-sm text-gray-500">
-                            Crea un ministerio, asigna un líder y registra sus servidores.
+                            Crea un ministerio, asigna un administrador y registra sus miembros.
                         </p>
                     </div>
                 </div>
@@ -92,9 +92,9 @@ export default function Create({ personas }: CreateProps) {
                             {errors.descripcion && <p className="text-red-500 text-sm">{errors.descripcion}</p>}
                         </div>
 
-                        {/* Líder */}
+                        {/* Administrador */}
                         <div className="space-y-2">
-                            <Label htmlFor="lider_id">Líder (opcional)</Label>
+                            <Label htmlFor="lider_id">Administrador (opcional)</Label>
                             <select
                                 id="lider_id"
                                 value={data.lider_id}
@@ -103,7 +103,7 @@ export default function Create({ personas }: CreateProps) {
                                     errors.lider_id ? 'border-red-500' : 'border-input'
                                 }`}
                             >
-                                <option value="">Sin líder asignado</option>
+                                <option value="">Sin administrador asignado</option>
                                 {personas.map((p) => (
                                     <option key={p.id} value={p.id}>
                                         {p.nombres} {p.apellidos}
@@ -112,15 +112,15 @@ export default function Create({ personas }: CreateProps) {
                             </select>
                             {errors.lider_id && <p className="text-red-500 text-sm">{errors.lider_id}</p>}
                             <p className="text-xs text-gray-500">
-                                El líder NO se mostrará en la lista de servidores para evitar duplicados.
+                                El administrador se asigna automáticamente desde la lista de miembros con rol "Administrador".
                             </p>
                         </div>
 
-                        {/* Servidores */}
+                        {/* Miembros */}
                         <div className="border-t pt-6">
-                            <h3 className="text-lg font-medium text-gray-900 mb-1">Servidores</h3>
+                            <h3 className="text-lg font-medium text-gray-900 mb-1">Miembros</h3>
                             <p className="text-sm text-gray-500 mb-4">
-                                Selecciona las personas que sirven en este ministerio y asigna un rol a cada una.
+                                Selecciona las personas que sirven en este ministerio y asigna un rol a cada una (Administrador o Miembro).
                             </p>
                             <ServidorSelector
                                 availablePersonas={personas}

@@ -1,31 +1,35 @@
 {
     "meta": {
         "title": "Contact | BPB",
-        "description": "Get in touch with BPB church. We are here to serve you."
+        "description": "Chat with us on WhatsApp. We are here to serve you."
     },
     "hero": {
         "eyebrow": "Let's talk",
         "title": "Contact us",
-        "subtitle": "We are here to listen. Write to us and we will reply as soon as possible."
+        "subtitle": "We're just a message away. WhatsApp us and we'll get back to you quickly."
+    },
+    "whatsapp": {
+        "title": "Chat with us",
+        "subtitle": "Message us on WhatsApp — the fastest way to reach us.",
+        "cta": "Send WhatsApp message",
+        "responseTime": "We respond within 24 hours",
+        "numberLabel": "Our WhatsApp"
+    },
+    "modal": {
+        "title": "How can we help you?",
+        "name": "Your name (optional)",
+        "namePlaceholder": "E.g. John Smith",
+        "message": "Message",
+        "messagePlaceholder": "Tell us how we can help...",
+        "send": "Send via WhatsApp",
+        "selectSubject": "Select a subject"
     },
     "info": {
         "address": "Address",
-        "addressValue": "Maracay, Aragua State, Venezuela",
         "phone": "Phone",
-        "phoneValue": "+1 (809) 000-0000",
-        "email": "Email",
-        "emailValue": "contacto@bpb.do",
-        "schedule": "Service times"
-    },
-    "form": {
-        "name": "Full name",
-        "email": "Email",
-        "phone": "Phone (optional)",
-        "subject": "Subject",
-        "message": "Message",
-        "submit": "Send message",
-        "success": "Thank you! Your message has been sent. We will contact you soon.",
-        "sending": "Sending..."
+        "schedule": "Service times",
+        "contact": "Contact",
+        "location": "Where to find us"
     },
     "social": {
         "title": "Follow us",

@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { ArrowRight, BookOpen, Compass, Cross, Heart, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, Compass, Cross, Heart, Instagram, Play, Sparkles, Users, Youtube } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -15,9 +15,30 @@ import { fadeInUp, staggerContainer, viewportOnce } from '@/lib/motion';
 import type { AfiLevelModel, EventModel, SharedData } from '@/types';
 import { cn } from '@/lib/utils';
 
+interface FeaturedModule {
+    id: number;
+    nombre: string;
+    descripcion: string | null;
+    video_url: string | null;
+    imagen_1: string | null;
+    imagen_2: string | null;
+    youtube_url: string | null;
+    instagram_url: string | null;
+    level: {
+        id: number;
+        slug: string;
+        name_es: string;
+        name_en: string;
+    } | null;
+}
+
 interface HomeProps {
     levels: AfiLevelModel[];
     featuredEvents: EventModel[];
+    featuredModules: FeaturedModule[];
+    teachingVideoUrl: string | null;
+    homePrayer: string | null;
+    homePrayerRef: string | null;
     stats: {
         members: number;
         levels: number;
@@ -25,24 +46,6 @@ interface HomeProps {
         families: number;
     };
 }
-
-const slidesData = [
-    {
-        image: '/images/carusel/carusel_1.jpg',
-        linkPrimary: 'afi.index',
-        linkSecondary: 'events.index',
-    },
-    {
-        image: '/images/carusel/carusel_2.jpg',
-        linkPrimary: 'afi.index',
-        linkSecondary: 'about',
-    },
-    {
-        image: '/images/carusel/carusel_3.jpg',
-        linkPrimary: 'events.index',
-        linkSecondary: 'contact',
-    },
-];
 
 const missionIcons: Array<'Cross' | 'Heart' | 'Compass' | 'Users'> = ['Cross', 'Heart', 'Compass', 'Users'];
 const iconMap = { Cross, Heart, Compass, Users };
@@ -56,10 +59,29 @@ const floatingVerses = [
     { es: "Fiel es el que os llama", en: "Faithful is He who calls you", className: "bottom-[18%] right-[8%] text-bpb-yellow-dark" },
 ];
 
-export default function Home({ levels, featuredEvents, stats }: HomeProps) {
+export default function Home({ levels, featuredEvents, featuredModules, teachingVideoUrl, homePrayer, homePrayerRef, stats }: HomeProps) {
     const { t } = useTranslation(['home', 'common']);
     const { props } = usePage<SharedData>();
     const locale = (props.locale ?? 'es') as 'es' | 'en';
+    const site = (props as any).site_settings as Record<string, string> | undefined;
+
+    const slidesData = [
+        {
+            image: site?.['carusel.imagen_1'] || '/images/carusel/carusel_1.jpg',
+            linkPrimary: 'afi.index',
+            linkSecondary: 'events.index',
+        },
+        {
+            image: site?.['carusel.imagen_2'] || '/images/carusel/carusel_2.jpg',
+            linkPrimary: 'afi.index',
+            linkSecondary: 'about',
+        },
+        {
+            image: site?.['carusel.imagen_3'] || '/images/carusel/carusel_3.jpg',
+            linkPrimary: 'events.index',
+            linkSecondary: 'contact',
+        },
+    ];
 
     const slidesTranslations = (t('hero.slides', { returnObjects: true }) as Array<{
         title: string;
@@ -146,7 +168,7 @@ export default function Home({ levels, featuredEvents, stats }: HomeProps) {
                             initial={{ opacity: 0, y: 15 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.05 }}
-                            className="font-display text-5xl font-bold leading-[0.95] tracking-tight md:text-6xl lg:text-7xl xl:text-8xl"
+                            className="font-display text-5xl font-bold leading-[0.95] tracking-tight md:text-6xl lg:text-7xl xl:text-8xl break-words"
                         >
                             {slideText.title}
                             <br />
@@ -474,6 +496,201 @@ export default function Home({ levels, featuredEvents, stats }: HomeProps) {
                     </div>
                 </div>
             </section>
+
+            {/* ===== TEACHING / ENSEÑANZA ===== */}
+            {(featuredModules.length > 0 || teachingVideoUrl) && (
+                <section data-nav-theme="light" className="relative isolate overflow-hidden py-20 lg:py-28">
+                    {/* Decorative background */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-bpb-green/5 via-transparent to-bpb-yellow/5 pointer-events-none" />
+
+                    <div className="container relative mx-auto px-4 lg:px-8">
+                        <SectionTitle
+                            eyebrow={t('teaching.eyebrow')}
+                            title={t('teaching.title')}
+                            subtitle={t('teaching.subtitle')}
+                        />
+
+                        <div className="grid gap-8 lg:grid-cols-3">
+                            {/* Site-wide teaching video fallback */}
+                            {featuredModules.length === 0 && teachingVideoUrl && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 30 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={viewportOnce}
+                                    transition={{ duration: 0.5 }}
+                                    className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-md transition hover:shadow-xl lg:col-span-3"
+                                >
+                                    <div className="grid md:grid-cols-5">
+                                        <div className="relative aspect-video md:col-span-3 overflow-hidden bg-bpb-gradient-dark">
+                                            <iframe
+                                                src={teachingVideoUrl}
+                                                title={t('teaching.title')}
+                                                className="h-full w-full"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                allowFullScreen
+                                            />
+                                        </div>
+                                        <div className="flex flex-col justify-center p-8 md:col-span-2">
+                                            <span className="mb-2 inline-block text-xs font-semibold uppercase tracking-wider text-bpb-green-dark">
+                                                {t('teaching.eyebrow')}
+                                            </span>
+                                            <h3 className="font-display text-2xl font-bold text-foreground dark:text-white">
+                                                {t('teaching.featuredVideo')}
+                                            </h3>
+                                            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                                                {t('teaching.videoDescription')}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            )}
+
+                            {featuredModules.map((modulo, i) => (
+                                <motion.div
+                                    key={modulo.id}
+                                    initial={{ opacity: 0, y: 30 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={viewportOnce}
+                                    transition={{ duration: 0.5, delay: i * 0.15 }}
+                                    className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-md transition hover:shadow-xl"
+                                >
+                                    {/* Video thumbnail or image */}
+                                    <div className="relative aspect-video overflow-hidden bg-bpb-gradient-dark">
+                                        {modulo.video_url ? (
+                                            <iframe
+                                                src={modulo.video_url}
+                                                title={modulo.nombre}
+                                                className="h-full w-full"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                allowFullScreen
+                                            />
+                                        ) : modulo.imagen_1 ? (
+                                            <img
+                                                src={modulo.imagen_1}
+                                                alt={modulo.nombre}
+                                                className="h-full w-full object-cover transition group-hover:scale-105"
+                                            />
+                                        ) : (
+                                            <div className="flex h-full items-center justify-center">
+                                                <BookOpen className="h-12 w-12 text-white/20" />
+                                            </div>
+                                        )}
+
+                                        {/* Play overlay for video */}
+                                        {modulo.video_url && (
+                                            <div className="absolute inset-0 flex items-center justify-center bg-black/20 transition group-hover:bg-black/30">
+                                                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-bpb-yellow/90 text-black shadow-lg transition group-hover:scale-110">
+                                                    <Play className="h-6 w-6" />
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Content */}
+                                    <div className="p-6">
+                                        {modulo.level && (
+                                            <span className="mb-2 inline-block text-xs font-semibold uppercase tracking-wider text-bpb-green-dark">
+                                                {locale === 'en' ? modulo.level.name_en : modulo.level.name_es}
+                                            </span>
+                                        )}
+                                        <h3 className="font-display text-xl font-bold text-foreground dark:text-white">
+                                            {modulo.nombre}
+                                        </h3>
+                                        {modulo.descripcion && (
+                                            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                                                {modulo.descripcion}
+                                            </p>
+                                        )}
+
+                                        {/* Second image (small) */}
+                                        {modulo.imagen_2 && (
+                                            <div className="mt-4 overflow-hidden rounded-lg">
+                                                <img
+                                                    src={modulo.imagen_2}
+                                                    alt=""
+                                                    className="h-32 w-full object-cover transition group-hover:scale-105"
+                                                />
+                                            </div>
+                                        )}
+
+                                        {/* Social links */}
+                                        {(modulo.youtube_url || modulo.instagram_url) && (
+                                            <div className="mt-4 flex items-center gap-3 border-t border-border/60 pt-4">
+                                                {modulo.youtube_url && (
+                                                    <a
+                                                        href={modulo.youtube_url}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="flex items-center gap-2 rounded-full bg-red-50 px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100 dark:bg-red-950/30 dark:text-red-400 dark:hover:bg-red-950/50"
+                                                    >
+                                                        <Youtube className="h-4 w-4" />
+                                                        YouTube
+                                                    </a>
+                                                )}
+                                                {modulo.instagram_url && (
+                                                    <a
+                                                        href={modulo.instagram_url}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="flex items-center gap-2 rounded-full bg-pink-50 px-4 py-2 text-xs font-semibold text-pink-600 transition hover:bg-pink-100 dark:bg-pink-950/30 dark:text-pink-400 dark:hover:bg-pink-950/50"
+                                                    >
+                                                        <Instagram className="h-4 w-4" />
+                                                        Instagram
+                                                    </a>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
+
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={viewportOnce}
+                            transition={{ delay: 0.3 }}
+                            className="mt-12 text-center"
+                        >
+                            <Button asChild size="lg" variant="outline" className="rounded-full border-foreground/20 px-8 hover:bg-foreground hover:text-background">
+                                <Link href={route('afi.index')}>
+                                    {t('teaching.link')}
+                                    <ArrowRight className="h-4 w-4" />
+                                </Link>
+                            </Button>
+                        </motion.div>
+                    </div>
+                </section>
+            )}
+
+            {/* ===== PRAYER / ORACIÓN ===== */}
+            {homePrayer && (
+                <section data-nav-theme="light" className="relative isolate overflow-hidden bg-bpb-gradient-hero py-20 lg:py-24">
+                    <div className="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-bpb-yellow/10 blur-3xl" />
+                    <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-bpb-green/10 blur-3xl" />
+                    <div className="container relative mx-auto px-4 lg:px-8 text-center">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={viewportOnce}
+                            transition={{ duration: 0.5 }}
+                            className="mx-auto max-w-3xl"
+                        >
+                            <span className="mb-4 inline-block rounded-full border border-foreground/10 bg-foreground/5 dark:border-white/10 dark:bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-bpb-yellow-dark dark:text-bpb-yellow backdrop-blur-sm">
+                                {t('prayer.eyebrow')}
+                            </span>
+                            <blockquote className="mt-6 font-display text-2xl italic leading-relaxed text-foreground dark:text-white md:text-3xl">
+                                "{homePrayer}"
+                            </blockquote>
+                            {homePrayerRef && (
+                                <figcaption className="mt-4 text-sm font-bold uppercase tracking-[0.18em] text-bpb-yellow-dark dark:text-bpb-yellow">
+                                    — {homePrayerRef}
+                                </figcaption>
+                            )}
+                        </motion.div>
+                    </div>
+                </section>
+            )}
 
             {/* ===== CTA ===== */}
             <CtaSection

@@ -32,6 +32,11 @@ class LoginController extends Controller
         if (Auth::attempt(array_merge($credentials, ['activo' => true]), $request->boolean('remember'))) {
             $request->session()->regenerate();
 
+            // Si debe cambiar contraseña, redirigir al formulario de cambio obligatorio
+            if (Auth::user()->debe_cambiar_password) {
+                return redirect()->route('gestor.password.cambiar');
+            }
+
             return redirect()->intended(route('gestor.dashboard'));
         }
 

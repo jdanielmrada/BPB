@@ -113,9 +113,9 @@ export default function Edit({ ministerio, personas }: EditProps) {
                             {errors.descripcion && <p className="text-red-500 text-sm">{errors.descripcion}</p>}
                         </div>
 
-                        {/* Líder */}
+                        {/* Administrador */}
                         <div className="space-y-2">
-                            <Label htmlFor="lider_id">Líder (opcional)</Label>
+                            <Label htmlFor="lider_id">Administrador (opcional)</Label>
                             <select
                                 id="lider_id"
                                 value={data.lider_id}
@@ -124,7 +124,7 @@ export default function Edit({ ministerio, personas }: EditProps) {
                                     errors.lider_id ? 'border-red-500' : 'border-input'
                                 }`}
                             >
-                                <option value="">Sin líder asignado</option>
+                                <option value="">Sin administrador asignado</option>
                                 {personas.map((p) => (
                                     <option key={p.id} value={p.id}>
                                         {p.nombres} {p.apellidos}
@@ -133,15 +133,15 @@ export default function Edit({ ministerio, personas }: EditProps) {
                             </select>
                             {errors.lider_id && <p className="text-red-500 text-sm">{errors.lider_id}</p>}
                             <p className="text-xs text-gray-500">
-                                El líder NO se mostrará en la lista de servidores para evitar duplicados.
+                                El administrador se asigna automáticamente desde la lista de miembros con rol "Administrador".
                             </p>
                         </div>
 
-                        {/* Servidores */}
+                        {/* Miembros */}
                         <div className="border-t pt-6">
-                            <h3 className="text-lg font-medium text-gray-900 mb-1">Servidores</h3>
+                            <h3 className="text-lg font-medium text-gray-900 mb-1">Miembros</h3>
                             <p className="text-sm text-gray-500 mb-4">
-                                Agrega, quita o cambia el rol de los servidores.
+                                Agrega, quita o cambia el rol de los miembros.
                             </p>
                             <ServidorSelector
                                 availablePersonas={personas}

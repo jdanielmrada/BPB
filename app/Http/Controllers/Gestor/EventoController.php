@@ -21,7 +21,7 @@ class EventoController extends Controller
 
     public function index(Request $request)
     {
-        $query = Event::query()->withCount('ministerios');
+        $query = Event::withTrashed()->withCount('ministerios');
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -38,12 +38,13 @@ class EventoController extends Controller
         if ($request->filled('status')) {
             match ($request->input('status')) {
                 'cancelled' => $query->onlyTrashed(),
-                'upcoming' => $query->where('starts_at', '>=', now()),
+                'upcoming' => $query->where('starts_at', '>=', now())->whereNull('deleted_at'),
                 'ongoing' => $query->where('starts_at', '<=', now())
+                    ->whereNull('deleted_at')
                     ->where(function ($q) {
                         $q->whereNull('ends_at')->orWhere('ends_at', '>=', now());
                     }),
-                'past' => $query->where('ends_at', '<', now()),
+                'past' => $query->where('ends_at', '<', now())->whereNull('deleted_at'),
                 default => null,
             };
         }
@@ -141,6 +142,30 @@ class EventoController extends Controller
 
         return redirect()->route('gestor.eventos.index')
             ->with('success', 'Evento cancelado correctamente.');
+    }
+
+    public function horario(Request $request)
+    {
+        $weekStart = $request->date('week')
+            ? $request->date('week')->startOfWeek()
+            : now()->startOfWeek();
+
+        $weekEnd = (clone $weekStart)->endOfWeek();
+
+        $events = Event::query()
+            ->whereNull('deleted_at')
+            ->whereBetween('starts_at', [$weekStart, $weekEnd])
+            ->orderBy('starts_at')
+            ->get()
+            ->groupBy(function ($event) {
+                return $event->starts_at->format('Y-m-d');
+            });
+
+        return Inertia::render('Gestor/Eventos/Horario', [
+            'events' => $events,
+            'weekStart' => $weekStart->toDateString(),
+            'weekEnd' => $weekEnd->toDateString(),
+        ]);
     }
 
     public function restore($id)

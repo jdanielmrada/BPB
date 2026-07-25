@@ -22,11 +22,13 @@ class AfiStudent extends Model
         'testimony_es',
         'testimony_en',
         'is_featured',
+        'is_premium',
     ];
 
     protected $casts = [
         'joined_at' => 'date',
         'is_featured' => 'boolean',
+        'is_premium' => 'boolean',
     ];
 
     protected $appends = ['full_name'];

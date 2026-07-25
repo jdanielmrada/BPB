@@ -17,6 +17,12 @@ class Modulo extends Model
         'nombre',
         'descripcion',
         'afi_level_id',
+        'profesor_id',
+        'video_url',
+        'imagen_1',
+        'imagen_2',
+        'youtube_url',
+        'instagram_url',
     ];
 
     /**
@@ -26,6 +32,11 @@ class Modulo extends Model
     public function level(): BelongsTo
     {
         return $this->belongsTo(AfiLevel::class, 'afi_level_id');
+    }
+
+    public function profesor(): BelongsTo
+    {
+        return $this->belongsTo(Persona::class, 'profesor_id');
     }
 
     /**

@@ -81,6 +81,17 @@
         "integration": "Integration",
         "integrationDesc": "We prepare each person for ministry."
     },
+    "teaching": {
+        "eyebrow": "Featured Teaching",
+        "title": "Learn and grow with us",
+        "subtitle": "Content specially prepared by our leaders for your spiritual growth. Videos, images, and resources that build you up.",
+        "link": "See all AFI school",
+        "featuredVideo": "Teaching Video",
+        "videoDescription": "Watch this special message prepared for you. Share it with your family and friends."
+    },
+    "prayer": {
+        "eyebrow": "Prayer of the Week"
+    },
     "cta": {
         "title": "Join us on this journey",
         "body": "We look forward to seeing you every week to grow together in the truth.",

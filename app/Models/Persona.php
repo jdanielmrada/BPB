@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\AfiStudent;
+use App\Models\Cohorte;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -66,7 +68,15 @@ class Persona extends Model
     public function ministeriosComoServidor()
     {
         return $this->belongsToMany(Ministerio::class, 'ministerio_persona')
-            ->withPivot('rol')
+            ->withPivot('rol', 'leaved_at')
+            ->withTimestamps();
+    }
+
+    public function ministeriosActivos()
+    {
+        return $this->belongsToMany(Ministerio::class, 'ministerio_persona')
+            ->withPivot('rol', 'leaved_at')
+            ->wherePivotNull('leaved_at')
             ->withTimestamps();
     }
 
@@ -75,9 +85,19 @@ class Persona extends Model
         return $this->hasMany(Historial::class, 'persona_id');
     }
 
-    public function historialTutoriado(): HasMany
+    public function historialDiscipulado(): HasMany
     {
-        return $this->hasMany(TutoriadoHistorial::class, 'persona_id');
+        return $this->hasMany(DiscipuladoHistorial::class, 'persona_id');
+    }
+
+    public function afiInscripciones(): HasMany
+    {
+        return $this->hasMany(AfiStudent::class, 'persona_id');
+    }
+
+    public function cohortesProfesor(): HasMany
+    {
+        return $this->hasMany(Cohorte::class, 'profesor_id');
     }
 
     public function getNombreCompletoAttribute()

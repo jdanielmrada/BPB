@@ -69,7 +69,7 @@ export default function Index({ ministerios, filters }: { ministerios: Paginatio
                         Ministerios
                     </h1>
                     <p className="text-gray-500 mt-1">
-                        Gestiona los ministerios, sus líderes y servidores.
+                        Gestiona los ministerios, sus administradores y miembros.
                     </p>
                 </div>
 
@@ -103,7 +103,7 @@ export default function Index({ ministerios, filters }: { ministerios: Paginatio
                         <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b">
                             <tr>
                                 <th className="px-6 py-4 font-medium">Nombre</th>
-                                <th className="px-6 py-4 font-medium">Líder</th>
+                                <th className="px-6 py-4 font-medium">Administrador</th>
                                 <th className="px-6 py-4 font-medium text-center">Servidores</th>
                                 <th className="px-6 py-4 font-medium text-right">Acciones</th>
                             </tr>

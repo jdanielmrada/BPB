@@ -41,7 +41,8 @@ export default function GestorLayout({ children }: PropsWithChildren) {
             route().current('gestor.proyectos.*') ||
             route().current('gestor.niveles.*') ||
             route().current('gestor.modulos.*') ||
-            route().current('gestor.cursos.*');
+            route().current('gestor.cursos.*') ||
+            route().current('gestor.afi-profesores.*');
     });
 
     // AFI sub-items: gated by individual permissions. Routes not registered
@@ -90,6 +91,13 @@ export default function GestorLayout({ children }: PropsWithChildren) {
             icon: BookOpen,
             permission: 'gestionar_cursos',
         },
+        {
+            name: 'Profesores',
+            href: route('gestor.afi-profesores.index'),
+            active: !!route().current('gestor.afi-profesores.*'),
+            icon: GraduationCap,
+            permission: 'ver_afi',
+        },
     ];
 
     // Only show sub-items the user is allowed to see.
@@ -98,14 +106,15 @@ export default function GestorLayout({ children }: PropsWithChildren) {
     const showAfiSection = visibleAfiSubItems.length > 0;
 
     const navItems = [
-        { name: 'Dashboard', href: route('gestor.dashboard'), active: route().current('gestor.dashboard'), icon: LayoutDashboard },
-        { name: 'Tutoriado', href: route('gestor.tutoriado.dashboard'), active: route().current('gestor.tutoriado.*'), icon: UserCheck, permission: 'gestionar_tutoriado' },
-        { name: 'Personas', href: route('gestor.personas.index'), active: route().current('gestor.personas.*'), icon: Users },
-        { name: 'Familias', href: route('gestor.familias.index'), active: route().current('gestor.familias.*'), icon: Users },
-        { name: 'Ministerios', href: route('gestor.ministerios.index'), active: route().current('gestor.ministerios.*'), icon: Church },
-        { name: 'Eventos', href: route('gestor.eventos.index'), active: route().current('gestor.eventos.*'), icon: Calendar },
-        { name: 'Roles y Permisos', href: route('gestor.roles.index'), active: route().current('gestor.roles.*'), icon: Shield },
-        { name: 'Configuración', href: route('gestor.settings.edit'), active: route().current('gestor.settings.*'), icon: Settings },
+        { name: 'Dashboard', href: route('gestor.dashboard'), active: route().current('gestor.dashboard'), icon: LayoutDashboard, permission: 'ver_dashboard' },
+        { name: 'Discipulado', href: route('gestor.discipulado.dashboard'), active: route().current('gestor.discipulado.*'), icon: UserCheck, permission: 'gestionar_discipulado' },
+        { name: 'Personas', href: route('gestor.personas.index'), active: route().current('gestor.personas.*'), icon: Users, permission: 'ver_personas' },
+        { name: 'Familias', href: route('gestor.familias.index'), active: route().current('gestor.familias.*'), icon: Users, permission: 'ver_familias' },
+        { name: 'Ministerios', href: route('gestor.ministerios.index'), active: route().current('gestor.ministerios.*'), icon: Church, permission: 'ver_ministerios' },
+        { name: 'Eventos', href: route('gestor.eventos.index'), active: route().current('gestor.eventos.*'), icon: Calendar, permission: 'ver_eventos' },
+        { name: 'Roles y Permisos', href: route('gestor.roles.index'), active: route().current('gestor.roles.*'), icon: Shield, permission: 'gestionar_roles' },
+        { name: 'Configuración', href: route('gestor.settings.edit'), active: route().current('gestor.settings.*'), icon: Settings, permission: 'gestionar_cargos' },
+        { name: 'Manual', href: route('gestor.manual'), active: route().current('gestor.manual'), icon: BookOpen, permission: 'gestionar_roles' },
     ];
 
     // Filter out nav items the user lacks permission to see.
@@ -188,7 +197,9 @@ export default function GestorLayout({ children }: PropsWithChildren) {
             </div>
             <div className="overflow-hidden text-white">
                 <p className="text-sm font-medium truncate">{user?.name}</p>
-                <p className="text-xs text-slate-400 truncate">{user?.email}</p>
+                <Link href={route('gestor.password.cambiar')} className="text-xs text-slate-400 hover:text-white transition-colors truncate block">
+                    Cambiar contraseña
+                </Link>
             </div>
         </div>
     );

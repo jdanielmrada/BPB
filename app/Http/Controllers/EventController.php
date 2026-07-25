@@ -24,7 +24,7 @@ class EventController extends Controller
                     ->where(function ($q) {
                         $q->whereNull('ends_at')->orWhere('ends_at', '>=', now());
                     }),
-                'past' => $query->where('starts_at', '<', now()),
+                'past' => $query->whereNotNull('ends_at')->where('ends_at', '<', now()),
                 default => null,
             };
         }
@@ -69,6 +69,30 @@ class EventController extends Controller
             'event' => $event,
             'cancelled' => $event->trashed(),
             'related' => $related,
+        ]);
+    }
+
+    public function schedule(Request $request): Response
+    {
+        $weekStart = $request->date('week')
+            ? $request->date('week')->startOfWeek()
+            : now()->startOfWeek();
+
+        $weekEnd = (clone $weekStart)->endOfWeek();
+
+        $events = Event::query()
+            ->whereNull('deleted_at')
+            ->whereBetween('starts_at', [$weekStart, $weekEnd])
+            ->orderBy('starts_at')
+            ->get()
+            ->groupBy(function ($event) {
+                return $event->starts_at->format('Y-m-d');
+            });
+
+        return Inertia::render('Schedule', [
+            'events' => $events,
+            'weekStart' => $weekStart->toDateString(),
+            'weekEnd' => $weekEnd->toDateString(),
         ]);
     }
 }

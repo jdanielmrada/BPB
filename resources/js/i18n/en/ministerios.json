@@ -1,0 +1,25 @@
+{
+    "meta": {
+        "title": "Ministries | BPB",
+        "description": "Discover the ministries and service areas of our BPB church."
+    },
+    "hero": {
+        "eyebrow": "Service",
+        "title": "Ministries",
+        "subtitle": "Each ministry is an opportunity to serve, grow, and be an active part of what God is doing in our church."
+    },
+    "grid": {
+        "eyebrow": "Service Areas",
+        "title": "Our Ministries",
+        "titleAll": "All Ministries",
+        "subtitle": "Discover the different areas where you can get involved and use your gifts to serve others.",
+        "leader": "Leader",
+        "empty": "We will soon publish information about our ministries. Come back soon!"
+    },
+    "cta": {
+        "title": "Want to serve?",
+        "subtitle": "There is a place for you in one of our ministries. Contact us and discover how you can get involved.",
+        "primaryCta": "I want to participate",
+        "secondaryCta": "Our Pastors"
+    }
+}

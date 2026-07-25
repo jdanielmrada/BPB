@@ -25,6 +25,7 @@ interface Curso {
     afi_level_id: number | null;
     ediciones_count: number;
     level?: { id: number; name_es: string; name_en: string } | null;
+    profesor?: { id: number; nombres: string; apellidos: string } | null;
 }
 
 interface Level {
@@ -147,6 +148,7 @@ export default function Index({
                             <tr>
                                 <th className="px-6 py-4 font-medium">Nombre</th>
                                 <th className="px-6 py-4 font-medium">Nivel</th>
+                                <th className="px-6 py-4 font-medium">Profesor</th>
                                 <th className="px-6 py-4 font-medium text-center">Duración</th>
                                 <th className="px-6 py-4 font-medium text-center">Ediciones</th>
                                 <th className="px-6 py-4 font-medium text-right">Acciones</th>
@@ -169,6 +171,9 @@ export default function Index({
                                                 Sin nivel
                                             </span>
                                         )}
+                                    </td>
+                                    <td className="px-6 py-4 text-gray-600">
+                                        {c.profesor ? `${c.profesor.nombres} ${c.profesor.apellidos}` : '—'}
                                     </td>
                                     <td className="px-6 py-4 text-center text-gray-700">
                                         {c.duration_hours != null ? `${c.duration_hours} hrs` : '—'}

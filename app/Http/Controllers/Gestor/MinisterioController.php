@@ -14,7 +14,7 @@ class MinisterioController extends Controller
     {
         $query = Ministerio::query()
             ->with('lider')
-            ->withCount('servidores');
+            ->withCount('servidoresActivos as servidores_count');
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -48,23 +48,34 @@ class MinisterioController extends Controller
             'lider_id' => 'nullable|integer|exists:personas,id',
             'servidores' => 'nullable|array',
             'servidores.*.persona_id' => 'required_with:servidores|integer|exists:personas,id',
-            'servidores.*.rol' => 'required_with:servidores|string|in:lider,servidor,colaborador,coordinador,otro',
+            'servidores.*.rol' => 'required_with:servidores|string|in:administrador,miembro',
         ]);
+
+        $servidores = $validated['servidores'] ?? [];
+        $tieneAdmin = !empty(array_filter($servidores, fn($s) => ($s['rol'] ?? '') === 'administrador'));
+        if (!$tieneAdmin) {
+            return back()->withErrors(['servidores' => 'Cada ministerio debe tener al menos un administrador.'])->withInput();
+        }
+
+        $primerAdmin = collect($servidores)->first(fn($s) => ($s['rol'] ?? '') === 'administrador');
+        $liderId = $primerAdmin ? (int) $primerAdmin['persona_id'] : null;
 
         $ministerio = Ministerio::create([
             'nombre' => $validated['nombre'],
             'descripcion' => $validated['descripcion'] ?? null,
-            'lider_id' => $validated['lider_id'] ?? null,
+            'lider_id' => $liderId,
         ]);
 
-        $this->syncServidores($ministerio, $validated['servidores'] ?? [], $validated['lider_id'] ?? null);
+        $this->syncServidores($ministerio, $servidores);
 
         return redirect()->route('gestor.ministerios.index')->with('success', 'Ministerio creado correctamente.');
     }
 
     public function show(Ministerio $ministerio)
     {
-        $ministerio->load(['lider', 'servidores']);
+        $ministerio->load(['lider', 'servidores' => function ($q) {
+            $q->wherePivotNull('leaved_at');
+        }]);
 
         return Inertia::render('Gestor/Ministerios/Show', [
             'ministerio' => $ministerio,
@@ -73,7 +84,9 @@ class MinisterioController extends Controller
 
     public function edit(Ministerio $ministerio)
     {
-        $ministerio->load('servidores');
+        $ministerio->load(['servidores' => function ($q) {
+            $q->wherePivotNull('leaved_at');
+        }]);
         $personas = Persona::orderBy('nombres')
             ->select('id', 'nombres', 'apellidos')
             ->get();
@@ -92,16 +105,25 @@ class MinisterioController extends Controller
             'lider_id' => 'nullable|integer|exists:personas,id',
             'servidores' => 'nullable|array',
             'servidores.*.persona_id' => 'required_with:servidores|integer|exists:personas,id',
-            'servidores.*.rol' => 'required_with:servidores|string|in:lider,servidor,colaborador,coordinador,otro',
+            'servidores.*.rol' => 'required_with:servidores|string|in:administrador,miembro',
         ]);
+
+        $servidores = $validated['servidores'] ?? [];
+        $tieneAdmin = !empty(array_filter($servidores, fn($s) => ($s['rol'] ?? '') === 'administrador'));
+        if (!$tieneAdmin) {
+            return back()->withErrors(['servidores' => 'Cada ministerio debe tener al menos un administrador.'])->withInput();
+        }
+
+        $primerAdmin = collect($servidores)->first(fn($s) => ($s['rol'] ?? '') === 'administrador');
+        $liderId = $primerAdmin ? (int) $primerAdmin['persona_id'] : null;
 
         $ministerio->update([
             'nombre' => $validated['nombre'],
             'descripcion' => $validated['descripcion'] ?? null,
-            'lider_id' => $validated['lider_id'] ?? null,
+            'lider_id' => $liderId,
         ]);
 
-        $this->syncServidores($ministerio, $validated['servidores'] ?? [], $validated['lider_id'] ?? null);
+        $this->syncServidores($ministerio, $servidores);
 
         return redirect()->route('gestor.ministerios.index')->with('success', 'Ministerio actualizado correctamente.');
     }
@@ -113,20 +135,35 @@ class MinisterioController extends Controller
         return redirect()->route('gestor.ministerios.index')->with('success', 'Ministerio eliminado correctamente.');
     }
 
-    /**
-     * Sync servidores to the pivot, EXCLUDING the current lider so the same
-     * persona is not duplicated between the lider_id FK and the pivot.
-     */
-    private function syncServidores(Ministerio $ministerio, array $servidores, ?int $liderId): void
+    private function syncServidores(Ministerio $ministerio, array $servidores): void
     {
-        $syncPayload = [];
+        $newIds = array_map(fn($s) => (int) $s['persona_id'], $servidores);
+
+        // Mark removed servidores as leaved
+        $ministerio->servidores()
+            ->wherePivotNull('leaved_at')
+            ->whereNotIn('persona_id', $newIds)
+            ->each(function ($persona) use ($ministerio) {
+                $ministerio->servidores()->updateExistingPivot($persona->id, [
+                    'leaved_at' => now(),
+                ]);
+            });
+
+        // Upsert current servidores (restore if they were previously leaved, or create new)
         foreach ($servidores as $s) {
             $personaId = (int) $s['persona_id'];
-            if ($liderId !== null && $personaId === (int) $liderId) {
-                continue;
+            $existing = $ministerio->servidores()->where('persona_id', $personaId)->first();
+
+            if ($existing) {
+                $ministerio->servidores()->updateExistingPivot($personaId, [
+                    'rol' => $s['rol'],
+                    'leaved_at' => null,
+                ]);
+            } else {
+                $ministerio->servidores()->attach($personaId, [
+                    'rol' => $s['rol'],
+                ]);
             }
-            $syncPayload[$personaId] = ['rol' => $s['rol']];
         }
-        $ministerio->servidores()->sync($syncPayload);
     }
 }

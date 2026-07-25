@@ -13,6 +13,7 @@ import {
     Hash,
     Plus,
     MapPin,
+    User,
 } from 'lucide-react';
 
 interface Edicion {
@@ -36,6 +37,7 @@ interface CursoShow {
     duration_hours: number | null;
     afi_level_id: number | null;
     level?: { id: number; name_es: string; name_en: string } | null;
+    profesor?: { id: number; nombres: string; apellidos: string } | null;
     ediciones: Edicion[];
 }
 
@@ -129,7 +131,7 @@ export default function Show({ curso }: { curso: CursoShow }) {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
                     <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
                         <div className="flex items-center gap-2 mb-2 text-slate-500 text-xs font-medium uppercase">
                             <BookOpen className="h-3.5 w-3.5" />
@@ -164,6 +166,17 @@ export default function Show({ curso }: { curso: CursoShow }) {
                         </div>
                         <p className="text-lg font-semibold text-gray-900">
                             {curso.ediciones?.length || 0}
+                        </p>
+                    </div>
+                    <div className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm">
+                        <div className="flex items-center gap-2 mb-2 text-slate-500 text-xs font-medium uppercase">
+                            <User className="h-3.5 w-3.5" />
+                            Profesor
+                        </div>
+                        <p className="text-base font-semibold text-gray-900">
+                            {curso.profesor
+                                ? `${curso.profesor.nombres} ${curso.profesor.apellidos}`
+                                : '—'}
                         </p>
                     </div>
                 </div>

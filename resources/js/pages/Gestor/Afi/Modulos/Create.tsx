@@ -12,11 +12,18 @@ interface Level {
     name_en: string;
 }
 
-export default function Create({ levels }: { levels: Level[] }) {
+interface Profesor {
+    id: number;
+    nombres: string;
+    apellidos: string;
+}
+
+export default function Create({ levels, profesores }: { levels: Level[]; profesores: Profesor[] }) {
     const { data, setData, post, processing, errors } = useForm({
         nombre: '',
         descripcion: '',
         afi_level_id: '',
+        profesor_id: '',
     });
 
     const submit = (e: React.FormEvent) => {
@@ -61,6 +68,24 @@ export default function Create({ levels }: { levels: Level[] }) {
                                 ))}
                             </select>
                             {errors.afi_level_id && <p className="text-red-500 text-sm">{errors.afi_level_id}</p>}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="profesor_id">Profesor</Label>
+                            <select
+                                id="profesor_id"
+                                value={data.profesor_id}
+                                onChange={(e) => setData('profesor_id', e.target.value)}
+                                className={`flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm ${
+                                    errors.profesor_id ? 'border-red-500' : 'border-input'
+                                }`}
+                            >
+                                <option value="">Sin profesor asignado</option>
+                                {profesores.map((p) => (
+                                    <option key={p.id} value={p.id}>{p.nombres} {p.apellidos}</option>
+                                ))}
+                            </select>
+                            {errors.profesor_id && <p className="text-red-500 text-sm">{errors.profesor_id}</p>}
                         </div>
 
                         <div className="space-y-2">

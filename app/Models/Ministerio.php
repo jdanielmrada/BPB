@@ -20,7 +20,15 @@ class Ministerio extends Model
     public function servidores()
     {
         return $this->belongsToMany(Persona::class, 'ministerio_persona')
-            ->withPivot('rol')
+            ->withPivot('rol', 'leaved_at')
+            ->withTimestamps();
+    }
+
+    public function servidoresActivos()
+    {
+        return $this->belongsToMany(Persona::class, 'ministerio_persona')
+            ->withPivot('rol', 'leaved_at')
+            ->wherePivotNull('leaved_at')
             ->withTimestamps();
     }
 

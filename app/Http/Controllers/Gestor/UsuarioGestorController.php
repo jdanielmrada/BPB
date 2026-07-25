@@ -159,4 +159,32 @@ class UsuarioGestorController extends Controller
 
         return redirect()->back()->withErrors(['error' => 'Esta persona no posee un acceso de usuario registrado.']);
     }
+
+    /**
+     * Resetea la contraseña de un usuario. Solo para administradores.
+     */
+    public function resetPassword(Request $request, Persona $persona)
+    {
+        if (!$persona->user) {
+            return redirect()->back()->withErrors(['error' => 'Esta persona no tiene una cuenta de usuario.']);
+        }
+
+        if ($persona->user->email === 'admin@bpb.com') {
+            return redirect()->back()->withErrors(['error' => 'No se puede resetear la contraseña del usuario root.']);
+        }
+
+        $validated = $request->validate([
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
+            'password.confirmed' => 'La confirmación no coincide.',
+        ]);
+
+        $persona->user->update([
+            'password' => Hash::make($validated['password']),
+            'debe_cambiar_password' => false,
+        ]);
+
+        return redirect()->back()->with('success', 'Contraseña actualizada correctamente.');
+    }
 }

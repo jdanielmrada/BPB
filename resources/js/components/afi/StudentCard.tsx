@@ -1,8 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import { Quote } from 'lucide-react';
+import { Quote, Star } from 'lucide-react';
 
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
 import type { AfiStudentModel } from '@/types';
 import { fadeInUp, staggerContainer, viewportOnce } from '@/lib/motion';
@@ -33,20 +32,43 @@ const lineGradient: Record<string, string> = {
 export function StudentCard({ student, index = 0 }: { student: AfiStudentModel; index?: number }) {
     const { props } = usePage();
     const locale = (props.locale ?? 'es') as 'es' | 'en';
-    const levelSlug = student.level?.slug ?? '';
     const colorToken = student.level?.color_token ?? 'green';
+    const isPremium = (student as any).is_premium ?? false;
 
     return (
         <motion.div variants={fadeInUp} whileHover={{ y: -4 }} className="h-full">
-            <Card className="group relative h-full overflow-hidden border-border/60 bg-card transition-all hover:border-bpb-yellow/40 hover:shadow-lg">
+            <Card className={cn(
+                "group relative h-full overflow-hidden border-border/60 bg-card transition-all hover:shadow-lg",
+                isPremium ? "border-bpb-yellow/50 ring-1 ring-bpb-yellow/20" : "hover:border-bpb-yellow/40"
+            )}>
                 <div className={cn("absolute inset-x-0 top-0 h-1 bg-gradient-to-r", lineGradient[colorToken] ?? lineGradient.green)} />
                 <CardContent className="flex h-full flex-col p-6">
                     <div className="flex items-center gap-3">
-                        <Avatar className="h-14 w-14 ring-2 ring-bpb-yellow/30 ring-offset-2 ring-offset-background">
-                            <AvatarFallback className="bg-bpb-gradient-dark font-display text-lg font-bold text-white">
-                                {getInitials(student.full_name)}
-                            </AvatarFallback>
-                        </Avatar>
+                        {/* Photo or initials */}
+                        <div className="relative shrink-0">
+                            {student.photo_path ? (
+                                <img
+                                    src={student.photo_path}
+                                    alt={student.full_name}
+                                    className={cn(
+                                        "h-14 w-14 rounded-full object-cover ring-2 ring-offset-2 ring-offset-background",
+                                        isPremium ? "ring-bpb-yellow" : "ring-bpb-yellow/30"
+                                    )}
+                                />
+                            ) : (
+                                <div className={cn(
+                                    "flex h-14 w-14 items-center justify-center rounded-full font-display text-lg font-bold text-white ring-2 ring-offset-2 ring-offset-background",
+                                    isPremium ? "bg-bpb-yellow ring-bpb-yellow text-black" : "bg-bpb-gradient-dark ring-bpb-yellow/30"
+                                )}>
+                                    {getInitials(student.full_name)}
+                                </div>
+                            )}
+                            {isPremium && (
+                                <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-bpb-yellow text-black shadow-sm">
+                                    <Star className="h-3 w-3" fill="currentColor" />
+                                </div>
+                            )}
+                        </div>
                         <div className="flex-1 min-w-0">
                             <p className="truncate font-display text-lg font-bold leading-tight">
                                 {student.full_name}

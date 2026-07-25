@@ -18,11 +18,8 @@ export interface SelectedServidor {
 }
 
 const ROL_OPTIONS: { value: string; label: string; color: string }[] = [
-    { value: 'servidor', label: 'Servidor', color: 'bg-blue-100 text-blue-800 border-blue-200' },
-    { value: 'coordinador', label: 'Coordinador', color: 'bg-purple-100 text-purple-800 border-purple-200' },
-    { value: 'colaborador', label: 'Colaborador', color: 'bg-green-100 text-green-800 border-green-200' },
-    { value: 'lider', label: 'Líder', color: 'bg-amber-100 text-amber-800 border-amber-200' },
-    { value: 'otro', label: 'Otro', color: 'bg-slate-100 text-slate-800 border-slate-200' },
+    { value: 'administrador', label: 'Administrador', color: 'bg-amber-100 text-amber-800 border-amber-200' },
+    { value: 'miembro', label: 'Miembro', color: 'bg-blue-100 text-blue-800 border-blue-200' },
 ];
 
 const ROL_COLOR_MAP: Record<string, string> = ROL_OPTIONS.reduce(
@@ -39,8 +36,8 @@ interface ServidorSelectorProps {
     availablePersonas: PersonaLite[];
     selectedServidores: SelectedServidor[];
     onChange: (next: SelectedServidor[]) => void;
-    /** The current ministerio lider — excluded from the available list to prevent
-     *  the same persona from being assigned to both the FK and the pivot. */
+    /** The current ministerio administrador — excluded from the available list to prevent
+     *  the same persona from being assigned twice in the pivot. */
     liderId?: number | null;
     errors?: Record<string, string>;
 }
@@ -53,7 +50,7 @@ export default function ServidorSelector({
     errors = {},
 }: ServidorSelectorProps) {
     const [search, setSearch] = useState('');
-    const [rolDraft, setRolDraft] = useState<string>('servidor');
+    const [rolDraft, setRolDraft] = useState<string>('miembro');
 
     const selectedIds = useMemo(
         () => new Set(selectedServidores.map((s) => s.persona_id)),
@@ -64,7 +61,6 @@ export default function ServidorSelector({
         const s = search.trim().toLowerCase();
         return availablePersonas.filter((p) => {
             if (selectedIds.has(p.id)) return false;
-            // Always exclude the current lider — they belong on the FK, not the pivot.
             if (liderId !== null && p.id === liderId) return false;
             if (!s) return true;
             const full = `${p.nombres} ${p.apellidos}`.toLowerCase();

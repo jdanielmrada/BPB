@@ -15,6 +15,8 @@ class AfiCourse extends Model
 
     protected $fillable = [
         'afi_level_id',
+        'requiere_nivel_id',
+        'profesor_id',
         'name_es',
         'name_en',
         'summary_es',
@@ -31,6 +33,16 @@ class AfiCourse extends Model
     public function level(): BelongsTo
     {
         return $this->belongsTo(AfiLevel::class, 'afi_level_id');
+    }
+
+    public function profesor(): BelongsTo
+    {
+        return $this->belongsTo(Persona::class, 'profesor_id');
+    }
+
+    public function requiereNivel(): BelongsTo
+    {
+        return $this->belongsTo(AfiLevel::class, 'requiere_nivel_id');
     }
 
     /**

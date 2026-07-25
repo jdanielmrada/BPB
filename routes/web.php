@@ -11,15 +11,21 @@ use Illuminate\Support\Facades\Route;
 // Public
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/sobre-nosotros', [AboutController::class, 'index'])->name('about');
+Route::get('/mision-vision', [AboutController::class, 'misionVision'])->name('mision-vision');
+Route::get('/nuestros-pastores', [AboutController::class, 'pastores'])->name('pastores');
+Route::get('/ministerios', [AboutController::class, 'ministerios'])->name('ministerios');
+Route::get('/ministerios/todos', [AboutController::class, 'ministeriosTodos'])->name('ministerios.todos');
 
 Route::prefix('afi')->name('afi.')->group(function () {
     Route::get('/', [AfiController::class, 'index'])->name('index');
     Route::get('/niveles/{level:slug}', [AfiController::class, 'level'])->name('level');
     Route::get('/estudiantes', [AfiController::class, 'students'])->name('students');
+    Route::get('/cursos', [AfiController::class, 'courses'])->name('courses');
 });
 
 Route::prefix('eventos')->name('events.')->group(function () {
     Route::get('/', [EventController::class, 'index'])->name('index');
+    Route::get('/horario', [EventController::class, 'schedule'])->name('schedule');
     Route::get('/{event:slug}', [EventController::class, 'show'])->name('show');
 });
 
@@ -48,7 +54,8 @@ use App\Http\Controllers\Gestor\EventoController;
 use App\Http\Controllers\Gestor\CursoController;
 use App\Http\Controllers\Gestor\CursoEdicionController;
 use App\Http\Controllers\Gestor\CursoEdicionEstudianteController;
-use App\Http\Controllers\Gestor\TutoriadoController;
+use App\Http\Controllers\Gestor\AfiProfesorController;
+use App\Http\Controllers\Gestor\DiscipuladoController;
 use App\Http\Controllers\Gestor\SiteSettingController;
 
 Route::get('/gestor/login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -60,24 +67,76 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
     Route::middleware('auth')->group(function () {
         // Dashboard — requires ver_dashboard (Super Admin bypasses via Gate::before).
         Route::get('/dashboard', function () {
-            return inertia('Gestor/Dashboard');
+            $now = now();
+            $lastMonth = now()->subMonth();
+
+            $stats = [
+                'personas' => \App\Models\Persona::count(),
+                'afi_estudiantes' => \App\Models\AfiStudent::count(),
+                'eventos_activos' => \App\Models\Event::whereNull('deleted_at')
+                    ->where('starts_at', '>=', $now->startOfMonth())
+                    ->count(),
+                'nuevos_mes' => \App\Models\Persona::where('created_at', '>=', $now->startOfMonth())->count(),
+            ];
+
+            $prevStats = [
+                'personas' => \App\Models\Persona::where('created_at', '<', $now->startOfMonth())->count(),
+                'afi_estudiantes' => \App\Models\AfiStudent::where('joined_at', '<', $now->startOfMonth())->count(),
+                'eventos_activos' => \App\Models\Event::whereNull('deleted_at')
+                    ->whereBetween('starts_at', [$lastMonth->startOfMonth(), $lastMonth->endOfMonth()])
+                    ->count(),
+                'nuevos_mes' => \App\Models\Persona::whereBetween('created_at', [$lastMonth->startOfMonth(), $lastMonth->endOfMonth()])->count(),
+            ];
+
+            return inertia('Gestor/Dashboard', [
+                'stats' => $stats,
+                'prevStats' => $prevStats,
+            ]);
         })->middleware('can:ver_dashboard')->name('dashboard');
 
-        // Tutoriado — Dashboard y estadísticas de asignación pastoral.
-        Route::get('/tutoriado', [TutoriadoController::class, 'dashboard'])
-            ->middleware('can:gestionar_tutoriado')->name('tutoriado.dashboard');
+        // Dashboard API endpoints
+        Route::get('/personas/recent', function () {
+            $personas = \App\Models\Persona::orderByDesc('created_at')->limit(10)->get();
+            return response()->json(['data' => $personas]);
+        })->middleware('can:ver_dashboard');
+
+        Route::get('/afi-estudiantes/recent', function () {
+            $estudiantes = \App\Models\AfiStudent::with(['persona', 'level', 'cohorte'])
+                ->orderByDesc('joined_at')
+                ->limit(10)
+                ->get();
+            return response()->json(['data' => $estudiantes]);
+        })->middleware('can:ver_dashboard');
+
+        Route::get('/eventos/recent', function () {
+            $eventos = \App\Models\Event::whereNull('deleted_at')
+                ->where('starts_at', '>=', now()->startOfMonth())
+                ->orderBy('starts_at')
+                ->limit(10)
+                ->get();
+            return response()->json(['data' => $eventos]);
+        })->middleware('can:ver_dashboard');
+
+        // Manual del sistema — solo admin/superadmin
+        Route::get('/manual', function () {
+            return inertia('Gestor/Manual');
+        })->middleware('can:gestionar_roles')->name('manual');
+
+        // Discipulado — Dashboard y estadísticas de asignación pastoral.
+        Route::get('/discipulado', [DiscipuladoController::class, 'dashboard'])
+            ->middleware('can:gestionar_discipulado')->name('discipulado.dashboard');
 
         // Detalle de estadísticas (drilldown por categoría: total/con-tutor/sin-tutor/tutores-activos).
-        Route::get('/tutoriado/detalle/{type}', [TutoriadoController::class, 'detalle'])
-            ->middleware('can:gestionar_tutoriado')
+        Route::get('/discipulado/detalle/{type}', [DiscipuladoController::class, 'detalle'])
+            ->middleware('can:gestionar_discipulado')
             ->where('type', 'total|con-tutor|sin-tutor|tutores-activos')
-            ->name('tutoriado.detalle');
+            ->name('discipulado.detalle');
 
         // Asignación pastoral — single (inline dropdown) y batch (modal).
-        Route::post('/tutoriado/assign', [TutoriadoController::class, 'assign'])
-            ->middleware('can:gestionar_tutoriado')->name('tutoriado.assign');
-        Route::post('/tutoriado/batch-assign', [TutoriadoController::class, 'batchAssign'])
-            ->middleware('can:gestionar_tutoriado')->name('tutoriado.batch-assign');
+        Route::post('/discipulado/assign', [DiscipuladoController::class, 'assign'])
+            ->middleware('can:gestionar_discipulado')->name('discipulado.assign');
+        Route::post('/discipulado/batch-assign', [DiscipuladoController::class, 'batchAssign'])
+            ->middleware('can:gestionar_discipulado')->name('discipulado.batch-assign');
 
         // Configuración del sitio — datos de iglesia, redes, horarios.
         Route::get('/settings', [SiteSettingController::class, 'edit'])
@@ -85,10 +144,51 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
         Route::put('/settings', [SiteSettingController::class, 'update'])
             ->middleware('can:gestionar_cargos')->name('settings.update');
 
-        // Cambio obligatorio de contraseña — no requiere permiso explícito
-        // para que un usuario no pueda quedar bloqueado por falta de permisos.
-        Route::get('/cambiar-contrasena', [PasswordForceChangeController::class, 'showChangeForm'])->name('password.cambiar');
-        Route::post('/cambiar-contrasena', [PasswordForceChangeController::class, 'updatePassword'])->name('password.update');
+        // Cambio de contraseña — cualquier usuario autenticado
+        Route::get('/cambiar-contrasena', function () {
+            $debeCambiar = request()->user()->debe_cambiar_password;
+            return inertia('Gestor/ChangePassword', [
+                'forceChange' => $debeCambiar,
+            ]);
+        })->name('password.cambiar');
+        Route::post('/cambiar-contrasena', function (\Illuminate\Http\Request $request) {
+            $user = $request->user();
+            $forceChange = $user->debe_cambiar_password;
+
+            if ($forceChange) {
+                // Primer cambio: no requiere current_password, no permite 12345678
+                $validated = $request->validate([
+                    'password' => 'required|string|min:8|confirmed',
+                ], [
+                    'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
+                    'password.confirmed' => 'La confirmación no coincide.',
+                ]);
+                if ($validated['password'] === '12345678') {
+                    return back()->withErrors(['password' => 'No puedes usar la contraseña temporal. Ingresa una nueva.']);
+                }
+                $user->update([
+                    'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+                    'debe_cambiar_password' => false,
+                ]);
+                return redirect()->route('gestor.dashboard')->with('success', '¡Contraseña actualizada! Bienvenido.');
+            }
+
+            // Cambio voluntario: requiere current_password
+            $validated = $request->validate([
+                'current_password' => 'required|string|current_password',
+                'password' => 'required|string|min:8|confirmed',
+            ], [
+                'current_password.current_password' => 'La contraseña actual es incorrecta.',
+                'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
+                'password.confirmed' => 'La confirmación no coincide.',
+            ]);
+
+            $user->update([
+                'password' => \Illuminate\Support\Facades\Hash::make($validated['password']),
+            ]);
+
+            return back()->with('success', 'Contraseña actualizada.');
+        })->name('password.update');
 
         // Personas — recurso descompuesto por permiso granular.
         // NOTE: /personas/search MUST be registered BEFORE /personas/{persona}
@@ -112,6 +212,24 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->middleware('can:editar_personas')->name('personas.update');
         Route::delete('/personas/{persona}', [PersonaController::class, 'destroy'])
             ->middleware('can:eliminar_personas')->name('personas.destroy');
+
+        // Mentoría / Discipulado — modales de detalle históricos.
+        Route::get('/personas/{persona}/mentoria', [PersonaController::class, 'mentoria'])
+            ->middleware('can:gestionar_discipulado')->name('personas.mentoria');
+        Route::get('/personas/{persona}/discipulado', [PersonaController::class, 'discipulado'])
+            ->middleware('can:gestionar_discipulado')->name('personas.discipulado');
+
+        // Ministerios de una persona (panel + modal en directorio).
+        Route::get('/personas/{persona}/ministerios', [PersonaController::class, 'ministerios'])
+            ->middleware('can:ver_ministerios')->name('personas.ministerios');
+
+        // AFI — Escuela de Formación de una persona (panel + modal en directorio).
+        Route::get('/personas/{persona}/afi', [PersonaController::class, 'afi'])
+            ->middleware('can:ver_afi')->name('personas.afi');
+
+        // Profesor — cohortes donde la persona es profesor (panel + modal en directorio).
+        Route::get('/personas/{persona}/profesor', [PersonaController::class, 'profesor'])
+            ->middleware('can:ver_afi')->name('personas.profesor');
 
         // Familias — núcleo familiar con sync de miembros vía pivot.
         Route::get('/familias', [FamiliaController::class, 'index'])
@@ -154,6 +272,8 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->middleware('can:crear_eventos')->name('eventos.create');
         Route::post('/eventos', [EventoController::class, 'store'])
             ->middleware('can:crear_eventos')->name('eventos.store');
+        Route::get('/eventos/horario', [EventoController::class, 'horario'])
+            ->middleware('can:ver_eventos')->name('eventos.horario');
         Route::get('/eventos/{evento}', [EventoController::class, 'show'])
             ->middleware('can:ver_eventos')->name('eventos.show');
         Route::get('/eventos/{evento}/edit', [EventoController::class, 'edit'])
@@ -174,6 +294,8 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->middleware('can:gestionar_usuarios')->name('personas.usuario.update');
         Route::patch('/personas/{persona}/usuario/toggle', [UsuarioGestorController::class, 'toggleAccess'])
             ->middleware('can:alternar_acceso')->name('personas.usuario.toggle');
+        Route::post('/personas/{persona}/reset-password', [UsuarioGestorController::class, 'resetPassword'])
+            ->middleware('can:gestionar_usuarios')->name('personas.reset-password');
 
         // Roles — toda la gestión bajo gestionar_roles.
         Route::get('/roles', [RoleController::class, 'index'])
@@ -292,5 +414,13 @@ Route::prefix('gestor')->name('gestor.')->group(function () {
             ->middleware('can:gestionar_cursos')->name('cursos.ediciones.enroll');
         Route::delete('/cursos/{curso}/ediciones/{edicion}/estudiantes/{persona}', [CursoEdicionEstudianteController::class, 'unenroll'])
             ->middleware('can:gestionar_cursos')->name('cursos.ediciones.unenroll');
+
+        // AFI — Profesores (vista consolidada de asignaciones).
+        Route::get('/afi-profesores', [AfiProfesorController::class, 'index'])
+            ->middleware('can:ver_afi')->name('afi-profesores.index');
+        Route::get('/afi-profesores/cargos', [AfiProfesorController::class, 'cargos'])
+            ->middleware('can:gestionar_cargos')->name('afi-profesores.cargos');
+        Route::post('/afi-profesores/cargos/toggle', [AfiProfesorController::class, 'toggleCargo'])
+            ->middleware('can:gestionar_cargos')->name('afi-profesores.cargos.toggle');
     });
 });

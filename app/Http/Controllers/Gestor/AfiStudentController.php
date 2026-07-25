@@ -82,6 +82,11 @@ class AfiStudentController extends Controller
             'cohorte_id' => 'required|integer|exists:cohortes,id',
             'afi_level_id' => 'required|integer|exists:afi_levels,id',
             'joined_at' => 'required|date',
+            'is_premium' => 'boolean',
+            'is_featured' => 'boolean',
+            'photo_path' => 'nullable|string|max:500',
+            'testimony_es' => 'nullable|string|max:1000',
+            'testimony_en' => 'nullable|string|max:1000',
         ]);
 
         $cohorte = Cohorte::findOrFail($validated['cohorte_id']);
@@ -131,6 +136,11 @@ class AfiStudentController extends Controller
             'cohorte_id' => 'required|integer|exists:cohortes,id',
             'afi_level_id' => 'required|integer|exists:afi_levels,id',
             'joined_at' => 'required|date',
+            'is_premium' => 'boolean',
+            'is_featured' => 'boolean',
+            'photo_path' => 'nullable|string|max:500',
+            'testimony_es' => 'nullable|string|max:1000',
+            'testimony_en' => 'nullable|string|max:1000',
         ]);
 
         // Auto-assign mentor from cohorte.profesor_id.

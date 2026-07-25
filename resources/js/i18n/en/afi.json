@@ -32,7 +32,19 @@
     "courses": {
         "title": "Featured courses",
         "subtitle": "A sample of the courses we offer at each level",
-        "viewCourse": "View course"
+        "viewCourse": "View course",
+        "viewAll": "View all courses",
+        "allLevels": "All levels",
+        "searchPlaceholder": "Search courses...",
+        "filterByLevel": "Filter by level",
+        "clearFilters": "Clear filters",
+        "locked": "Locked",
+        "pageTitle": "AFI Courses",
+        "pageSubtitle": "Explore all courses available in our school",
+        "empty": {
+            "title": "No courses found",
+            "body": "Try adjusting the search filters."
+        }
     },
     "students": {
         "title": "Featured students",

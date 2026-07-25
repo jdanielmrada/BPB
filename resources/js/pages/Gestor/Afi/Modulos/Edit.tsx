@@ -12,18 +12,26 @@ interface Level {
     name_en: string;
 }
 
+interface Profesor {
+    id: number;
+    nombres: string;
+    apellidos: string;
+}
+
 interface Modulo {
     id: number;
     nombre: string;
     descripcion: string | null;
     afi_level_id: number;
+    profesor_id: number | null;
 }
 
-export default function Edit({ modulo, levels }: { modulo: Modulo; levels: Level[] }) {
+export default function Edit({ modulo, levels, profesores }: { modulo: Modulo; levels: Level[]; profesores: Profesor[] }) {
     const { data, setData, put, processing, errors } = useForm({
         nombre: modulo.nombre,
         descripcion: modulo.descripcion ?? '',
         afi_level_id: String(modulo.afi_level_id),
+        profesor_id: modulo.profesor_id != null ? String(modulo.profesor_id) : '',
     });
 
     const submit = (e: React.FormEvent) => {
@@ -67,6 +75,24 @@ export default function Edit({ modulo, levels }: { modulo: Modulo; levels: Level
                                 ))}
                             </select>
                             {errors.afi_level_id && <p className="text-red-500 text-sm">{errors.afi_level_id}</p>}
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="profesor_id">Profesor</Label>
+                            <select
+                                id="profesor_id"
+                                value={data.profesor_id}
+                                onChange={(e) => setData('profesor_id', e.target.value)}
+                                className={`flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm ${
+                                    errors.profesor_id ? 'border-red-500' : 'border-input'
+                                }`}
+                            >
+                                <option value="">Sin profesor asignado</option>
+                                {profesores.map((p) => (
+                                    <option key={p.id} value={p.id}>{p.nombres} {p.apellidos}</option>
+                                ))}
+                            </select>
+                            {errors.profesor_id && <p className="text-red-500 text-sm">{errors.profesor_id}</p>}
                         </div>
 
                         <div className="space-y-2">

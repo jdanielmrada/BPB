@@ -144,7 +144,7 @@ class PersonaSearchTest extends TestCase
     }
 
     // =========================================================
-    //  pastor_id (tutoriado — AssignTutorModal contract)
+    // pastor_id (discipulado — AssignTutorModal contract)
     // =========================================================
 
     public function test_search_response_includes_pastor_id_when_assigned(): void

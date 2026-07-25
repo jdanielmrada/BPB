@@ -10,8 +10,10 @@ interface ModuloRow {
     nombre: string;
     descripcion: string | null;
     afi_level_id: number;
+    profesor_id: number | null;
     proyectos_count: number;
     level?: { id: number; name_es: string };
+    profesor?: { id: number; nombres: string; apellidos: string } | null;
 }
 
 interface Level {
@@ -157,6 +159,7 @@ export default function Index({
                             <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b">
                                 <tr>
                                     <th className="px-6 py-3 font-medium">Nombre</th>
+                                    <th className="px-6 py-3 font-medium">Profesor</th>
                                     <th className="px-6 py-3 font-medium">Descripción</th>
                                     <th className="px-6 py-3 font-medium text-center">Proyectos</th>
                                     <th className="px-6 py-3 font-medium text-right">Acciones</th>
@@ -166,6 +169,9 @@ export default function Index({
                                 {g.items.map((m) => (
                                     <tr key={m.id} className="border-b last:border-0 hover:bg-gray-50">
                                         <td className="px-6 py-4 font-medium text-gray-900">{m.nombre}</td>
+                                        <td className="px-6 py-4 text-gray-600">
+                                            {m.profesor ? `${m.profesor.nombres} ${m.profesor.apellidos}` : '—'}
+                                        </td>
                                         <td className="px-6 py-4 text-gray-600">{m.descripcion ?? '—'}</td>
                                         <td className="px-6 py-4 text-center">
                                             <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${

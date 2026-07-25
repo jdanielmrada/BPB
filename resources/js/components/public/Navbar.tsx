@@ -11,12 +11,15 @@ import { ThemeToggle } from '@/components/public/ThemeToggle';
 import { useNavTheme, type NavTheme } from '@/hooks/use-nav-theme';
 import { cn } from '@/lib/utils';
 
-const navKeys: Array<{ key: 'home' | 'about' | 'afi' | 'events' | 'contact'; routeName: string }> = [
-    { key: 'home', routeName: 'home' },
-    { key: 'about', routeName: 'about' },
-    { key: 'afi', routeName: 'afi.index' },
-    { key: 'events', routeName: 'events.index' },
-    { key: 'contact', routeName: 'contact' },
+const navKeys: Array<{ key: 'home' | 'about' | 'misionVision' | 'pastores' | 'ministerios' | 'afi' | 'events' | 'contact'; routeName: string; urlPrefix: string }> = [
+    { key: 'home', routeName: 'home', urlPrefix: '/' },
+    { key: 'about', routeName: 'about', urlPrefix: '/sobre-nosotros' },
+    { key: 'misionVision', routeName: 'mision-vision', urlPrefix: '/mision-vision' },
+    { key: 'pastores', routeName: 'pastores', urlPrefix: '/nuestros-pastores' },
+    { key: 'ministerios', routeName: 'ministerios', urlPrefix: '/ministerios' },
+    { key: 'afi', routeName: 'afi.index', urlPrefix: '/afi' },
+    { key: 'events', routeName: 'events.index', urlPrefix: '/eventos' },
+    { key: 'contact', routeName: 'contact', urlPrefix: '/contacto' },
 ];
 
 /** Map a "section under navbar" theme to text/background classes for the navbar. */
@@ -42,7 +45,7 @@ function navStyle(theme: NavTheme) {
         active: 'bg-white/12 ring-1 ring-white/15 text-white',
         bar: 'border-b border-white/10 bg-black/60 backdrop-blur-xl',
         logoBg: 'bg-bpb-gradient-dark',
-        logoFilter: 'none',
+        logoFilter: 'invert(1)',
         menuTrigger: 'text-white hover:bg-white/10',
         border: 'border-white/10',
     };
@@ -68,10 +71,10 @@ export function Navbar() {
         setOpen(false);
     }, [url]);
 
-    const isActive = (routeName: string) => {
+    const isActive = (urlPrefix: string) => {
         const current = url.split('?')[0];
-        if (routeName === 'home') return current === '/';
-        return current.startsWith(`/${routeName}`) || current.includes(routeName.replace('.', '/'));
+        if (urlPrefix === '/') return current === '/';
+        return current === urlPrefix || current.startsWith(urlPrefix + '/');
     };
 
     return (
@@ -89,40 +92,17 @@ export function Navbar() {
                 scrolled ? 'h-16' : 'h-28'
             )}>
                 {/* Logo */}
-                <Link href={route('home')} className="group flex items-center gap-3">
-                    <div className={cn(
-                        'relative flex items-center justify-center overflow-hidden rounded-xl ring-1 transition-all duration-500 ease-in-out group-hover:ring-bpb-yellow/60',
-                        scrolled ? 'h-11 w-11' : 'h-18 w-18',
-                        s.logoBg,
-                        s.border,
-                    )}>
-                        <img
-                            src="/images/logo-bpb-white.png"
-                            alt="BPB"
-                            className={cn(
-                                'object-contain transition-all duration-500 ease-in-out',
-                                scrolled ? 'h-7 w-7' : 'h-11 w-11'
-                            )}
-                            style={{ filter: s.logoFilter }}
-                            loading="eager"
-                        />
-                    </div>
-                    <div className="hidden flex-col leading-tight sm:flex">
-                        <span className={cn(
-                            'font-display font-bold tracking-tight transition-all duration-500 ease-in-out',
-                            scrolled ? 'text-lg' : 'text-2xl',
-                            s.text
-                        )}>
-                            BPB
-                        </span>
-                        <span className={cn(
-                            'uppercase tracking-[0.18em] transition-all duration-500 ease-in-out',
-                            scrolled ? 'text-[8px]' : 'text-[10px]',
-                            s.textMuted
-                        )}>
-                            {t('home') === 'Home' ? 'Blessed to Bless' : 'Bendecidos para Bendecir'}
-                        </span>
-                    </div>
+                <Link href={route('home')} className="group flex shrink-0 items-center">
+                    <img
+                        src="/images/letras bpb negras.png"
+                        alt="BPB Bendecidos para Bendecir"
+                        className={cn(
+                            'h-auto object-contain transition-all duration-500 ease-in-out',
+                            scrolled ? 'max-h-10' : 'max-h-16'
+                        )}
+                        style={{ filter: s.logoFilter }}
+                        loading="eager"
+                    />
                 </Link>
 
                 {/* Desktop nav */}
@@ -133,11 +113,11 @@ export function Navbar() {
                                 href={route(item.routeName)}
                                 className={cn(
                                     'group relative inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors duration-300',
-                                    isActive(item.routeName) ? s.text : s.textMuted,
+                                    isActive(item.urlPrefix) ? s.text : s.textMuted,
                                 )}
                             >
                                 {t(item.key)}
-                                {isActive(item.routeName) && (
+                                {isActive(item.urlPrefix) && (
                                     <motion.span
                                         layoutId="nav-active"
                                         className={cn('absolute inset-0 -z-10 rounded-full ring-1 transition-colors duration-300', s.active)}
@@ -181,15 +161,14 @@ export function Navbar() {
                             <SheetHeader className="border-b border-[var(--navbar-border)] p-6">
                                 <SheetTitle className="flex items-center gap-3 text-[var(--foreground)]">
                                     <img
-                                        src="/images/logo-bpb-white.png"
-                                        alt="BPB"
-                                        className="h-8 w-8 object-contain"
+                                        src="/images/letras bpb negras.png"
+                                        alt="BPB Bendecidos para Bendecir"
+                                        className="h-8 max-w-[60%] object-contain"
                                         style={{ filter: 'var(--logo-filter)' }}
                                     />
-                                    <span className="font-display text-2xl font-bold">BPB</span>
                                 </SheetTitle>
                             </SheetHeader>
-                            <div className="flex flex-col gap-1 p-4">
+                            <div className="flex-1 overflow-y-auto flex flex-col gap-1 p-4">
                                 {navKeys.map((item, i) => (
                                     <motion.div
                                         key={item.key}
@@ -201,7 +180,7 @@ export function Navbar() {
                                             href={route(item.routeName)}
                                             className={cn(
                                                 'flex items-center rounded-xl px-4 py-3 text-base font-medium transition',
-                                                isActive(item.routeName)
+                                                isActive(item.urlPrefix)
                                                     ? 'bg-bpb-yellow/10 text-bpb-yellow-dark font-semibold'
                                                     : 'text-foreground/80 hover:bg-foreground/5 hover:text-foreground',
                                             )}

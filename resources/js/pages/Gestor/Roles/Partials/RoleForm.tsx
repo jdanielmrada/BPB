@@ -57,8 +57,8 @@ export default function RoleForm({
         },
         {
             title: 'Módulo de Academia AFI',
-            description: 'Inscripción de alumnos, control de niveles, cohortes, módulos y evaluación de proyectos.',
-            perms: ['ver_afi', 'inscribir_estudiante', 'evaluar_proyecto', 'gestionar_niveles', 'gestionar_modulos'],
+            description: 'Inscripción de alumnos, control de niveles, cohortes, módulos, cursos y evaluación de proyectos.',
+            perms: ['ver_afi', 'inscribir_estudiante', 'gestionar_niveles', 'gestionar_modulos', 'gestionar_cursos', 'evaluar_proyecto'],
             color: 'border-rose-200 bg-rose-50/10 text-rose-800'
         },
         {
@@ -66,6 +66,18 @@ export default function RoleForm({
             description: 'Gestión de actividades eclesiásticas públicas y privadas.',
             perms: ['ver_eventos', 'crear_eventos', 'editar_eventos', 'eliminar_eventos'],
             color: 'border-amber-200 bg-amber-50/10 text-amber-800'
+        },
+        {
+            title: 'Módulo de Cursos y Ediciones',
+            description: 'Gestión de cursos avanzados con ediciones y seguimiento.',
+            perms: ['curso_evento_ver', 'curso_evento_crear', 'curso_evento_gestionar'],
+            color: 'border-teal-200 bg-teal-50/10 text-teal-800'
+        },
+        {
+            title: 'Módulo de Discipulado',
+            description: 'Panel de discipulado, asignación de tutores y seguimiento pastoral.',
+            perms: ['gestionar_discipulado'],
+            color: 'border-indigo-200 bg-indigo-50/10 text-indigo-800'
         },
         {
             title: 'Administración del Sistema',

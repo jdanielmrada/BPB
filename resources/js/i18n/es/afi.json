@@ -32,7 +32,19 @@
     "courses": {
         "title": "Cursos destacados",
         "subtitle": "Una muestra de los cursos que ofrecemos en cada nivel",
-        "viewCourse": "Ver curso"
+        "viewCourse": "Ver curso",
+        "viewAll": "Ver todos los cursos",
+        "allLevels": "Todos los niveles",
+        "searchPlaceholder": "Buscar curso...",
+        "filterByLevel": "Filtrar por nivel",
+        "clearFilters": "Limpiar filtros",
+        "locked": "Bloqueado",
+        "pageTitle": "Cursos AFI",
+        "pageSubtitle": "Explora todos los cursos disponibles en nuestra escuela",
+        "empty": {
+            "title": "No se encontraron cursos",
+            "body": "Intenta ajustar los filtros de búsqueda."
+        }
     },
     "students": {
         "title": "Estudiantes destacados",

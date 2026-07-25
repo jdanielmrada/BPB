@@ -5,6 +5,9 @@ import { initReactI18next } from 'react-i18next';
 import esCommon from './es/common.json';
 import esHome from './es/home.json';
 import esAbout from './es/about.json';
+import esMissionVision from './es/missionVision.json';
+import esPastores from './es/pastores.json';
+import esMinisterios from './es/ministerios.json';
 import esAfi from './es/afi.json';
 import esEvents from './es/events.json';
 import esContact from './es/contact.json';
@@ -14,6 +17,9 @@ import esFooter from './es/footer.json';
 import enCommon from './en/common.json';
 import enHome from './en/home.json';
 import enAbout from './en/about.json';
+import enMissionVision from './en/missionVision.json';
+import enPastores from './en/pastores.json';
+import enMinisterios from './en/ministerios.json';
 import enAfi from './en/afi.json';
 import enEvents from './en/events.json';
 import enContact from './en/contact.json';
@@ -28,6 +34,9 @@ const resources = {
         common: esCommon,
         home: esHome,
         about: esAbout,
+        missionVision: esMissionVision,
+        pastores: esPastores,
+        ministerios: esMinisterios,
         afi: esAfi,
         events: esEvents,
         contact: esContact,
@@ -38,6 +47,9 @@ const resources = {
         common: enCommon,
         home: enHome,
         about: enAbout,
+        missionVision: enMissionVision,
+        pastores: enPastores,
+        ministerios: enMinisterios,
         afi: enAfi,
         events: enEvents,
         contact: enContact,
@@ -53,7 +65,7 @@ void i18n
         resources,
         fallbackLng: 'es',
         supportedLngs: [...supportedLngs],
-        ns: ['common', 'home', 'about', 'afi', 'events', 'contact', 'nav', 'footer'],
+        ns: ['common', 'home', 'about', 'missionVision', 'pastores', 'ministerios', 'afi', 'events', 'contact', 'nav', 'footer'],
         defaultNS: 'common',
         detection: {
             order: ['cookie', 'htmlTag', 'navigator'],

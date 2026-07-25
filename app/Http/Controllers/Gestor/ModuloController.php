@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Gestor;
 
 use App\Http\Controllers\Controller;
 use App\Models\AfiLevel;
+use App\Models\CargosMentores;
 use App\Models\Modulo;
+use App\Models\Persona;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -14,6 +16,7 @@ class ModuloController extends Controller
     {
         $query = Modulo::query()
             ->with('level')
+            ->with('profesor')
             ->withCount('proyectos');
 
         if ($request->filled('search')) {
@@ -47,8 +50,14 @@ class ModuloController extends Controller
             ->select('id', 'name_es', 'name_en')
             ->get();
 
+        $profesores = Persona::whereIn('cargo', CargosMentores::where('es_profesor', true)->pluck('cargo'))
+            ->orderBy('nombres')
+            ->select('id', 'nombres', 'apellidos')
+            ->get();
+
         return Inertia::render('Gestor/Afi/Modulos/Create', [
             'levels' => $levels,
+            'profesores' => $profesores,
         ]);
     }
 
@@ -58,6 +67,12 @@ class ModuloController extends Controller
             'nombre' => 'required|string|max:255',
             'descripcion' => 'nullable|string',
             'afi_level_id' => 'required|integer|exists:afi_levels,id',
+            'profesor_id' => 'nullable|integer|exists:personas,id',
+            'video_url' => 'nullable|url|max:500',
+            'imagen_1' => 'nullable|string|max:500',
+            'imagen_2' => 'nullable|string|max:500',
+            'youtube_url' => 'nullable|url|max:500',
+            'instagram_url' => 'nullable|url|max:500',
         ]);
 
         Modulo::create($validated);
@@ -72,9 +87,15 @@ class ModuloController extends Controller
             ->select('id', 'name_es', 'name_en')
             ->get();
 
+        $profesores = Persona::whereIn('cargo', CargosMentores::where('es_profesor', true)->pluck('cargo'))
+            ->orderBy('nombres')
+            ->select('id', 'nombres', 'apellidos')
+            ->get();
+
         return Inertia::render('Gestor/Afi/Modulos/Edit', [
             'modulo' => $modulo,
             'levels' => $levels,
+            'profesores' => $profesores,
         ]);
     }
 
@@ -84,6 +105,12 @@ class ModuloController extends Controller
             'nombre' => 'required|string|max:255',
             'descripcion' => 'nullable|string',
             'afi_level_id' => 'required|integer|exists:afi_levels,id',
+            'profesor_id' => 'nullable|integer|exists:personas,id',
+            'video_url' => 'nullable|url|max:500',
+            'imagen_1' => 'nullable|string|max:500',
+            'imagen_2' => 'nullable|string|max:500',
+            'youtube_url' => 'nullable|url|max:500',
+            'instagram_url' => 'nullable|url|max:500',
         ]);
 
         $modulo->update($validated);
